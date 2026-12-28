@@ -90,7 +90,6 @@
       padding-bottom: calc(84px + env(safe-area-inset-bottom));
     }
 
-    /* Header */
     .header {
       position: sticky;
       top: 0;
@@ -105,10 +104,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-    }
+    .brand { display: flex; flex-direction: column; }
 
     .brand-title {
       font-family: var(--font-serif);
@@ -126,11 +122,7 @@
       margin-top: 2px;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
 
     .icon-btn {
       width: 36px;
@@ -148,16 +140,8 @@
       transition: all 0.16s ease;
     }
 
-    .icon-btn:hover {
-      background: var(--surface-elevated);
-      color: var(--text);
-    }
-
-    .icon-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .icon-btn:hover { background: var(--surface-elevated); color: var(--text); }
+    .icon-btn img { width: 100%; height: 100%; object-fit: cover; }
 
     .add-btn {
       width: 36px;
@@ -174,19 +158,10 @@
       transition: transform 0.15s ease;
     }
 
-    .add-btn:active {
-      transform: scale(0.93);
-    }
+    .add-btn:active { transform: scale(0.93); }
 
-    /* Main */
-    .main {
-      flex: 1;
-      padding: 18px 20px 24px;
-      display: flex;
-      flex-direction: column;
-    }
+    .main { flex: 1; padding: 18px 20px 24px; display: flex; flex-direction: column; }
 
-    /* Streak Chip */
     .streak-bar {
       display: flex;
       align-items: center;
@@ -207,10 +182,7 @@
       color: var(--text-secondary);
     }
 
-    .streak-chip strong {
-      color: var(--accent);
-      font-weight: 600;
-    }
+    .streak-chip strong { color: var(--accent); font-weight: 600; }
 
     .section-heading {
       font-size: 11px;
@@ -224,11 +196,8 @@
       justify-content: space-between;
     }
 
-    .section-heading.first {
-      margin-top: 0;
-    }
+    .section-heading.first { margin-top: 0; }
 
-    /* Focus Card (Pray Tab) */
     .focus-meta {
       display: flex;
       align-items: center;
@@ -270,11 +239,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .card-author {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .card-author { display: flex; align-items: center; gap: 12px; }
 
     .avatar {
       width: 40px;
@@ -290,28 +255,10 @@
       color: #1c1917;
     }
 
-    .avatar.lg {
-      width: 50px;
-      height: 50px;
-      font-size: 16px;
-    }
-
-    .author-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .author-name {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .author-date {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 1px;
-    }
+    .avatar.lg { width: 50px; height: 50px; font-size: 16px; }
+    .author-info { flex: 1; min-width: 0; }
+    .author-name { font-size: 15px; font-weight: 600; color: var(--text); }
+    .author-date { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
 
     .category-pill {
       font-size: 11px;
@@ -341,12 +288,7 @@
       letter-spacing: -0.01em;
     }
 
-    .focus-body {
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: var(--text-secondary);
-      margin: 0;
-    }
+    .focus-body { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
 
     .focus-stats {
       display: flex;
@@ -402,7 +344,6 @@
     .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid transparent; }
     .btn-sm { padding: 9px 12px; font-size: 13px; border-radius: var(--radius-sm); }
 
-    /* Comments */
     .comments-section {
       border-top: 1px solid var(--border);
       padding-top: 12px;
@@ -411,32 +352,13 @@
       gap: 8px;
     }
 
-    .comment-item {
-      background: var(--surface-elevated);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .comment-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      margin-bottom: 2px;
-    }
-
+    .comment-item { background: var(--surface-elevated); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 13px; line-height: 1.45; }
+    .comment-header { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 2px; }
     .comment-author { font-weight: 600; color: var(--text); }
     .comment-time { color: var(--text-muted); }
     .comment-text { color: var(--text-secondary); }
+    .comment-form { display: flex; gap: 8px; margin-top: 4px; }
 
-    .comment-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    /* Inputs */
     .input, .textarea, .select {
       width: 100%;
       background: var(--surface-elevated);
@@ -450,60 +372,16 @@
       transition: border-color 0.15s ease;
     }
 
-    .input:focus, .textarea:focus, .select:focus {
-      border-color: var(--accent);
-    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+    .textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
+    .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
 
-    .textarea {
-      resize: vertical;
-      min-height: 84px;
-      line-height: 1.5;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    /* Lists */
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .prayer-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      position: relative;
-    }
-
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .prayer-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; position: relative; }
     .prayer-row.answered { opacity: 0.78; }
-
-    .prayer-row-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .prayer-row-title {
-      font-family: var(--font-serif);
-      font-size: 16px;
-      font-weight: 500;
-      margin: 0;
-      line-height: 1.35;
-    }
-
-    .prayer-row-desc {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-      margin: 5px 0 0;
-    }
+    .prayer-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .prayer-row-title { font-family: var(--font-serif); font-size: 16px; font-weight: 500; margin: 0; line-height: 1.35; }
+    .prayer-row-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin: 5px 0 0; }
 
     .prayer-row-footer {
       display: flex;
@@ -529,10 +407,7 @@
       flex-shrink: 0;
     }
 
-    .menu-trigger:hover {
-      background: var(--surface-elevated);
-      color: var(--text);
-    }
+    .menu-trigger:hover { background: var(--surface-elevated); color: var(--text); }
 
     .dropdown-menu {
       position: absolute;
@@ -589,7 +464,6 @@
       margin: 24px 0 10px;
     }
 
-    /* Friends Row */
     .friend-row {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -608,7 +482,6 @@
     .friend-name { font-size: 14.5px; font-weight: 600; }
     .friend-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Empty */
     .empty-state {
       text-align: center;
       padding: 42px 24px;
@@ -632,22 +505,9 @@
       justify-content: center;
     }
 
-    .empty-title {
-      font-family: var(--font-serif);
-      font-size: 19px;
-      font-weight: 500;
-      margin: 0;
-    }
+    .empty-title { font-family: var(--font-serif); font-size: 19px; font-weight: 500; margin: 0; }
+    .empty-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; max-width: 280px; margin: 0; }
 
-    .empty-desc {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-      max-width: 280px;
-      margin: 0;
-    }
-
-    /* Bottom Tab Bar */
     .tab-bar {
       position: fixed;
       bottom: 0;
@@ -680,12 +540,8 @@
       cursor: pointer;
     }
 
-    .tab-btn.active {
-      color: var(--accent);
-      font-weight: 600;
-    }
+    .tab-btn.active { color: var(--accent); font-weight: 600; }
 
-    /* Modals */
     .overlay {
       position: fixed;
       inset: 0;
@@ -717,36 +573,11 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
-    .sheet-handle {
-      width: 36px;
-      height: 4px;
-      border-radius: 99px;
-      background: var(--border-strong);
-      margin: 0 auto 14px;
-    }
-
-    .sheet-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .sheet-title {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 600;
-      margin: 0;
-    }
-
+    .sheet-handle { width: 36px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 0 auto 14px; }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .sheet-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; margin: 0; }
     .field { margin-bottom: 14px; }
-    .label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
+    .label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
 
     .settings-row {
       display: flex;
@@ -769,7 +600,6 @@
       margin-bottom: 14px;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: calc(82px + env(safe-area-inset-bottom));
@@ -791,22 +621,13 @@
       animation: fadeUp 0.18s ease;
     }
 
-    .toast-undo {
-      background: none;
-      border: none;
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      padding: 0;
-    }
+    .toast-undo { background: none; border: none; color: var(--accent); font-weight: 600; font-size: 13px; cursor: pointer; padding: 0; }
   </style>
 </head>
 <body>
   <div id="app" class="app-shell"></div>
 
   <script type="module">
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
     const firebaseConfig = {
       apiKey: "AIzaSyD_CiPknKkEIpnDzDlQUPzX5N9OeJQyClY",
       authDomain: "vlin-630d0.firebaseapp.com",
@@ -902,7 +723,15 @@
     let toastTimer = null;
     let lastUndoFn = null;
 
+    function isMobileStandalone() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      return isIOS || isStandalone;
+    }
+
     async function initFirebaseIfConfigured() {
+      if (location.protocol === "file:") return;
       if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_")) return;
       try {
         const [{ initializeApp }, authLib, dbLib] = await Promise.all([
@@ -917,15 +746,32 @@
         dbMod = dbLib;
         firebaseReady = true;
 
+        await authLib.getRedirectResult(fbAuth).catch((err) => {
+          if (err?.code) showToast(formatAuthError(err.code));
+        });
+
         authLib.onAuthStateChanged(fbAuth, async (user) => {
           currentUser = user;
-          if (user) {
-            await pullCloudState(user.uid);
-          }
+          if (user) await pullCloudState(user.uid);
           render();
         });
       } catch (err) {
         console.warn("Firebase unavailable, running in local mode:", err);
+      }
+    }
+
+    function formatAuthError(code) {
+      switch (code) {
+        case "auth/unauthorized-domain":
+          return "Add this domain in Firebase Auth → Authorized domains";
+        case "auth/operation-not-allowed":
+          return "Enable Google sign-in in Firebase Console";
+        case "auth/popup-blocked":
+          return "Popup blocked — allow popups or try again";
+        case "auth/popup-closed-by-user":
+          return "Sign-in window closed before completing";
+        default:
+          return code || "Sign-in failed";
       }
     }
 
@@ -964,9 +810,7 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       pushCloudState();
     }
 
@@ -985,17 +829,29 @@
     };
 
     window.signInWithGoogle = async () => {
+      if (location.protocol === "file:") {
+        showToast("Serve over http:// or https:// for Google Sign-In");
+        return;
+      }
       if (!firebaseReady) {
         showToast("Firebase is still initializing—try again in a moment");
         return;
       }
+      const provider = new authMod.GoogleAuthProvider();
+      if (isMobileStandalone()) {
+        await authMod.signInWithRedirect(fbAuth, provider);
+        return;
+      }
       try {
-        const provider = new authMod.GoogleAuthProvider();
         await authMod.signInWithPopup(fbAuth, provider);
         showToast("Signed in with Google");
       } catch (e) {
         console.error(e);
-        showToast(e?.code || "Sign-in failed");
+        if (e?.code === "auth/popup-blocked" || e?.code === "auth/cancelled-popup-request") {
+          await authMod.signInWithRedirect(fbAuth, provider);
+          return;
+        }
+        showToast(formatAuthError(e?.code));
       }
     };
 
@@ -1060,9 +916,7 @@
 
     function renderPrayTab() {
       const today = new Date().toDateString();
-      if (state.lastPrayedDate !== today) {
-        state.prayedToday = 0;
-      }
+      if (state.lastPrayedDate !== today) state.prayedToday = 0;
 
       const streakHtml = `
         <div class="streak-bar">
@@ -1094,7 +948,7 @@
       return `
         ${streakHtml}
         <div class="focus-meta">
-          <span>${done + 1} of${totalActive} active</span>
+          <span>${done + 1} of ${totalActive} active</span>
           <span>${queue.length} remaining</span>
         </div>
         <div class="progress-track">
@@ -1117,9 +971,10 @@
           </div>
 
           <div class="focus-stats">
-            <span>${current.amenCount}${current.amenCount === 1 ? "person" : "people"} prayed</span>
+            <span>${current.amenCount} ${current.amenCount === 1 ? "person" : "people"} prayed</span>
             <button class="link-btn" onclick="toggleComments()">
-              ${icons.comment}${current.comments.length ? `${current.comments.length} encouragement${current.comments.length > 1 ? "s" : ""}` : "Encourage"}
+              ${icons.comment}
+              ${current.comments.length ? `${current.comments.length} encouragement${current.comments.length > 1 ? "s" : ""}` : "Encourage"}
             </button>
           </div>
 
@@ -1193,16 +1048,15 @@
       const archived = mine.filter((p) => p.status === "archived");
 
       return `
-        <div class="section-heading first"><span>Active · ${active.length}</span></div>${active.length
+        <div class="section-heading first"><span>Active · ${active.length}</span></div>
+        ${active.length
           ? `<div class="list">${active.map(renderPrayerCard).join("")}</div>`
           : `<div class="empty-state" style="padding:28px 20px;"><p class="empty-desc">No active requests yet. Tap + to share what's on your heart.</p></div>`
         }
-
         ${answered.length ? `
           <div class="section-heading"><span>Answered · ${answered.length}</span></div>
           <div class="list">${answered.map(renderPrayerCard).join("")}</div>
         ` : ""}
-
         ${archived.length ? `
           <button class="collapse-toggle" onclick="toggleArchived()">
             <span>Archived · ${archived.length}</span>
@@ -1360,7 +1214,8 @@
                 <div class="list">
                   ${list.map((p) => `
                     <div class="prayer-row ${p.status === "answered" ? "answered" : ""}">
-                      <h3 class="prayer-row-title">${escapeHtml(p.title)}</h3>${p.details ? `<p class="prayer-row-desc">${escapeHtml(p.details)}</p>` : ""}
+                      <h3 class="prayer-row-title">${escapeHtml(p.title)}</h3>
+                      ${p.details ? `<p class="prayer-row-desc">${escapeHtml(p.details)}</p>` : ""}
                       <div class="prayer-row-footer" style="justify-content:space-between;">
                         <div style="display:flex; align-items:center; gap:8px;">
                           ${p.status === "answered"
@@ -1391,7 +1246,6 @@
                 <h2 class="sheet-title">Account & Settings</h2>
                 <button class="icon-btn" onclick="closeModal()">${icons.close}</button>
               </div>
-
               ${currentUser ? `
                 <div class="settings-row">
                   <div>
@@ -1408,7 +1262,189 @@
                   Sign in with Google
                 </button>
               `}
-
               <div class="settings-row">
                 <span>Appearance</span>
-                <button class="btn btn-secondary btn-sm" onclick="toggleTheme
+                <button class="btn btn-secondary btn-sm" onclick="toggleTheme()">
+                  ${theme === "dark" ? `${icons.sun} Light Mode` : `${icons.moon} Dark Mode`}
+                </button>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
+                <button class="btn btn-secondary btn-sm" onclick="exportData()">Export JSON</button>
+                <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset Demo Data</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <header class="header">
+          <div class="brand">
+            <span class="brand-title">Selah</span>
+            <span class="brand-subtitle">${activeTab === "pray" ? "Pray" : activeTab === "mine" ? "My Requests" : "Friends"}</span>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" aria-label="Account and Settings" onclick="openAccount()">
+              ${currentUser?.photoURL ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="Account" />` : icons.user}
+            </button>
+            <button class="add-btn" aria-label="Add" onclick="handleAdd()">${icons.plus}</button>
+          </div>
+        </header>
+        <main class="main" onclick="closeMenus()">
+          ${activeTab === "pray" ? renderPrayTab() : activeTab === "mine" ? renderMineTab() : renderFriendsTab()}
+        </main>
+        <nav class="tab-bar">
+          <button class="tab-btn ${activeTab === "pray" ? "active" : ""}" onclick="setTab('pray')">${icons.pray}<span>Pray</span></button>
+          <button class="tab-btn ${activeTab === "mine" ? "active" : ""}" onclick="setTab('mine')">${icons.mine}<span>Mine</span></button>
+          <button class="tab-btn ${activeTab === "friends" ? "active" : ""}" onclick="setTab('friends')">${icons.friends}<span>Friends</span></button>
+        </nav>
+        ${renderModal()}
+        ${toast ? `<div class="toast"><span>${escapeHtml(toast.message)}</span>${toast.undoAction ? `<button class="toast-undo" onclick="runUndo()">Undo</button>` : ""}</div>` : ""}
+      `;
+    }
+
+    window.runUndo = () => { if (lastUndoFn) lastUndoFn(); lastUndoFn = null; toast = null; render(); };
+    window.setTab = (tab) => { activeTab = tab; openMenuId = null; showComments = false; render(); };
+    window.handleAdd = () => { openMenuId = null; modal = { type: activeTab === "friends" ? "friend" : "prayer" }; render(); };
+    window.openAccount = () => { openMenuId = null; modal = { type: "account" }; render(); };
+    window.openAddFriend = () => { modal = { type: "friend" }; render(); };
+    window.openEditPrayer = (id) => { openMenuId = null; const p = state.prayers.find((x) => x.id === id); if (p) modal = { type: "prayer", prayer: p }; render(); };
+    window.openFriendDetail = (friendId) => { openMenuId = null; modal = { type: "friendDetail", friendId }; render(); };
+    window.closeModal = () => { modal = null; render(); };
+    window.toggleMenu = (e, id) => { e.stopPropagation(); openMenuId = openMenuId === id ? null : id; render(); };
+    window.closeMenus = () => { if (openMenuId) { openMenuId = null; render(); } };
+    window.toggleComments = () => { showComments = !showComments; render(); };
+    window.toggleArchived = () => { showArchived = !showArchived; render(); };
+    window.updateFriendSearch = (val) => { friendSearch = val; render(); };
+
+    window.copyInviteLink = async () => {
+      const link = `${location.origin}${location.pathname}?invite=${encodeURIComponent(currentUser?.email || "selah-circle")}`;
+      try { await navigator.clipboard.writeText(link); showToast("Invite link copied"); }
+      catch { showToast("Invite ready: " + link); }
+    };
+
+    window.amenPrayer = (id) => {
+      const p = state.prayers.find((x) => x.id === id);
+      if (p) {
+        p.amenCount += 1;
+        prayedIds.push(p.id);
+        const today = new Date().toDateString();
+        if (state.lastPrayedDate !== today) { state.streak = (state.streak || 0) + 1; state.prayedToday = 1; state.lastPrayedDate = today; }
+        else { state.prayedToday = (state.prayedToday || 0) + 1; }
+        saveState();
+      }
+      showComments = false;
+      currentFocusIndex = 0;
+      render();
+      showToast("Amen — prayer lifted up");
+    };
+
+    window.quickAmen = (id) => { const p = state.prayers.find((x) => x.id === id); if (p) { p.amenCount += 1; saveState(); render(); showToast("Amen added"); } };
+    window.skipPrayer = () => { showComments = false; currentFocusIndex += 1; render(); };
+    window.restartQueue = () => { prayedIds = []; currentFocusIndex = 0; render(); };
+
+    window.addComment = (e, id) => {
+      e.preventDefault();
+      const text = e.target.comment.value.trim();
+      if (!text) return;
+      const p = state.prayers.find((x) => x.id === id);
+      if (p) { p.comments.push({ id: "c" + Date.now(), author: currentUser?.displayName || "You", text, time: "Just now" }); saveState(); render(); }
+    };
+
+    window.submitPrayer = (e, editId) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const title = fd.get("title").trim();
+      const details = fd.get("details").trim();
+      const category = fd.get("category");
+      if (!title) return;
+      if (editId) {
+        const p = state.prayers.find((x) => x.id === editId);
+        if (p) { p.title = title; p.details = details; p.category = category; }
+        showToast("Prayer updated");
+      } else {
+        state.prayers.unshift({ id: "p" + Date.now(), ownerId: "me", title, details, category, status: "active", amenCount: 0, createdAt: "Just now", comments: [] });
+        activeTab = "mine";
+        showToast("Prayer shared");
+      }
+      saveState();
+      modal = null;
+      render();
+    };
+
+    window.setStatus = (id, status) => {
+      openMenuId = null;
+      const p = state.prayers.find((x) => x.id === id);
+      if (!p) return;
+      const prev = p.status;
+      p.status = status;
+      saveState();
+      lastUndoFn = () => { p.status = prev; saveState(); };
+      showToast(status === "answered" ? "Marked as answered" : status === "archived" ? "Archived" : "Moved to active", true);
+    };
+
+    window.deletePrayer = (id) => {
+      openMenuId = null;
+      const idx = state.prayers.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const removed = state.prayers.splice(idx, 1)[0];
+      saveState();
+      lastUndoFn = () => { state.prayers.splice(idx, 0, removed); saveState(); };
+      showToast("Prayer deleted", true);
+    };
+
+    window.submitFriend = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const email = fd.get("email").trim().toLowerCase();
+      const name = fd.get("name").trim();
+      const note = fd.get("note").trim();
+      if (!email || !name) return;
+      if (state.friends.some((f) => (f.email || "").toLowerCase() === email)) { showToast("That email is already in your circle"); return; }
+      const color = AVATAR_COLORS[state.friends.length % AVATAR_COLORS.length];
+      state.friends.push({ id: "f" + Date.now(), name, email, note, color });
+      saveState();
+      modal = null;
+      showToast(`${name} added to circle`);
+    };
+
+    window.removeFriend = (id) => {
+      openMenuId = null;
+      const idx = state.friends.findIndex((f) => f.id === id);
+      if (idx === -1) return;
+      const removed = state.friends.splice(idx, 1)[0];
+      saveState();
+      lastUndoFn = () => { state.friends.splice(idx, 0, removed); saveState(); };
+      showToast(`${removed.name} removed`, true);
+    };
+
+    window.exportData = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "selah-prayers-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported");
+    };
+
+    window.resetDemoData = () => {
+      state = structuredClone(DEFAULT_STATE);
+      prayedIds = [];
+      saveState();
+      modal = null;
+      showToast("Demo data restored");
+    };
+
+    loadTheme();
+    render();
+    initFirebaseIfConfigured();
+  </script>
+</body>
+</html>
