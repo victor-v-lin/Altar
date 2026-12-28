@@ -806,12 +806,15 @@
   <div id="app" class="app-shell"></div>
 
   <script type="module">
-    // Optional Firebase Google Sign-In + Firestore Cloud Sync
-    // Replace these placeholder values with your Firebase project config to enable live sync.
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
+      apiKey: "AIzaSyD_CiPknKkEIpnDzDlQUPzX5N9OeJQyClY",
+      authDomain: "vlin-630d0.firebaseapp.com",
+      projectId: "vlin-630d0",
+      storageBucket: "vlin-630d0.firebasestorage.app",
+      messagingSenderId: "601965684490",
+      appId: "1:601965684490:web:578136065f6495259ebcf3",
+      measurementId: "G-5VPMC14341"
     };
 
     const STORAGE_KEY = "selah_prayer_app_v2";
@@ -983,7 +986,7 @@
 
     window.signInWithGoogle = async () => {
       if (!firebaseReady) {
-        showToast("Add your Firebase keys in index.html to enable Google Sign-In");
+        showToast("Firebase is still initializing—try again in a moment");
         return;
       }
       try {
@@ -991,7 +994,10 @@
         await authMod.signInWithPopup(fbAuth, provider);
         showToast("Signed in with Google");
       } catch (e) {
-        showToast("Sign-in cancelled or failed");
+        console.error(e);
+        showToast(e?.code === "auth/unauthorized-domain"
+          ? "Add this domain in Firebase Auth → Authorized domains"
+          : "Sign-in cancelled or failed");
       }
     };
 
@@ -1401,9 +1407,7 @@
                 </div>
               ` : `
                 <div class="sync-note">
-                  ${firebaseReady
-                    ? "Sign in with Google to sync your prayers and circle across devices."
-                    : "Running in local mode. Add your Firebase config keys in index.html to enable live Google Sign-In and Firestore sync."}
+                  Sign in with Google to sync your prayers and circle across devices via Firebase project <strong>vlin-630d0</strong>.
                 </div>
                 <button class="btn btn-primary" style="width:100%; margin-bottom:14px;" onclick="signInWithGoogle()">
                   Sign in with Google
