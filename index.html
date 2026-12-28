@@ -1662,41 +1662,4 @@
     initFirebaseIfConfigured();
   </script>
 </body>
-  <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Gemini App</title>
-</head>
-<body>
-
-  <h1>Welcome to my Gemini App!</h1>
-  <p id="status">Initializing Firebase...</p>
-
-  <!-- Specify type="module" so we can use standard modern JavaScript imports -->
-  <script type="module">
-    // Import the core Firebase SDK from Google's CDN
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-
-    // Your exact Firebase configuration object
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "vlin-630d0.firebaseapp.com",
-      projectId: "vlin-630d0",
-      storageBucket: "vlin-630d0.firebasestorage.app",
-      messagingSenderId: "601965684490",
-      appId: "YOUR_APP_ID"
-    };
-
-    // Initialize Firebase
-    const app = initializeApp(firebaseConfig);
-
-    // Update the UI to confirm setup works!
-    if (app) {
-      document.getElementById("status").innerText = "Firebase successfully initialized! 🎉";
-    }
-  </script>
-</body>
-</html>
 </html>
