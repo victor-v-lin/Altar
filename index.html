@@ -995,9 +995,7 @@
         showToast("Signed in with Google");
       } catch (e) {
         console.error(e);
-        showToast(e?.code === "auth/unauthorized-domain"
-          ? "Add this domain in Firebase Auth → Authorized domains"
-          : "Sign-in cancelled or failed");
+        showToast(e?.code || "Sign-in failed");
       }
     };
 
@@ -1096,7 +1094,7 @@
       return `
         ${streakHtml}
         <div class="focus-meta">
-          <span>${done + 1} of ${totalActive} active</span>
+          <span>${done + 1} of${totalActive} active</span>
           <span>${queue.length} remaining</span>
         </div>
         <div class="progress-track">
@@ -1119,10 +1117,9 @@
           </div>
 
           <div class="focus-stats">
-            <span>${current.amenCount} ${current.amenCount === 1 ? "person" : "people"} prayed</span>
+            <span>${current.amenCount}${current.amenCount === 1 ? "person" : "people"} prayed</span>
             <button class="link-btn" onclick="toggleComments()">
-              ${icons.comment}
-              ${current.comments.length ? `${current.comments.length} encouragement${current.comments.length > 1 ? "s" : ""}` : "Encourage"}
+              ${icons.comment}${current.comments.length ? `${current.comments.length} encouragement${current.comments.length > 1 ? "s" : ""}` : "Encourage"}
             </button>
           </div>
 
@@ -1196,8 +1193,7 @@
       const archived = mine.filter((p) => p.status === "archived");
 
       return `
-        <div class="section-heading first"><span>Active · ${active.length}</span></div>
-        ${active.length
+        <div class="section-heading first"><span>Active · ${active.length}</span></div>${active.length
           ? `<div class="list">${active.map(renderPrayerCard).join("")}</div>`
           : `<div class="empty-state" style="padding:28px 20px;"><p class="empty-desc">No active requests yet. Tap + to share what's on your heart.</p></div>`
         }
@@ -1364,8 +1360,7 @@
                 <div class="list">
                   ${list.map((p) => `
                     <div class="prayer-row ${p.status === "answered" ? "answered" : ""}">
-                      <h3 class="prayer-row-title">${escapeHtml(p.title)}</h3>
-                      ${p.details ? `<p class="prayer-row-desc">${escapeHtml(p.details)}</p>` : ""}
+                      <h3 class="prayer-row-title">${escapeHtml(p.title)}</h3>${p.details ? `<p class="prayer-row-desc">${escapeHtml(p.details)}</p>` : ""}
                       <div class="prayer-row-footer" style="justify-content:space-between;">
                         <div style="display:flex; align-items:center; gap:8px;">
                           ${p.status === "answered"
@@ -1416,250 +1411,4 @@
 
               <div class="settings-row">
                 <span>Appearance</span>
-                <button class="btn btn-secondary btn-sm" onclick="toggleTheme()">
-                  ${theme === "dark" ? `${icons.sun} Light Mode` : `${icons.moon} Dark Mode`}
-                </button>
-              </div>
-
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
-                <button class="btn btn-secondary btn-sm" onclick="exportData()">Export JSON</button>
-                <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset Demo Data</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      return "";
-    }
-
-    function render() {
-      const app = document.getElementById("app");
-      app.innerHTML = `
-        <header class="header">
-          <div class="brand">
-            <span class="brand-title">Selah</span>
-            <span class="brand-subtitle">${activeTab === "pray" ? "Pray" : activeTab === "mine" ? "My Requests" : "Friends"}</span>
-          </div>
-          <div class="header-actions">
-            <button class="icon-btn" aria-label="Account and Settings" onclick="openAccount()">
-              ${currentUser?.photoURL ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="Account" />` : icons.user}
-            </button>
-            <button class="add-btn" aria-label="Add" onclick="handleAdd()">
-              ${icons.plus}
-            </button>
-          </div>
-        </header>
-
-        <main class="main" onclick="closeMenus()">
-          ${activeTab === "pray" ? renderPrayTab() : activeTab === "mine" ? renderMineTab() : renderFriendsTab()}
-        </main>
-
-        <nav class="tab-bar">
-          <button class="tab-btn ${activeTab === "pray" ? "active" : ""}" onclick="setTab('pray')">
-            ${icons.pray}
-            <span>Pray</span>
-          </button>
-          <button class="tab-btn ${activeTab === "mine" ? "active" : ""}" onclick="setTab('mine')">
-            ${icons.mine}
-            <span>Mine</span>
-          </button>
-          <button class="tab-btn ${activeTab === "friends" ? "active" : ""}" onclick="setTab('friends')">
-            ${icons.friends}
-            <span>Friends</span>
-          </button>
-        </nav>
-
-        ${renderModal()}
-        ${toast ? `
-          <div class="toast">
-            <span>${escapeHtml(toast.message)}</span>
-            ${toast.undoAction ? `<button class="toast-undo" onclick="runUndo()">Undo</button>` : ""}
-          </div>
-        ` : ""}
-      `;
-    }
-
-    // Window Handlers
-    window.runUndo = () => {
-      if (lastUndoFn) lastUndoFn();
-      lastUndoFn = null;
-      toast = null;
-      render();
-    };
-    window.setTab = (tab) => { activeTab = tab; openMenuId = null; showComments = false; render(); };
-    window.handleAdd = () => { openMenuId = null; modal = { type: activeTab === "friends" ? "friend" : "prayer" }; render(); };
-    window.openAccount = () => { openMenuId = null; modal = { type: "account" }; render(); };
-    window.openAddFriend = () => { modal = { type: "friend" }; render(); };
-    window.openEditPrayer = (id) => {
-      openMenuId = null;
-      const p = state.prayers.find((x) => x.id === id);
-      if (p) modal = { type: "prayer", prayer: p };
-      render();
-    };
-    window.openFriendDetail = (friendId) => { openMenuId = null; modal = { type: "friendDetail", friendId }; render(); };
-    window.closeModal = () => { modal = null; render(); };
-    window.toggleMenu = (e, id) => { e.stopPropagation(); openMenuId = openMenuId === id ? null : id; render(); };
-    window.closeMenus = () => { if (openMenuId) { openMenuId = null; render(); } };
-    window.toggleComments = () => { showComments = !showComments; render(); };
-    window.toggleArchived = () => { showArchived = !showArchived; render(); };
-    window.updateFriendSearch = (val) => { friendSearch = val; render(); };
-
-    window.copyInviteLink = async () => {
-      const link = `${location.origin}${location.pathname}?invite=${encodeURIComponent(currentUser?.email || "selah-circle")}`;
-      try {
-        await navigator.clipboard.writeText(link);
-        showToast("Invite link copied");
-      } catch {
-        showToast("Invite ready: " + link);
-      }
-    };
-
-    window.amenPrayer = (id) => {
-      const p = state.prayers.find((x) => x.id === id);
-      if (p) {
-        p.amenCount += 1;
-        prayedIds.push(p.id);
-        const today = new Date().toDateString();
-        if (state.lastPrayedDate !== today) {
-          state.streak = (state.streak || 0) + 1;
-          state.prayedToday = 1;
-          state.lastPrayedDate = today;
-        } else {
-          state.prayedToday = (state.prayedToday || 0) + 1;
-        }
-        saveState();
-      }
-      showComments = false;
-      currentFocusIndex = 0;
-      render();
-      showToast("Amen — prayer lifted up");
-    };
-
-    window.quickAmen = (id) => {
-      const p = state.prayers.find((x) => x.id === id);
-      if (p) {
-        p.amenCount += 1;
-        saveState();
-        render();
-        showToast("Amen added");
-      }
-    };
-
-    window.skipPrayer = () => { showComments = false; currentFocusIndex += 1; render(); };
-    window.restartQueue = () => { prayedIds = []; currentFocusIndex = 0; render(); };
-
-    window.addComment = (e, id) => {
-      e.preventDefault();
-      const text = e.target.comment.value.trim();
-      if (!text) return;
-      const p = state.prayers.find((x) => x.id === id);
-      if (p) {
-        p.comments.push({ id: "c" + Date.now(), author: currentUser?.displayName || "You", text, time: "Just now" });
-        saveState();
-        render();
-      }
-    };
-
-    window.submitPrayer = (e, editId) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const title = fd.get("title").trim();
-      const details = fd.get("details").trim();
-      const category = fd.get("category");
-      if (!title) return;
-
-      if (editId) {
-        const p = state.prayers.find((x) => x.id === editId);
-        if (p) { p.title = title; p.details = details; p.category = category; }
-        showToast("Prayer updated");
-      } else {
-        state.prayers.unshift({
-          id: "p" + Date.now(), ownerId: "me", title, details, category,
-          status: "active", amenCount: 0, createdAt: "Just now", comments: []
-        });
-        activeTab = "mine";
-        showToast("Prayer shared");
-      }
-      saveState();
-      modal = null;
-      render();
-    };
-
-    window.setStatus = (id, status) => {
-      openMenuId = null;
-      const p = state.prayers.find((x) => x.id === id);
-      if (!p) return;
-      const prev = p.status;
-      p.status = status;
-      saveState();
-      lastUndoFn = () => { p.status = prev; saveState(); };
-      const label = status === "answered" ? "Marked as answered" : status === "archived" ? "Archived" : "Moved to active";
-      showToast(label, true);
-    };
-
-    window.deletePrayer = (id) => {
-      openMenuId = null;
-      const idx = state.prayers.findIndex((x) => x.id === id);
-      if (idx === -1) return;
-      const removed = state.prayers.splice(idx, 1)[0];
-      saveState();
-      lastUndoFn = () => { state.prayers.splice(idx, 0, removed); saveState(); };
-      showToast("Prayer deleted", true);
-    };
-
-    window.submitFriend = (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const email = fd.get("email").trim().toLowerCase();
-      const name = fd.get("name").trim();
-      const note = fd.get("note").trim();
-      if (!email || !name) return;
-
-      if (state.friends.some((f) => (f.email || "").toLowerCase() === email)) {
-        showToast("That email is already in your circle");
-        return;
-      }
-
-      const color = AVATAR_COLORS[state.friends.length % AVATAR_COLORS.length];
-      state.friends.push({ id: "f" + Date.now(), name, email, note, color });
-      saveState();
-      modal = null;
-      showToast(`${name} added to circle`);
-    };
-
-    window.removeFriend = (id) => {
-      openMenuId = null;
-      const idx = state.friends.findIndex((f) => f.id === id);
-      if (idx === -1) return;
-      const removed = state.friends.splice(idx, 1)[0];
-      saveState();
-      lastUndoFn = () => { state.friends.splice(idx, 0, removed); saveState(); };
-      showToast(`${removed.name} removed`, true);
-    };
-
-    window.exportData = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "selah-prayers-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Backup exported");
-    };
-
-    window.resetDemoData = () => {
-      state = structuredClone(DEFAULT_STATE);
-      prayedIds = [];
-      saveState();
-      modal = null;
-      showToast("Demo data restored");
-    };
-
-    loadTheme();
-    render();
-    initFirebaseIfConfigured();
-  </script>
-</body>
-</html>
+                <button class="btn btn-secondary btn-sm" onclick="toggleTheme
