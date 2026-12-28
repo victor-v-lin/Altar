@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Selah" />
-  <title>Selah — Friend Prayer</title>
+  <title>Selah — Friend Prayer, Habits & Notes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -27,7 +27,7 @@
       --accent-soft: rgba(201, 151, 101, 0.14);
       --accent-text: #131210;
       --sage: #8aa389;
-      --sage-soft: rgba(138, 163, 137, 0.14);
+      --sage-soft: rgba(138, 163, 137, 0.16);
       --danger: #d47a72;
       --danger-soft: rgba(212, 122, 114, 0.14);
       --shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
@@ -52,7 +52,7 @@
       --accent-soft: rgba(143, 99, 59, 0.1);
       --accent-text: #ffffff;
       --sage: #587558;
-      --sage-soft: rgba(88, 117, 88, 0.11);
+      --sage-soft: rgba(88, 117, 88, 0.12);
       --danger: #b54d45;
       --danger-soft: rgba(181, 77, 69, 0.1);
       --shadow: 0 12px 32px rgba(28, 25, 23, 0.08);
@@ -81,7 +81,7 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
     }
 
     .header {
@@ -107,6 +107,7 @@
       width: 36px; height: 36px; border-radius: 50%;
       border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
       display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; overflow: hidden;
+      transition: all 0.16s ease;
     }
     .icon-btn:hover { background: var(--surface-elevated); color: var(--text); }
     .icon-btn img { width: 100%; height: 100%; object-fit: cover; }
@@ -118,18 +119,37 @@
       box-shadow: 0 4px 14px rgba(201, 151, 101, 0.25);
     }
 
-    .main { flex: 1; padding: 18px 20px 24px; display: flex; flex-direction: column; }
-    .streak-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .main { flex: 1; padding: 18px 20px 28px; display: flex; flex-direction: column; }
+
+    /* Greeting */
+    .greeting-block { margin-bottom: 14px; }
+    .greeting-title { font-family: var(--font-serif); font-size: 22px; font-weight: 500; margin: 0; letter-spacing: -0.01em; }
+    .greeting-date { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .streak-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .streak-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); }
     .streak-chip strong { color: var(--accent); font-weight: 600; }
 
-    .section-heading { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 24px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .section-heading {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-muted); margin: 22px 0 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
     .section-heading.first { margin-top: 0; }
-    .focus-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: var(--text-muted); }
-    .progress-track { height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+    .section-action {
+      background: none; border: none; color: var(--accent); font-family: var(--font-sans);
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; text-transform: none;
+      cursor: pointer; padding: 2px 0;
+    }
+
+    .focus-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px; color: var(--text-muted); }
+    .progress-track { height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
     .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
 
-    .focus-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; }
+    .focus-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px;
+    }
     .card-author { display: flex; align-items: center; gap: 12px; }
     .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; color: #1c1917; }
     .avatar.lg { width: 50px; height: 50px; font-size: 16px; }
@@ -139,17 +159,76 @@
 
     .category-pill { font-size: 11px; font-weight: 500; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
     .status-pill { font-size: 11px; font-weight: 500; color: var(--sage); background: var(--sage-soft); padding: 3px 9px; border-radius: 99px; }
-    .focus-title { font-family: var(--font-serif); font-size: 21px; font-weight: 500; line-height: 1.32; margin: 0; }
-    .focus-body { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
+    .focus-title { font-family: var(--font-serif); font-size: 20px; font-weight: 500; line-height: 1.32; margin: 0; }
+    .focus-body { font-size: 14px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
     .focus-stats { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-muted); }
     .link-btn { background: none; border: none; color: var(--text-secondary); font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; cursor: pointer; padding: 4px 0; display: inline-flex; align-items: center; gap: 5px; }
-    .focus-actions { display: grid; grid-template-columns: 1fr 1.65fr; gap: 10px; margin-top: 14px; }
+    .focus-actions { display: grid; grid-template-columns: 1fr 1.65fr; gap: 10px; margin-top: 12px; }
+
+    /* Daily Habits */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .habit-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-elevated);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .habit-row:active { transform: scale(0.99); }
+
+    .habit-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-text);
+      transition: all 0.16s ease;
+    }
+    .habit-row.done .habit-check {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #131210;
+    }
+
+    .habit-info { flex: 1; min-width: 0; }
+    .habit-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .habit-row.done .habit-name { color: var(--text-secondary); text-decoration: line-through; text-decoration-color: var(--text-muted); }
+
+    .habit-dots { display: flex; align-items: center; gap: 4px; margin-top: 5px; }
+    .habit-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .habit-dot.filled { background: var(--sage); }
+
+    .habit-remove {
+      background: none; border: none; color: var(--text-muted);
+      font-size: 14px; cursor: pointer; padding: 4px 6px; border-radius: 6px;
+    }
+    .habit-remove:hover { color: var(--danger); background: var(--danger-soft); }
+
+    /* Quick Note Card */
+    .quick-note-form { display: flex; flex-direction: column; gap: 8px; }
+    .quick-note-footer { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); }
 
     .btn { border: none; border-radius: var(--radius-md); padding: 13px 16px; font-family: var(--font-sans); font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .btn-primary { background: var(--accent); color: var(--accent-text); }
     .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
-    .btn-sm { padding: 9px 12px; font-size: 13px; border-radius: var(--radius-sm); }
+    .btn-sm { padding: 8px 12px; font-size: 12.5px; border-radius: var(--radius-sm); }
 
     .comments-section { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     .comment-item { background: var(--surface-elevated); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 13px; line-height: 1.45; }
@@ -160,31 +239,41 @@
     .comment-form { display: flex; gap: 8px; margin-top: 4px; }
 
     .input, .textarea, .select { width: 100%; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text); font-family: var(--font-sans); font-size: 14px; outline: none; }
-    .textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+    .textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
     .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
 
     .list { display: flex; flex-direction: column; gap: 10px; }
-    .prayer-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; position: relative; }
+    .prayer-row, .note-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; position: relative; }
     .prayer-row.answered { opacity: 0.78; }
     .prayer-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .prayer-row-title { font-family: var(--font-serif); font-size: 16px; font-weight: 500; margin: 0; }
-    .prayer-row-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin: 5px 0 0; }
+    .prayer-row-desc, .note-body { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin: 5px 0 0; white-space: pre-wrap; }
     .prayer-row-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 11px; font-size: 12px; color: var(--text-muted); }
 
-    .menu-trigger { width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .private-note-badge {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      border-left: 2px solid var(--accent);
+    }
+
+    .menu-trigger { width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .dropdown-menu { position: absolute; top: 40px; right: 12px; z-index: 40; min-width: 175px; background: var(--surface-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 6px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; }
     .dropdown-item { width: 100%; border: none; background: transparent; color: var(--text); font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; padding: 9px 11px; border-radius: 8px; text-align: left; cursor: pointer; }
+    .dropdown-item:hover { background: var(--border); }
     .dropdown-item.danger { color: var(--danger); }
 
-    .collapse-toggle { width: 100%; background: none; border: none; padding: 0; color: var(--text-muted); font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 24px 0 10px; }
     .friend-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; position: relative; }
     .friend-meta { flex: 1; min-width: 0; }
     .friend-name { font-size: 14.5px; font-weight: 600; }
     .friend-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .empty-state { text-align: center; padding: 42px 24px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .empty-icon { width: 46px; height: 46px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
-    .empty-title { font-family: var(--font-serif); font-size: 19px; font-weight: 500; margin: 0; }
+    .empty-state { text-align: center; padding: 30px 20px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .empty-title { font-family: var(--font-serif); font-size: 18px; font-weight: 500; margin: 0; }
     .empty-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; max-width: 280px; margin: 0; }
 
     .tab-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--tab-bg); backdrop-filter: blur(18px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); z-index: 30; }
@@ -212,12 +301,6 @@
         <span class="brand-subtitle">Loading…</span>
       </div>
     </header>
-    <main class="main">
-      <div class="empty-state">
-        <h2 class="empty-title">Starting Selah…</h2>
-        <p class="empty-desc">If this stays blank, open DevTools Console to inspect the script error.</p>
-      </div>
-    </main>
   </div>
 
   <script type="module">
@@ -231,15 +314,55 @@
       measurementId: "G-5VPMC14341"
     };
 
-    const STORAGE_KEY = "selah_prayer_app_v2";
+    const STORAGE_KEY = "selah_prayer_app_v3";
     const THEME_KEY = "selah_theme";
     const AVATAR_COLORS = ["#d8b89a", "#b5c7b2", "#c4b7cb", "#a9bfc9", "#d9c3a3", "#c9afa8"];
     const CATEGORIES = ["Health", "Family", "Guidance", "Work", "Gratitude", "Peace"];
 
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function last7DayKeys() {
+      const keys = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        keys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+      }
+      return keys;
+    }
+
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return "Good morning";
+      if (h < 17) return "Good afternoon";
+      return "Good evening";
+    }
+
+    function formatTodayLabel() {
+      return new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    }
+
     const DEFAULT_STATE = {
       streak: 3,
-      prayedToday: 2,
+      prayedToday: 1,
       lastPrayedDate: new Date().toDateString(),
+      habits: [
+        { id: "h1", name: "Pray for a friend", history: {} },
+        { id: "h2", name: "Read Scripture or reflect", history: {} },
+        { id: "h3", name: "Evening gratitude note", history: {} },
+        { id: "h4", name: "Check in on someone", history: {} },
+      ],
+      notes: [
+        {
+          id: "n1",
+          title: "Unrushed mornings",
+          body: "Starting the day with ten quiet minutes before opening email made a noticeable difference in patience today.",
+          createdAt: "Today",
+        },
+      ],
       friends: [
         { id: "f1", name: "Hannah Brooks", email: "hannah.brooks@example.com", note: "Small group", color: "#d8b89a" },
         { id: "f2", name: "Daniel Kim", email: "daniel.kim@example.com", note: "College friend", color: "#a9bfc9" },
@@ -247,11 +370,11 @@
         { id: "f4", name: "Noah Patel", email: "noah.patel@example.com", note: "Work buddy", color: "#c4b7cb" },
       ],
       prayers: [
-        { id: "p1", ownerId: "f1", title: "Peace ahead of mom's surgery", details: "She goes in early Thursday morning. Praying for steady hands for the doctors and calm hearts.", category: "Health", status: "active", amenCount: 4, createdAt: "2h ago", comments: [{ id: "c1", author: "Daniel Kim", text: "Holding your mom and family in prayer today.", time: "1h ago" }] },
-        { id: "p2", ownerId: "f2", title: "Clarity on the job transition", details: "Trying to decide between staying in Seattle or moving closer to my parents.", category: "Guidance", status: "active", amenCount: 3, createdAt: "5h ago", comments: [] },
-        { id: "p3", ownerId: "f3", title: "Rest and strength this week", details: "Work has been relentless and the kids have been fighting off colds.", category: "Peace", status: "active", amenCount: 5, createdAt: "1d ago", comments: [] },
-        { id: "p4", ownerId: "f4", title: "Thankful for a clean bill of health", details: "Follow-up scans came back completely clear.", category: "Gratitude", status: "answered", amenCount: 9, createdAt: "4d ago", comments: [] },
-        { id: "p5", ownerId: "me", title: "Patience and focus during a busy season", details: "Asking for calm energy to stay present with people.", category: "Peace", status: "active", amenCount: 2, createdAt: "6h ago", comments: [] },
+        { id: "p1", ownerId: "f1", title: "Peace ahead of mom's surgery", details: "She goes in early Thursday morning. Praying for steady hands for the doctors and calm hearts.", category: "Health", status: "active", amenCount: 4, createdAt: "2h ago", privateNote: "", comments: [{ id: "c1", author: "Daniel Kim", text: "Holding your mom and family in prayer today.", time: "1h ago" }] },
+        { id: "p2", ownerId: "f2", title: "Clarity on the job transition", details: "Trying to decide between staying in Seattle or moving closer to my parents.", category: "Guidance", status: "active", amenCount: 3, createdAt: "5h ago", privateNote: "", comments: [] },
+        { id: "p3", ownerId: "f3", title: "Rest and strength this week", details: "Work has been relentless and the kids have been fighting off colds.", category: "Peace", status: "active", amenCount: 5, createdAt: "1d ago", privateNote: "", comments: [] },
+        { id: "p4", ownerId: "f4", title: "Thankful for a clean bill of health", details: "Follow-up scans came back completely clear.", category: "Gratitude", status: "answered", amenCount: 9, createdAt: "4d ago", privateNote: "", comments: [] },
+        { id: "p5", ownerId: "me", title: "Patience and focus during a busy season", details: "Asking for calm energy to stay present with people.", category: "Peace", status: "active", amenCount: 2, createdAt: "6h ago", privateNote: "Remember to pause before replying when rushed.", comments: [] },
       ],
     };
 
@@ -259,6 +382,15 @@
       return typeof structuredClone === "function"
         ? structuredClone(DEFAULT_STATE)
         : JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function normalizeState(s) {
+      if (!s || typeof s !== "object") return cloneDefaultState();
+      if (!Array.isArray(s.habits)) s.habits = cloneDefaultState().habits;
+      if (!Array.isArray(s.notes)) s.notes = [];
+      if (!Array.isArray(s.friends)) s.friends = [];
+      if (!Array.isArray(s.prayers)) s.prayers = [];
+      return s;
     }
 
     let state = loadState();
@@ -273,7 +405,6 @@
     let prayedIds = [];
     let currentFocusIndex = 0;
     let showComments = false;
-    let showArchived = false;
     let friendSearch = "";
     let openMenuId = null;
     let modal = null;
@@ -283,8 +414,8 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("selah_prayer_app_v2");
+        if (saved) return normalizeState(JSON.parse(saved));
       } catch (_) {}
       return cloneDefaultState();
     }
@@ -368,7 +499,7 @@
         const ref = dbMod.doc(fbDb, "users", uid);
         const snap = await dbMod.getDoc(ref);
         if (snap.exists() && snap.data().appState) {
-          state = snap.data().appState;
+          state = normalizeState(snap.data().appState);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } else {
           await dbMod.setDoc(ref, { appState: state, updatedAt: Date.now() }, { merge: true });
@@ -422,35 +553,105 @@
       render();
     };
 
+    function renderHabitsCard() {
+      const today = todayKey();
+      const days = last7DayKeys();
+      const completedToday = state.habits.filter((h) => h.history && h.history[today]).length;
+
+      return `
+        <div class="section-heading">
+          <span>Daily Habits · ${completedToday}/${state.habits.length}</span>
+          <button class="section-action" onclick="openAddHabit()">+ Add</button>
+        </div>
+        <div class="panel-card">
+          ${state.habits.length ? state.habits.map((h) => {
+            const done = Boolean(h.history && h.history[today]);
+            return `
+              <div class="habit-row ${done ? "done" : ""}" onclick="toggleHabit('${h.id}')">
+                <div class="habit-check">${done ? "✓" : ""}</div>
+                <div class="habit-info">
+                  <div class="habit-name">${escapeHtml(h.name)}</div>
+                  <div class="habit-dots">
+                    ${days.map((d) => `<span class="habit-dot ${h.history && h.history[d] ? "filled" : ""}"></span>`).join("")}
+                  </div>
+                </div>
+                <button class="habit-remove" aria-label="Remove habit" onclick="event.stopPropagation(); removeHabit('${h.id}')">✕</button>
+              </div>
+            `;
+          }).join("") : `<p class="empty-desc" style="text-align:center; padding:8px 0;">No daily habits yet. Tap + Add to start a simple rhythm.</p>`}
+        </div>
+      `;
+    }
+
     function renderPrayTab() {
       const queue = getQueue();
       const totalActive = state.prayers.filter((p) => p.ownerId !== "me" && p.status === "active").length;
-      const streakHtml = `<div class="streak-bar"><div class="streak-chip"><strong>${state.streak}d</strong> streak</div><div class="streak-chip"><strong>${state.prayedToday}</strong> prayed today</div></div>`;
-      if (!queue.length) {
-        return `${streakHtml}<div class="empty-state"><h2 class="empty-title">You're all caught up</h2><p class="empty-desc">No active friend requests left in your queue.</p>${totalActive ? `<button class="btn btn-secondary" onclick="restartQueue()">Start over</button>` : ""}</div>`;
-      }
-      const current = queue[currentFocusIndex % queue.length];
-      const author = getFriend(current.ownerId);
-      const done = totalActive - queue.length;
-      return `
-        ${streakHtml}
-        <div class="focus-meta"><span>${done + 1} of ${totalActive} active</span><span>${queue.length} remaining</span></div>
-        <div class="progress-track"><div class="progress-fill" style="width:${Math.max(Math.round((done / totalActive) * 100), 8)}%"></div></div>
-        <article class="focus-card">
-          <div class="card-author">
-            <div class="avatar" style="background:${author.color}">${initials(author.name)}</div>
-            <div class="author-info"><div class="author-name">${escapeHtml(author.name)}</div><div class="author-date">${escapeHtml(current.createdAt)}</div></div>
-            <span class="category-pill">${escapeHtml(current.category)}</span>
-          </div>
-          <div><h2 class="focus-title">${escapeHtml(current.title)}</h2><p class="focus-body" style="margin-top:8px;">${escapeHtml(current.details)}</p></div>
-          <div class="focus-stats"><span>${current.amenCount} prayed</span><button class="link-btn" onclick="toggleComments()">${current.comments.length ? `${current.comments.length} notes` : "Encourage"}</button></div>
-          ${showComments ? `<div class="comments-section">${current.comments.map((c) => `<div class="comment-item"><div class="comment-header"><span class="comment-author">${escapeHtml(c.author)}</span><span class="comment-time">${escapeHtml(c.time)}</span></div><div class="comment-text">${escapeHtml(c.text)}</div></div>`).join("")}<form class="comment-form" onsubmit="addComment(event,'${current.id}')"><input class="input" name="comment" placeholder="Encourage…" required /><button class="btn btn-primary btn-sm" type="submit">Send</button></form></div>` : ""}
-        </article>
-        <div class="focus-actions">
-          <button class="btn btn-secondary" onclick="skipPrayer()">Skip</button>
-          <button class="btn btn-primary" onclick="amenPrayer('${current.id}')">Amen</button>
+      const today = todayKey();
+      const habitsDone = state.habits.filter((h) => h.history && h.history[today]).length;
+
+      const headerHtml = `
+        <div class="greeting-block">
+          <h1 class="greeting-title">${getGreeting()}${currentUser?.displayName ? `, ${escapeHtml(currentUser.displayName.split(" ")[0])}` : ""}</h1>
+          <div class="greeting-date">${formatTodayLabel()}</div>
+        </div>
+        <div class="streak-bar">
+          <div class="streak-chip"><strong>${state.streak}d</strong> streak</div>
+          <div class="streak-chip"><strong>${state.prayedToday}</strong> prayed today</div>
+          <div class="streak-chip"><strong>${habitsDone}/${state.habits.length}</strong> habits</div>
         </div>
       `;
+
+      let prayerSection = "";
+      if (!queue.length) {
+        prayerSection = `
+          <div class="empty-state">
+            <h2 class="empty-title">You're all caught up</h2>
+            <p class="empty-desc">You have prayed through every active request from your friends today.</p>
+            ${totalActive ? `<button class="btn btn-secondary btn-sm" onclick="restartQueue()">Start over</button>` : ""}
+          </div>
+        `;
+      } else {
+        const current = queue[currentFocusIndex % queue.length];
+        const author = getFriend(current.ownerId);
+        const done = totalActive - queue.length;
+        prayerSection = `
+          <div class="focus-meta"><span>${done + 1} of ${totalActive} active</span><span>${queue.length} remaining</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.max(Math.round((done / totalActive) * 100), 8)}%"></div></div>
+          <article class="focus-card">
+            <div class="card-author">
+              <div class="avatar" style="background:${author.color}">${initials(author.name)}</div>
+              <div class="author-info"><div class="author-name">${escapeHtml(author.name)}</div><div class="author-date">${escapeHtml(current.createdAt)}</div></div>
+              <span class="category-pill">${escapeHtml(current.category)}</span>
+            </div>
+            <div><h2 class="focus-title">${escapeHtml(current.title)}</h2><p class="focus-body" style="margin-top:8px;">${escapeHtml(current.details)}</p></div>
+            ${current.privateNote ? `<div class="private-note-badge">Note: ${escapeHtml(current.privateNote)}</div>` : ""}
+            <div class="focus-stats"><span>${current.amenCount} prayed</span><button class="link-btn" onclick="toggleComments()">${current.comments.length ? `${current.comments.length} notes` : "Encourage"}</button></div>
+            ${showComments ? `<div class="comments-section">${current.comments.map((c) => `<div class="comment-item"><div class="comment-header"><span class="comment-author">${escapeHtml(c.author)}</span><span class="comment-time">${escapeHtml(c.time)}</span></div><div class="comment-text">${escapeHtml(c.text)}</div></div>`).join("")}<form class="comment-form" onsubmit="addComment(event,'${current.id}')"><input class="input" name="comment" placeholder="Encourage…" required /><button class="btn btn-primary btn-sm" type="submit">Send</button></form></div>` : ""}
+          </article>
+          <div class="focus-actions">
+            <button class="btn btn-secondary" onclick="skipPrayer()">Skip</button>
+            <button class="btn btn-primary" onclick="amenPrayer('${current.id}')">Amen</button>
+          </div>
+        `;
+      }
+
+      const quickNoteHtml = `
+        <div class="section-heading">
+          <span>Quick Note</span>
+          <button class="section-action" onclick="setTab('mine')">All notes (${state.notes.length})</button>
+        </div>
+        <div class="panel-card">
+          <form class="quick-note-form" onsubmit="submitQuickNote(event)">
+            <textarea class="textarea" name="body" placeholder="Jot down a thought, verse, or gratitude from today…" required></textarea>
+            <div class="quick-note-footer">
+              <span>Saved to Mine → Notes</span>
+              <button class="btn btn-primary btn-sm" type="submit">Save Note</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      return headerHtml + prayerSection + renderHabitsCard() + quickNoteHtml;
     }
 
     function renderPrayerCard(p) {
@@ -461,6 +662,7 @@
             <button class="menu-trigger" onclick="toggleMenu(event,'${p.id}')">•••</button>
           </div>
           ${p.details ? `<p class="prayer-row-desc">${escapeHtml(p.details)}</p>` : ""}
+          ${p.privateNote ? `<div class="private-note-badge">${escapeHtml(p.privateNote)}</div>` : ""}
           <div class="prayer-row-footer">
             ${p.status === "answered" ? `<span class="status-pill">Answered</span>` : `<span class="category-pill">${escapeHtml(p.category)}</span>`}
             <span>${p.amenCount} prayed</span>
@@ -474,11 +676,41 @@
       `;
     }
 
+    function renderNoteCard(n) {
+      return `
+        <div class="note-row">
+          <div class="prayer-row-top">
+            <h3 class="prayer-row-title">${escapeHtml(n.title || "Note")}</h3>
+            <button class="menu-trigger" onclick="toggleMenu(event,'note_${n.id}')">•••</button>
+          </div>
+          <p class="note-body">${escapeHtml(n.body)}</p>
+          <div class="prayer-row-footer"><span>${escapeHtml(n.createdAt || "Today")}</span></div>
+          ${openMenuId === "note_" + n.id ? `<div class="dropdown-menu" onclick="event.stopPropagation()">
+            <button class="dropdown-item" onclick="openEditNote('${n.id}')">Edit</button>
+            <button class="dropdown-item danger" onclick="deleteNote('${n.id}')">Delete</button>
+          </div>` : ""}
+        </div>
+      `;
+    }
+
     function renderMineTab() {
       const mine = state.prayers.filter((p) => p.ownerId === "me");
       const active = mine.filter((p) => p.status === "active");
       const answered = mine.filter((p) => p.status === "answered");
-      return `<div class="section-heading first"><span>Active · ${active.length}</span></div><div class="list">${active.map(renderPrayerCard).join("")}</div>${answered.length ? `<div class="section-heading"><span>Answered · ${answered.length}</span></div><div class="list">${answered.map(renderPrayerCard).join("")}</div>` : ""}`;
+      return `
+        <div class="section-heading first"><span>Active Prayers · ${active.length}</span></div>
+        <div class="list">${active.length ? active.map(renderPrayerCard).join("") : `<div class="empty-state" style="padding:20px;"><p class="empty-desc">No active prayers yet.</p></div>`}</div>
+
+        <div class="section-heading">
+          <span>Notes & Journal · ${state.notes.length}</span>
+          <button class="section-action" onclick="openAddNote()">+ New Note</button>
+        </div>
+        <div class="list">
+          ${state.notes.length ? state.notes.map(renderNoteCard).join("") : `<div class="empty-state" style="padding:20px;"><p class="empty-desc">No notes yet. Save reflections from Pray or tap + New Note.</p></div>`}
+        </div>
+
+        ${answered.length ? `<div class="section-heading"><span>Answered · ${answered.length}</span></div><div class="list">${answered.map(renderPrayerCard).join("")}</div>` : ""}
+      `;
     }
 
     function renderFriendsTab() {
@@ -491,11 +723,18 @@
       if (!modal) return "";
       if (modal.type === "account") {
         const theme = document.documentElement.getAttribute("data-theme") || "dark";
-        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">Account</h2><button class="icon-btn" onclick="closeModal()">✕</button></div>${currentUser ? `<div class="settings-row"><span>${escapeHtml(currentUser.email || "")}</span><button class="btn btn-secondary btn-sm" onclick="signOutGoogle()">Sign out</button></div>` : `<div class="sync-note">Project <strong>vlin-630d0</strong></div><button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="signInWithGoogle()">Sign in with Google</button>`}<div class="settings-row"><span>Theme</span><button class="btn btn-secondary btn-sm" onclick="toggleTheme()">${theme === "dark" ? "Light" : "Dark"}</button></div></div></div>`;
+        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">Account</h2><button class="icon-btn" onclick="closeModal()">✕</button></div>${currentUser ? `<div class="settings-row"><span>${escapeHtml(currentUser.email || "")}</span><button class="btn btn-secondary btn-sm" onclick="signOutGoogle()">Sign out</button></div>` : `<div class="sync-note">Project <strong>vlin-630d0</strong></div><button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="signInWithGoogle()">Sign in with Google</button>`}<div class="settings-row"><span>Theme</span><button class="btn btn-secondary btn-sm" onclick="toggleTheme()">${theme === "dark" ? "Light" : "Dark"}</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;"><button class="btn btn-secondary btn-sm" onclick="exportData()">Export JSON</button><button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset Data</button></div></div></div>`;
       }
       if (modal.type === "prayer") {
-        const p = modal.prayer || { title: "", details: "", category: "Peace" };
-        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">${modal.prayer ? "Edit" : "New"} Prayer</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><form onsubmit="submitPrayer(event,${modal.prayer ? `'${p.id}'` : "null"})"><div class="field"><label class="label">Request</label><input class="input" name="title" value="${escapeHtml(p.title)}" required /></div><div class="field"><label class="label">Details</label><textarea class="textarea" name="details">${escapeHtml(p.details)}</textarea></div><div class="field"><label class="label">Category</label><select class="select" name="category">${CATEGORIES.map((c) => `<option ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div><button class="btn btn-primary" style="width:100%;" type="submit">Save</button></form></div></div>`;
+        const p = modal.prayer || { title: "", details: "", category: "Peace", privateNote: "" };
+        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">${modal.prayer ? "Edit" : "New"} Prayer</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><form onsubmit="submitPrayer(event,${modal.prayer ? `'${p.id}'` : "null"})"><div class="field"><label class="label">Request</label><input class="input" name="title" value="${escapeHtml(p.title)}" required /></div><div class="field"><label class="label">Details</label><textarea class="textarea" name="details">${escapeHtml(p.details)}</textarea></div><div class="field"><label class="label">Private Note (optional)</label><textarea class="textarea" name="privateNote" placeholder="Personal reflection or follow-up…">${escapeHtml(p.privateNote || "")}</textarea></div><div class="field"><label class="label">Category</label><select class="select" name="category">${CATEGORIES.map((c) => `<option ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div><button class="btn btn-primary" style="width:100%;" type="submit">Save</button></form></div></div>`;
+      }
+      if (modal.type === "note") {
+        const n = modal.note || { title: "", body: "" };
+        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">${modal.note ? "Edit" : "New"} Note</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><form onsubmit="submitNote(event,${modal.note ? `'${n.id}'` : "null"})"><div class="field"><label class="label">Title (optional)</label><input class="input" name="title" value="${escapeHtml(n.title)}" placeholder="e.g., Gratitude, Morning thought…" /></div><div class="field"><label class="label">Note</label><textarea class="textarea" name="body" required placeholder="Write freely…">${escapeHtml(n.body)}</textarea></div><button class="btn btn-primary" style="width:100%;" type="submit">Save Note</button></form></div></div>`;
+      }
+      if (modal.type === "habit") {
+        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">New Daily Habit</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><form onsubmit="submitHabit(event)"><div class="field"><label class="label">Habit name</label><input class="input" name="name" placeholder="e.g., 10 min quiet time" required /></div><button class="btn btn-primary" style="width:100%;" type="submit">Add Habit</button></form></div></div>`;
       }
       if (modal.type === "friend") {
         return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">Add Friend</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><form onsubmit="submitFriend(event)"><div class="field"><label class="label">Email</label><input class="input" name="email" type="email" required /></div><div class="field"><label class="label">Name</label><input class="input" name="name" required /></div><button class="btn btn-primary" style="width:100%;" type="submit">Add</button></form></div></div>`;
@@ -512,7 +751,7 @@
       const app = document.getElementById("app");
       app.innerHTML = `
         <header class="header">
-          <div class="brand"><span class="brand-title">Selah</span><span class="brand-subtitle">${activeTab}</span></div>
+          <div class="brand"><span class="brand-title">Selah</span><span class="brand-subtitle">${activeTab === "pray" ? "Today" : activeTab === "mine" ? "Mine & Notes" : "Friends"}</span></div>
           <div class="header-actions">
             <button class="icon-btn" onclick="openAccount()">${currentUser?.photoURL ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="" />` : "👤"}</button>
             <button class="add-btn" onclick="handleAdd()">+</button>
@@ -535,6 +774,9 @@
     window.setTab = (t) => { activeTab = t; openMenuId = null; showComments = false; render(); };
     window.handleAdd = () => { modal = { type: activeTab === "friends" ? "friend" : "prayer" }; render(); };
     window.openAccount = () => { modal = { type: "account" }; render(); };
+    window.openAddHabit = () => { modal = { type: "habit" }; render(); };
+    window.openAddNote = () => { modal = { type: "note" }; render(); };
+    window.openEditNote = (id) => { openMenuId = null; const n = state.notes.find((x) => x.id === id); if (n) modal = { type: "note", note: n }; render(); };
     window.openEditPrayer = (id) => { openMenuId = null; const p = state.prayers.find((x) => x.id === id); if (p) modal = { type: "prayer", prayer: p }; render(); };
     window.openFriendDetail = (id) => { modal = { type: "friendDetail", friendId: id }; render(); };
     window.closeModal = () => { modal = null; render(); };
@@ -544,12 +786,173 @@
     window.updateFriendSearch = (v) => { friendSearch = v; render(); };
     window.skipPrayer = () => { currentFocusIndex += 1; render(); };
     window.restartQueue = () => { prayedIds = []; currentFocusIndex = 0; render(); };
-    window.amenPrayer = (id) => { const p = state.prayers.find((x) => x.id === id); if (p) { p.amenCount += 1; prayedIds.push(id); state.prayedToday += 1; saveState(); } render(); showToast("Amen"); };
-    window.addComment = (e, id) => { e.preventDefault(); const t = e.target.comment.value.trim(); const p = state.prayers.find((x) => x.id === id); if (t && p) { p.comments.push({ id: "c" + Date.now(), author: currentUser?.displayName || "You", text: t, time: "Just now" }); saveState(); render(); } };
-    window.submitPrayer = (e, editId) => { e.preventDefault(); const fd = new FormData(e.target); const title = fd.get("title").trim(); const details = fd.get("details").trim(); const category = fd.get("category"); if (editId) { const p = state.prayers.find((x) => x.id === editId); if (p) Object.assign(p, { title, details, category }); } else { state.prayers.unshift({ id: "p" + Date.now(), ownerId: "me", title, details, category, status: "active", amenCount: 0, createdAt: "Just now", comments: [] }); activeTab = "mine"; } saveState(); modal = null; render(); };
-    window.setStatus = (id, status) => { openMenuId = null; const p = state.prayers.find((x) => x.id === id); if (!p) return; const prev = p.status; p.status = status; saveState(); lastUndoFn = () => { p.status = prev; saveState(); }; showToast("Updated", true); };
-    window.deletePrayer = (id) => { openMenuId = null; const idx = state.prayers.findIndex((x) => x.id === id); if (idx === -1) return; const [removed] = state.prayers.splice(idx, 1); saveState(); lastUndoFn = () => { state.prayers.splice(idx, 0, removed); saveState(); }; showToast("Deleted", true); };
-    window.submitFriend = (e) => { e.preventDefault(); const fd = new FormData(e.target); const email = fd.get("email").trim().toLowerCase(); const name = fd.get("name").trim(); state.friends.push({ id: "f" + Date.now(), name, email, color: AVATAR_COLORS[state.friends.length % AVATAR_COLORS.length] }); saveState(); modal = null; showToast("Friend added"); };
+
+    window.toggleHabit = (id) => {
+      const h = state.habits.find((x) => x.id === id);
+      if (!h) return;
+      if (!h.history) h.history = {};
+      const today = todayKey();
+      h.history[today] = !h.history[today];
+      saveState();
+      render();
+    };
+
+    window.submitHabit = (e) => {
+      e.preventDefault();
+      const name = new FormData(e.target).get("name").trim();
+      if (!name) return;
+      state.habits.push({ id: "h" + Date.now(), name, history: {} });
+      saveState();
+      modal = null;
+      showToast("Habit added");
+    };
+
+    window.removeHabit = (id) => {
+      const idx = state.habits.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.habits.splice(idx, 1);
+      saveState();
+      lastUndoFn = () => { state.habits.splice(idx, 0, removed); saveState(); };
+      showToast("Habit removed", true);
+    };
+
+    window.submitQuickNote = (e) => {
+      e.preventDefault();
+      const body = new FormData(e.target).get("body").trim();
+      if (!body) return;
+      state.notes.unshift({ id: "n" + Date.now(), title: "Quick note", body, createdAt: formatTodayLabel() });
+      saveState();
+      e.target.reset();
+      showToast("Note saved");
+    };
+
+    window.submitNote = (e, editId) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const title = fd.get("title").trim() || "Note";
+      const body = fd.get("body").trim();
+      if (!body) return;
+      if (editId) {
+        const n = state.notes.find((x) => x.id === editId);
+        if (n) { n.title = title; n.body = body; }
+        showToast("Note updated");
+      } else {
+        state.notes.unshift({ id: "n" + Date.now(), title, body, createdAt: formatTodayLabel() });
+        showToast("Note saved");
+      }
+      saveState();
+      modal = null;
+      render();
+    };
+
+    window.deleteNote = (id) => {
+      openMenuId = null;
+      const idx = state.notes.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.notes.splice(idx, 1);
+      saveState();
+      lastUndoFn = () => { state.notes.splice(idx, 0, removed); saveState(); };
+      showToast("Note deleted", true);
+    };
+
+    window.amenPrayer = (id) => {
+      const p = state.prayers.find((x) => x.id === id);
+      if (p) {
+        p.amenCount += 1;
+        prayedIds.push(id);
+        state.prayedToday += 1;
+        const prayHabit = state.habits.find((h) => h.name.toLowerCase().includes("pray"));
+        if (prayHabit) {
+          if (!prayHabit.history) prayHabit.history = {};
+          prayHabit.history[todayKey()] = true;
+        }
+        saveState();
+      }
+      showComments = false;
+      render();
+      showToast("Amen — habit checked off");
+    };
+
+    window.addComment = (e, id) => {
+      e.preventDefault();
+      const t = e.target.comment.value.trim();
+      const p = state.prayers.find((x) => x.id === id);
+      if (t && p) {
+        p.comments.push({ id: "c" + Date.now(), author: currentUser?.displayName || "You", text: t, time: "Just now" });
+        saveState();
+        render();
+      }
+    };
+
+    window.submitPrayer = (e, editId) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const title = fd.get("title").trim();
+      const details = fd.get("details").trim();
+      const privateNote = fd.get("privateNote").trim();
+      const category = fd.get("category");
+      if (editId) {
+        const p = state.prayers.find((x) => x.id === editId);
+        if (p) Object.assign(p, { title, details, privateNote, category });
+      } else {
+        state.prayers.unshift({ id: "p" + Date.now(), ownerId: "me", title, details, privateNote, category, status: "active", amenCount: 0, createdAt: "Just now", comments: [] });
+        activeTab = "mine";
+      }
+      saveState();
+      modal = null;
+      render();
+    };
+
+    window.setStatus = (id, status) => {
+      openMenuId = null;
+      const p = state.prayers.find((x) => x.id === id);
+      if (!p) return;
+      const prev = p.status;
+      p.status = status;
+      saveState();
+      lastUndoFn = () => { p.status = prev; saveState(); };
+      showToast("Updated", true);
+    };
+
+    window.deletePrayer = (id) => {
+      openMenuId = null;
+      const idx = state.prayers.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.prayers.splice(idx, 1);
+      saveState();
+      lastUndoFn = () => { state.prayers.splice(idx, 0, removed); saveState(); };
+      showToast("Deleted", true);
+    };
+
+    window.submitFriend = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const email = fd.get("email").trim().toLowerCase();
+      const name = fd.get("name").trim();
+      state.friends.push({ id: "f" + Date.now(), name, email, color: AVATAR_COLORS[state.friends.length % AVATAR_COLORS.length] });
+      saveState();
+      modal = null;
+      showToast("Friend added");
+    };
+
+    window.exportData = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "selah-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported");
+    };
+
+    window.resetDemoData = () => {
+      state = cloneDefaultState();
+      prayedIds = [];
+      saveState();
+      modal = null;
+      showToast("Demo data restored");
+    };
 
     loadTheme();
     try {
