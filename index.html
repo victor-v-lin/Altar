@@ -59,10 +59,7 @@
       --tab-bg: rgba(246, 243, 238, 0.9);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -75,10 +72,7 @@
       transition: background-color 0.22s ease, color 0.22s ease;
     }
 
-    body {
-      display: flex;
-      justify-content: center;
-    }
+    body { display: flex; justify-content: center; }
 
     .app-shell {
       width: 100%;
@@ -105,253 +99,59 @@
     }
 
     .brand { display: flex; flex-direction: column; }
-
-    .brand-title {
-      font-family: var(--font-serif);
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-    }
-
-    .brand-subtitle {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
+    .brand-title { font-family: var(--font-serif); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-subtitle { font-size: 11px; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; margin-top: 2px; }
     .header-actions { display: flex; align-items: center; gap: 8px; }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      overflow: hidden;
-      transition: all 0.16s ease;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; overflow: hidden;
     }
-
     .icon-btn:hover { background: var(--surface-elevated); color: var(--text); }
     .icon-btn img { width: 100%; height: 100%; object-fit: cover; }
 
     .add-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: var(--accent); color: var(--accent-text);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
       box-shadow: 0 4px 14px rgba(201, 151, 101, 0.25);
-      transition: transform 0.15s ease;
     }
-
-    .add-btn:active { transform: scale(0.93); }
 
     .main { flex: 1; padding: 18px 20px 24px; display: flex; flex-direction: column; }
-
-    .streak-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .streak-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 99px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
+    .streak-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .streak-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); }
     .streak-chip strong { color: var(--accent); font-weight: 600; }
 
-    .section-heading {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin: 24px 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
+    .section-heading { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 24px 0 10px; display: flex; align-items: center; justify-content: space-between; }
     .section-heading.first { margin-top: 0; }
+    .focus-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: var(--text-muted); }
+    .progress-track { height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
 
-    .focus-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .progress-track {
-      height: 3px;
-      background: var(--border);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 99px;
-      transition: width 0.3s ease;
-    }
-
-    .focus-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      animation: fadeUp 0.22s ease;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
+    .focus-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; }
     .card-author { display: flex; align-items: center; gap: 12px; }
-
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      flex-shrink: 0;
-      color: #1c1917;
-    }
-
+    .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; color: #1c1917; }
     .avatar.lg { width: 50px; height: 50px; font-size: 16px; }
     .author-info { flex: 1; min-width: 0; }
     .author-name { font-size: 15px; font-weight: 600; color: var(--text); }
     .author-date { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
 
-    .category-pill {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 10px;
-      border-radius: 99px;
-      white-space: nowrap;
-    }
-
-    .status-pill {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--sage);
-      background: var(--sage-soft);
-      padding: 3px 9px;
-      border-radius: 99px;
-    }
-
-    .focus-title {
-      font-family: var(--font-serif);
-      font-size: 21px;
-      font-weight: 500;
-      line-height: 1.32;
-      margin: 0;
-      letter-spacing: -0.01em;
-    }
-
+    .category-pill { font-size: 11px; font-weight: 500; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+    .status-pill { font-size: 11px; font-weight: 500; color: var(--sage); background: var(--sage-soft); padding: 3px 9px; border-radius: 99px; }
+    .focus-title { font-family: var(--font-serif); font-size: 21px; font-weight: 500; line-height: 1.32; margin: 0; }
     .focus-body { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
+    .focus-stats { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-muted); }
+    .link-btn { background: none; border: none; color: var(--text-secondary); font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; cursor: pointer; padding: 4px 0; display: inline-flex; align-items: center; gap: 5px; }
+    .focus-actions { display: grid; grid-template-columns: 1fr 1.65fr; gap: 10px; margin-top: 14px; }
 
-    .focus-stats {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      padding: 4px 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .link-btn:hover { color: var(--text); }
-
-    .focus-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.65fr;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 13px 16px;
-      font-family: var(--font-sans);
-      font-size: 14.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.14s ease;
-    }
-
-    .btn:active { transform: scale(0.97); }
+    .btn { border: none; border-radius: var(--radius-md); padding: 13px 16px; font-family: var(--font-sans); font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .btn-primary { background: var(--accent); color: var(--accent-text); }
     .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid transparent; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
     .btn-sm { padding: 9px 12px; font-size: 13px; border-radius: var(--radius-sm); }
 
-    .comments-section {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .comments-section { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     .comment-item { background: var(--surface-elevated); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 13px; line-height: 1.45; }
     .comment-header { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 2px; }
     .comment-author { font-weight: 600; color: var(--text); }
@@ -359,20 +159,7 @@
     .comment-text { color: var(--text-secondary); }
     .comment-form { display: flex; gap: 8px; margin-top: 4px; }
 
-    .input, .textarea, .select {
-      width: 100%;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+    .input, .textarea, .select { width: 100%; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text); font-family: var(--font-sans); font-size: 14px; outline: none; }
     .textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
     .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
 
@@ -380,252 +167,58 @@
     .prayer-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; position: relative; }
     .prayer-row.answered { opacity: 0.78; }
     .prayer-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-    .prayer-row-title { font-family: var(--font-serif); font-size: 16px; font-weight: 500; margin: 0; line-height: 1.35; }
+    .prayer-row-title { font-family: var(--font-serif); font-size: 16px; font-weight: 500; margin: 0; }
     .prayer-row-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin: 5px 0 0; }
+    .prayer-row-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 11px; font-size: 12px; color: var(--text-muted); }
 
-    .prayer-row-footer {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 11px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .menu-trigger {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .menu-trigger:hover { background: var(--surface-elevated); color: var(--text); }
-
-    .dropdown-menu {
-      position: absolute;
-      top: 40px;
-      right: 12px;
-      z-index: 40;
-      min-width: 175px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 6px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .dropdown-item {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      font-weight: 500;
-      padding: 9px 11px;
-      border-radius: 8px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dropdown-item:hover { background: var(--border); }
+    .menu-trigger { width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .dropdown-menu { position: absolute; top: 40px; right: 12px; z-index: 40; min-width: 175px; background: var(--surface-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 6px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; }
+    .dropdown-item { width: 100%; border: none; background: transparent; color: var(--text); font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; padding: 9px 11px; border-radius: 8px; text-align: left; cursor: pointer; }
     .dropdown-item.danger { color: var(--danger); }
-    .dropdown-item.danger:hover { background: var(--danger-soft); }
 
-    .collapse-toggle {
-      width: 100%;
-      background: none;
-      border: none;
-      padding: 0;
-      color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      margin: 24px 0 10px;
-    }
-
-    .friend-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      position: relative;
-      transition: background-color 0.15s ease;
-    }
-
-    .friend-row:hover { background: var(--surface-elevated); }
+    .collapse-toggle { width: 100%; background: none; border: none; padding: 0; color: var(--text-muted); font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 24px 0 10px; }
+    .friend-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; position: relative; }
     .friend-meta { flex: 1; min-width: 0; }
     .friend-name { font-size: 14.5px; font-weight: 600; }
     .friend-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .empty-state {
-      text-align: center;
-      padding: 42px 24px;
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .empty-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    .empty-state { text-align: center; padding: 42px 24px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .empty-icon { width: 46px; height: 46px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
     .empty-title { font-family: var(--font-serif); font-size: 19px; font-weight: 500; margin: 0; }
     .empty-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; max-width: 280px; margin: 0; }
 
-    .tab-bar {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      background: var(--tab-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-      z-index: 30;
-    }
-
-    .tab-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 500;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 0;
-      cursor: pointer;
-    }
-
+    .tab-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--tab-bg); backdrop-filter: blur(18px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); z-index: 30; }
+    .tab-btn { background: none; border: none; color: var(--text-muted); font-family: var(--font-sans); font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; cursor: pointer; }
     .tab-btn.active { color: var(--accent); font-weight: 600; }
 
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      backdrop-filter: blur(4px);
-      z-index: 60;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .sheet {
-      width: 100%;
-      max-width: 480px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      background: var(--surface);
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
-      border: 1px solid var(--border-strong);
-      border-bottom: none;
-      padding: 18px 20px calc(28px + env(safe-area-inset-bottom));
-      box-shadow: var(--shadow);
-      animation: slideUp 0.2s ease;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(22px); opacity: 0.7; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
+    .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); backdrop-filter: blur(4px); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+    .sheet { width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; background: var(--surface); border-top-left-radius: 24px; border-top-right-radius: 24px; border: 1px solid var(--border-strong); border-bottom: none; padding: 18px 20px calc(28px + env(safe-area-inset-bottom)); box-shadow: var(--shadow); }
     .sheet-handle { width: 36px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 0 auto 14px; }
     .sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .sheet-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; margin: 0; }
     .field { margin-bottom: 14px; }
     .label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
-
-    .settings-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      background: var(--surface-elevated);
-      border-radius: var(--radius-md);
-      margin-bottom: 10px;
-      font-size: 14px;
-    }
-
-    .sync-note {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-      background: var(--surface-elevated);
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      margin-bottom: 14px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: calc(82px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 80;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 99px;
-      box-shadow: var(--shadow);
-      font-size: 13px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      white-space: nowrap;
-      animation: fadeUp 0.18s ease;
-    }
-
+    .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--surface-elevated); border-radius: var(--radius-md); margin-bottom: 10px; font-size: 14px; }
+    .sync-note { font-size: 12px; color: var(--text-muted); line-height: 1.45; background: var(--surface-elevated); padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 14px; }
+    .toast { position: fixed; bottom: calc(82px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 80; background: var(--surface-elevated); border: 1px solid var(--border-strong); color: var(--text); padding: 10px 14px; border-radius: 99px; box-shadow: var(--shadow); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
     .toast-undo { background: none; border: none; color: var(--accent); font-weight: 600; font-size: 13px; cursor: pointer; padding: 0; }
   </style>
 </head>
 <body>
-  <div id="app" class="app-shell"></div>
+  <div id="app" class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-title">Selah</span>
+        <span class="brand-subtitle">Loading…</span>
+      </div>
+    </header>
+    <main class="main">
+      <div class="empty-state">
+        <h2 class="empty-title">Starting Selah…</h2>
+        <p class="empty-desc">If this stays blank, open DevTools Console to inspect the script error.</p>
+      </div>
+    </main>
+  </div>
 
   <script type="module">
     const firebaseConfig = {
@@ -640,7 +233,6 @@
 
     const STORAGE_KEY = "selah_prayer_app_v2";
     const THEME_KEY = "selah_theme";
-
     const AVATAR_COLORS = ["#d8b89a", "#b5c7b2", "#c4b7cb", "#a9bfc9", "#d9c3a3", "#c9afa8"];
     const CATEGORIES = ["Health", "Family", "Guidance", "Work", "Gratitude", "Peace"];
 
@@ -655,53 +247,19 @@
         { id: "f4", name: "Noah Patel", email: "noah.patel@example.com", note: "Work buddy", color: "#c4b7cb" },
       ],
       prayers: [
-        {
-          id: "p1", ownerId: "f1",
-          title: "Peace ahead of mom's surgery",
-          details: "She goes in early Thursday morning. Praying for steady hands for the doctors and calm hearts for our whole family.",
-          category: "Health", status: "active", amenCount: 4, createdAt: "2h ago",
-          comments: [{ id: "c1", author: "Daniel Kim", text: "Holding your mom and family in prayer today.", time: "1h ago" }]
-        },
-        {
-          id: "p2", ownerId: "f2",
-          title: "Clarity on the job transition",
-          details: "Trying to decide between staying in Seattle or moving closer to my parents. Asking for wisdom and patience.",
-          category: "Guidance", status: "active", amenCount: 3, createdAt: "5h ago", comments: []
-        },
-        {
-          id: "p3", ownerId: "f3",
-          title: "Rest and strength this week",
-          details: "Work has been relentless and the kids have been fighting off colds. Grateful for prayers for stamina.",
-          category: "Peace", status: "active", amenCount: 5, createdAt: "1d ago",
-          comments: [{ id: "c2", author: "Hannah Brooks", text: "Praying for deep rest for your home tonight.", time: "18h ago" }]
-        },
-        {
-          id: "p4", ownerId: "f4",
-          title: "Thankful for a clean bill of health",
-          details: "Follow-up scans came back completely clear. So grateful for everyone who prayed over the last few months.",
-          category: "Gratitude", status: "answered", amenCount: 9, createdAt: "4d ago", comments: []
-        },
-        {
-          id: "p5", ownerId: "me",
-          title: "Patience and focus during a busy season",
-          details: "Asking for calm energy to stay present with people instead of rushing through every day.",
-          category: "Peace", status: "active", amenCount: 2, createdAt: "6h ago",
-          comments: [{ id: "c3", author: "Miriam Alvarez", text: "Amen—praying you find quiet moments today.", time: "3h ago" }]
-        },
-        {
-          id: "p6", ownerId: "me",
-          title: "Safe travels for my sister",
-          details: "She is driving across the state to visit for the weekend.",
-          category: "Family", status: "active", amenCount: 1, createdAt: "1d ago", comments: []
-        },
-        {
-          id: "p7", ownerId: "me",
-          title: "Found a quiet rhythm for mornings",
-          details: "Been able to start each day with ten unhurried minutes before checking my phone.",
-          category: "Gratitude", status: "answered", amenCount: 4, createdAt: "1w ago", comments: []
-        }
+        { id: "p1", ownerId: "f1", title: "Peace ahead of mom's surgery", details: "She goes in early Thursday morning. Praying for steady hands for the doctors and calm hearts.", category: "Health", status: "active", amenCount: 4, createdAt: "2h ago", comments: [{ id: "c1", author: "Daniel Kim", text: "Holding your mom and family in prayer today.", time: "1h ago" }] },
+        { id: "p2", ownerId: "f2", title: "Clarity on the job transition", details: "Trying to decide between staying in Seattle or moving closer to my parents.", category: "Guidance", status: "active", amenCount: 3, createdAt: "5h ago", comments: [] },
+        { id: "p3", ownerId: "f3", title: "Rest and strength this week", details: "Work has been relentless and the kids have been fighting off colds.", category: "Peace", status: "active", amenCount: 5, createdAt: "1d ago", comments: [] },
+        { id: "p4", ownerId: "f4", title: "Thankful for a clean bill of health", details: "Follow-up scans came back completely clear.", category: "Gratitude", status: "answered", amenCount: 9, createdAt: "4d ago", comments: [] },
+        { id: "p5", ownerId: "me", title: "Patience and focus during a busy season", details: "Asking for calm energy to stay present with people.", category: "Peace", status: "active", amenCount: 2, createdAt: "6h ago", comments: [] },
       ],
     };
+
+    function cloneDefaultState() {
+      return typeof structuredClone === "function"
+        ? structuredClone(DEFAULT_STATE)
+        : JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
 
     let state = loadState();
     let currentUser = null;
@@ -723,16 +281,64 @@
     let toastTimer = null;
     let lastUndoFn = null;
 
-    function isMobileStandalone() {
-      const ua = navigator.userAgent || "";
-      const isIOS = /iPad|iPhone|iPod/.test(ua);
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      return isIOS || isStandalone;
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (_) {}
+      return cloneDefaultState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      pushCloudState();
+    }
+
+    function loadTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function initials(name) {
+      return name.trim().split(/\s+/).slice(0, 2).map((n) => n[0]?.toUpperCase() || "").join("");
+    }
+
+    function getFriend(id) {
+      if (id === "me") return { id: "me", name: currentUser?.displayName || "You", color: "#c99765" };
+      return state.friends.find((f) => f.id === id) || { id, name: "Friend", color: "#b5c7b2" };
+    }
+
+    function getQueue() {
+      return state.prayers.filter((p) => p.ownerId !== "me" && p.status === "active" && !prayedIds.includes(p.id));
+    }
+
+    function showToast(message, undoAction = null) {
+      if (toastTimer) clearTimeout(toastTimer);
+      toast = { message, undoAction };
+      render();
+      toastTimer = setTimeout(() => { toast = null; render(); }, 4200);
+    }
+
+    function formatAuthError(code) {
+      switch (code) {
+        case "auth/unauthorized-domain": return "Add this domain in Firebase Auth → Authorized domains";
+        case "auth/operation-not-allowed": return "Enable Google sign-in in Firebase Console";
+        case "auth/popup-blocked": return "Popup blocked — allow popups and retry";
+        case "auth/popup-closed-by-user": return "Sign-in window closed";
+        default: return code || "Sign-in failed";
+      }
     }
 
     async function initFirebaseIfConfigured() {
       if (location.protocol === "file:") return;
-      if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_")) return;
       try {
         const [{ initializeApp }, authLib, dbLib] = await Promise.all([
           import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
@@ -746,32 +352,13 @@
         dbMod = dbLib;
         firebaseReady = true;
 
-        await authLib.getRedirectResult(fbAuth).catch((err) => {
-          if (err?.code) showToast(formatAuthError(err.code));
-        });
-
         authLib.onAuthStateChanged(fbAuth, async (user) => {
           currentUser = user;
           if (user) await pullCloudState(user.uid);
           render();
         });
       } catch (err) {
-        console.warn("Firebase unavailable, running in local mode:", err);
-      }
-    }
-
-    function formatAuthError(code) {
-      switch (code) {
-        case "auth/unauthorized-domain":
-          return "Add this domain in Firebase Auth → Authorized domains";
-        case "auth/operation-not-allowed":
-          return "Enable Google sign-in in Firebase Console";
-        case "auth/popup-blocked":
-          return "Popup blocked — allow popups or try again";
-        case "auth/popup-closed-by-user":
-          return "Sign-in window closed before completing";
-        default:
-          return code || "Sign-in failed";
+        console.warn("Firebase init skipped/failed:", err);
       }
     }
 
@@ -801,28 +388,8 @@
       }
     }
 
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      return structuredClone(DEFAULT_STATE);
-    }
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      pushCloudState();
-    }
-
-    function loadTheme() {
-      const saved = localStorage.getItem(THEME_KEY) || "dark";
-      document.documentElement.setAttribute("data-theme", saved);
-      return saved;
-    }
-
     window.toggleTheme = () => {
-      const current = document.documentElement.getAttribute("data-theme") || "dark";
-      const next = current === "dark" ? "light" : "dark";
+      const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem(THEME_KEY, next);
       render();
@@ -834,23 +401,15 @@
         return;
       }
       if (!firebaseReady) {
-        showToast("Firebase is still initializing—try again in a moment");
-        return;
-      }
-      const provider = new authMod.GoogleAuthProvider();
-      if (isMobileStandalone()) {
-        await authMod.signInWithRedirect(fbAuth, provider);
+        showToast("Firebase not ready — check console/network");
         return;
       }
       try {
+        const provider = new authMod.GoogleAuthProvider();
         await authMod.signInWithPopup(fbAuth, provider);
         showToast("Signed in with Google");
       } catch (e) {
         console.error(e);
-        if (e?.code === "auth/popup-blocked" || e?.code === "auth/cancelled-popup-request") {
-          await authMod.signInWithRedirect(fbAuth, provider);
-          return;
-        }
         showToast(formatAuthError(e?.code));
       }
     };
@@ -863,180 +422,54 @@
       render();
     };
 
-    function showToast(message, undoAction = null) {
-      if (toastTimer) clearTimeout(toastTimer);
-      toast = { message, undoAction };
-      render();
-      toastTimer = setTimeout(() => {
-        toast = null;
-        render();
-      }, 4200);
-    }
-
-    function initials(name) {
-      return name.trim().split(/\s+/).slice(0, 2).map((n) => n[0]?.toUpperCase() || "").join("");
-    }
-
-    function getFriend(id) {
-      if (id === "me") return { id: "me", name: currentUser?.displayName || "You", color: "#c99765" };
-      return state.friends.find((f) => f.id === id) || { id, name: "Friend", color: "#b5c7b2" };
-    }
-
-    function getQueue() {
-      return state.prayers.filter(
-        (p) => p.ownerId !== "me" && p.status === "active" && !prayedIds.includes(p.id)
-      );
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    const icons = {
-      sun: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
-      moon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
-      plus: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
-      user: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`,
-      pray: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10Z"/></svg>`,
-      mine: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>`,
-      friends: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-      dots: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>`,
-      check: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>`,
-      comment: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
-      chevronDown: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`,
-      chevronUp: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>`,
-      close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
-      sparkle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
-      copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
-    };
-
     function renderPrayTab() {
-      const today = new Date().toDateString();
-      if (state.lastPrayedDate !== today) state.prayedToday = 0;
-
-      const streakHtml = `
-        <div class="streak-bar">
-          <div class="streak-chip"><strong>${state.streak}d</strong> streak</div>
-          <div class="streak-chip"><strong>${state.prayedToday}</strong> prayed today</div>
-        </div>
-      `;
-
-      const totalActive = state.prayers.filter((p) => p.ownerId !== "me" && p.status === "active").length;
       const queue = getQueue();
-
-      if (queue.length === 0) {
-        return `
-          ${streakHtml}
-          <div class="empty-state" style="margin-top: 12px;">
-            <div class="empty-icon">${icons.sparkle}</div>
-            <h2 class="empty-title">You're all caught up</h2>
-            <p class="empty-desc">You have prayed through every active request from your friends right now.</p>
-            ${totalActive > 0 ? `<button class="btn btn-secondary" style="margin-top:8px;" onclick="restartQueue()">Start over</button>` : ""}
-          </div>
-        `;
+      const totalActive = state.prayers.filter((p) => p.ownerId !== "me" && p.status === "active").length;
+      const streakHtml = `<div class="streak-bar"><div class="streak-chip"><strong>${state.streak}d</strong> streak</div><div class="streak-chip"><strong>${state.prayedToday}</strong> prayed today</div></div>`;
+      if (!queue.length) {
+        return `${streakHtml}<div class="empty-state"><h2 class="empty-title">You're all caught up</h2><p class="empty-desc">No active friend requests left in your queue.</p>${totalActive ? `<button class="btn btn-secondary" onclick="restartQueue()">Start over</button>` : ""}</div>`;
       }
-
-      const done = totalActive - queue.length;
       const current = queue[currentFocusIndex % queue.length];
       const author = getFriend(current.ownerId);
-      const pct = totalActive ? Math.round((done / totalActive) * 100) : 0;
-
+      const done = totalActive - queue.length;
       return `
         ${streakHtml}
-        <div class="focus-meta">
-          <span>${done + 1} of ${totalActive} active</span>
-          <span>${queue.length} remaining</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" style="width:${Math.max(pct, 8)}%"></div>
-        </div>
-
+        <div class="focus-meta"><span>${done + 1} of ${totalActive} active</span><span>${queue.length} remaining</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${Math.max(Math.round((done / totalActive) * 100), 8)}%"></div></div>
         <article class="focus-card">
           <div class="card-author">
             <div class="avatar" style="background:${author.color}">${initials(author.name)}</div>
-            <div class="author-info">
-              <div class="author-name">${escapeHtml(author.name)}</div>
-              <div class="author-date">${escapeHtml(current.createdAt)}</div>
-            </div>
+            <div class="author-info"><div class="author-name">${escapeHtml(author.name)}</div><div class="author-date">${escapeHtml(current.createdAt)}</div></div>
             <span class="category-pill">${escapeHtml(current.category)}</span>
           </div>
-
-          <div>
-            <h2 class="focus-title">${escapeHtml(current.title)}</h2>
-            <p class="focus-body" style="margin-top:8px;">${escapeHtml(current.details)}</p>
-          </div>
-
-          <div class="focus-stats">
-            <span>${current.amenCount} ${current.amenCount === 1 ? "person" : "people"} prayed</span>
-            <button class="link-btn" onclick="toggleComments()">
-              ${icons.comment}
-              ${current.comments.length ? `${current.comments.length} encouragement${current.comments.length > 1 ? "s" : ""}` : "Encourage"}
-            </button>
-          </div>
-
-          ${showComments ? `
-            <div class="comments-section">
-              ${current.comments.map((c) => `
-                <div class="comment-item">
-                  <div class="comment-header">
-                    <span class="comment-author">${escapeHtml(c.author)}</span>
-                    <span class="comment-time">${escapeHtml(c.time)}</span>
-                  </div>
-                  <div class="comment-text">${escapeHtml(c.text)}</div>
-                </div>
-              `).join("")}
-              <form class="comment-form" onsubmit="addComment(event, '${current.id}')">
-                <input class="input" name="comment" placeholder="Write a short encouragement…" required />
-                <button class="btn btn-primary btn-sm" type="submit">Send</button>
-              </form>
-            </div>
-          ` : ""}
+          <div><h2 class="focus-title">${escapeHtml(current.title)}</h2><p class="focus-body" style="margin-top:8px;">${escapeHtml(current.details)}</p></div>
+          <div class="focus-stats"><span>${current.amenCount} prayed</span><button class="link-btn" onclick="toggleComments()">${current.comments.length ? `${current.comments.length} notes` : "Encourage"}</button></div>
+          ${showComments ? `<div class="comments-section">${current.comments.map((c) => `<div class="comment-item"><div class="comment-header"><span class="comment-author">${escapeHtml(c.author)}</span><span class="comment-time">${escapeHtml(c.time)}</span></div><div class="comment-text">${escapeHtml(c.text)}</div></div>`).join("")}<form class="comment-form" onsubmit="addComment(event,'${current.id}')"><input class="input" name="comment" placeholder="Encourage…" required /><button class="btn btn-primary btn-sm" type="submit">Send</button></form></div>` : ""}
         </article>
-
         <div class="focus-actions">
           <button class="btn btn-secondary" onclick="skipPrayer()">Skip</button>
-          <button class="btn btn-primary" onclick="amenPrayer('${current.id}')">
-            ${icons.check} Amen
-          </button>
+          <button class="btn btn-primary" onclick="amenPrayer('${current.id}')">Amen</button>
         </div>
       `;
     }
 
     function renderPrayerCard(p) {
-      const isMenuOpen = openMenuId === p.id;
       return `
         <div class="prayer-row ${p.status === "answered" ? "answered" : ""}">
           <div class="prayer-row-top">
             <h3 class="prayer-row-title">${escapeHtml(p.title)}</h3>
-            <button class="menu-trigger" aria-label="More options" onclick="toggleMenu(event, '${p.id}')">
-              ${icons.dots}
-            </button>
+            <button class="menu-trigger" onclick="toggleMenu(event,'${p.id}')">•••</button>
           </div>
           ${p.details ? `<p class="prayer-row-desc">${escapeHtml(p.details)}</p>` : ""}
           <div class="prayer-row-footer">
-            ${p.status === "answered"
-              ? `<span class="status-pill">Answered</span>`
-              : `<span class="category-pill">${escapeHtml(p.category)}</span>`}
+            ${p.status === "answered" ? `<span class="status-pill">Answered</span>` : `<span class="category-pill">${escapeHtml(p.category)}</span>`}
             <span>${p.amenCount} prayed</span>
-            <span>·</span>
-            <span>${escapeHtml(p.createdAt)}</span>
           </div>
-          ${isMenuOpen ? `
-            <div class="dropdown-menu" onclick="event.stopPropagation()">
-              ${p.status !== "answered"
-                ? `<button class="dropdown-item" onclick="setStatus('${p.id}', 'answered')">Mark as Answered</button>`
-                : `<button class="dropdown-item" onclick="setStatus('${p.id}', 'active')">Reopen Request</button>`}
-              <button class="dropdown-item" onclick="openEditPrayer('${p.id}')">Edit</button>
-              ${p.status !== "archived"
-                ? `<button class="dropdown-item" onclick="setStatus('${p.id}', 'archived')">Archive</button>`
-                : `<button class="dropdown-item" onclick="setStatus('${p.id}', 'active')">Unarchive</button>`}
-              <button class="dropdown-item danger" onclick="deletePrayer('${p.id}')">Delete</button>
-            </div>
-          ` : ""}
+          ${openMenuId === p.id ? `<div class="dropdown-menu" onclick="event.stopPropagation()">
+            <button class="dropdown-item" onclick="setStatus('${p.id}','${p.status === "answered" ? "active" : "answered"}')">${p.status === "answered" ? "Reopen" : "Mark Answered"}</button>
+            <button class="dropdown-item" onclick="openEditPrayer('${p.id}')">Edit</button>
+            <button class="dropdown-item danger" onclick="deletePrayer('${p.id}')">Delete</button>
+          </div>` : ""}
         </div>
       `;
     }
@@ -1045,238 +478,33 @@
       const mine = state.prayers.filter((p) => p.ownerId === "me");
       const active = mine.filter((p) => p.status === "active");
       const answered = mine.filter((p) => p.status === "answered");
-      const archived = mine.filter((p) => p.status === "archived");
-
-      return `
-        <div class="section-heading first"><span>Active · ${active.length}</span></div>
-        ${active.length
-          ? `<div class="list">${active.map(renderPrayerCard).join("")}</div>`
-          : `<div class="empty-state" style="padding:28px 20px;"><p class="empty-desc">No active requests yet. Tap + to share what's on your heart.</p></div>`
-        }
-        ${answered.length ? `
-          <div class="section-heading"><span>Answered · ${answered.length}</span></div>
-          <div class="list">${answered.map(renderPrayerCard).join("")}</div>
-        ` : ""}
-        ${archived.length ? `
-          <button class="collapse-toggle" onclick="toggleArchived()">
-            <span>Archived · ${archived.length}</span>
-            ${showArchived ? icons.chevronUp : icons.chevronDown}
-          </button>
-          ${showArchived ? `<div class="list">${archived.map(renderPrayerCard).join("")}</div>` : ""}
-        ` : ""}
-      `;
+      return `<div class="section-heading first"><span>Active · ${active.length}</span></div><div class="list">${active.map(renderPrayerCard).join("")}</div>${answered.length ? `<div class="section-heading"><span>Answered · ${answered.length}</span></div><div class="list">${answered.map(renderPrayerCard).join("")}</div>` : ""}`;
     }
 
     function renderFriendsTab() {
       const q = friendSearch.trim().toLowerCase();
-      const filtered = state.friends.filter((f) =>
-        !q ||
-        f.name.toLowerCase().includes(q) ||
-        (f.email || "").toLowerCase().includes(q) ||
-        (f.note || "").toLowerCase().includes(q)
-      );
-
-      return `
-        <div class="search-row">
-          <input
-            class="input"
-            placeholder="Search name, email, or circle…"
-            value="${escapeHtml(friendSearch)}"
-            oninput="updateFriendSearch(this.value)"
-          />
-          <button class="btn btn-secondary btn-sm" style="white-space:nowrap;" onclick="copyInviteLink()">
-            ${icons.copy} Invite
-          </button>
-        </div>
-
-        ${!filtered.length ? `
-          <div class="empty-state">
-            <div class="empty-icon">${icons.friends}</div>
-            <h2 class="empty-title">${state.friends.length ? "No matches" : "Your circle is empty"}</h2>
-            <p class="empty-desc">${state.friends.length ? "Try a different name or email." : "Add a friend by email to start praying together."}</p>
-            ${!state.friends.length ? `<button class="btn btn-primary" onclick="openAddFriend()">Add Friend</button>` : ""}
-          </div>
-        ` : `
-          <div class="section-heading first"><span>Circle · ${filtered.length}</span></div>
-          <div class="list">
-            ${filtered.map((f) => {
-              const count = state.prayers.filter((p) => p.ownerId === f.id && p.status === "active").length;
-              const isMenuOpen = openMenuId === "friend_" + f.id;
-              return `
-                <div class="friend-row" onclick="openFriendDetail('${f.id}')">
-                  <div class="avatar" style="background:${f.color}">${initials(f.name)}</div>
-                  <div class="friend-meta">
-                    <div class="friend-name">${escapeHtml(f.name)}</div>
-                    <div class="friend-sub">${count} active${f.email ? ` · ${escapeHtml(f.email)}` : ""}</div>
-                  </div>
-                  <button class="menu-trigger" aria-label="Friend options" onclick="toggleMenu(event, 'friend_${f.id}')">
-                    ${icons.dots}
-                  </button>
-                  ${isMenuOpen ? `
-                    <div class="dropdown-menu" onclick="event.stopPropagation()">
-                      <button class="dropdown-item" onclick="openFriendDetail('${f.id}')">View Prayers</button>
-                      <button class="dropdown-item danger" onclick="removeFriend('${f.id}')">Remove Friend</button>
-                    </div>
-                  ` : ""}
-                </div>
-              `;
-            }).join("")}
-          </div>
-        `}
-      `;
+      const filtered = state.friends.filter((f) => !q || f.name.toLowerCase().includes(q) || (f.email || "").toLowerCase().includes(q));
+      return `<div class="search-row"><input class="input" placeholder="Search friends…" value="${escapeHtml(friendSearch)}" oninput="updateFriendSearch(this.value)" /></div><div class="list">${filtered.map((f) => `<div class="friend-row" onclick="openFriendDetail('${f.id}')"><div class="avatar" style="background:${f.color}">${initials(f.name)}</div><div class="friend-meta"><div class="friend-name">${escapeHtml(f.name)}</div><div class="friend-sub">${escapeHtml(f.email || "")}</div></div></div>`).join("")}</div>`;
     }
 
     function renderModal() {
       if (!modal) return "";
-
-      if (modal.type === "prayer") {
-        const p = modal.prayer || { title: "", details: "", category: "Peace" };
-        const isEdit = Boolean(modal.prayer);
-        return `
-          <div class="overlay" onclick="closeModal()">
-            <div class="sheet" onclick="event.stopPropagation()">
-              <div class="sheet-handle"></div>
-              <div class="sheet-header">
-                <h2 class="sheet-title">${isEdit ? "Edit Prayer" : "New Prayer"}</h2>
-                <button class="icon-btn" onclick="closeModal()">${icons.close}</button>
-              </div>
-              <form onsubmit="submitPrayer(event, ${isEdit ? `'${p.id}'` : "null"})">
-                <div class="field">
-                  <label class="label">Request</label>
-                  <input class="input" name="title" value="${escapeHtml(p.title)}" placeholder="What can friends pray for?" required />
-                </div>
-                <div class="field">
-                  <label class="label">Details (optional)</label>
-                  <textarea class="textarea" name="details" placeholder="Share a little context…">${escapeHtml(p.details)}</textarea>
-                </div>
-                <div class="field">
-                  <label class="label">Category</label>
-                  <select class="select" name="category">
-                    ${CATEGORIES.map((c) => `<option value="${c}" ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}
-                  </select>
-                </div>
-                <button class="btn btn-primary" style="width:100%; margin-top:6px;" type="submit">
-                  ${isEdit ? "Save Changes" : "Share Prayer"}
-                </button>
-              </form>
-            </div>
-          </div>
-        `;
-      }
-
-      if (modal.type === "friend") {
-        return `
-          <div class="overlay" onclick="closeModal()">
-            <div class="sheet" onclick="event.stopPropagation()">
-              <div class="sheet-handle"></div>
-              <div class="sheet-header">
-                <h2 class="sheet-title">Add Friend</h2>
-                <button class="icon-btn" onclick="closeModal()">${icons.close}</button>
-              </div>
-              <form onsubmit="submitFriend(event)">
-                <div class="field">
-                  <label class="label">Email</label>
-                  <input class="input" name="email" type="email" placeholder="friend@example.com" required />
-                </div>
-                <div class="field">
-                  <label class="label">Name</label>
-                  <input class="input" name="name" placeholder="e.g., Rachel Lin" required />
-                </div>
-                <div class="field">
-                  <label class="label">Circle / Note (optional)</label>
-                  <input class="input" name="note" placeholder="e.g., Small group, Sister, Coworker" />
-                </div>
-                <button class="btn btn-primary" style="width:100%; margin-top:6px;" type="submit">Add to Circle</button>
-              </form>
-            </div>
-          </div>
-        `;
-      }
-
-      if (modal.type === "friendDetail") {
-        const f = getFriend(modal.friendId);
-        const list = state.prayers.filter((p) => p.ownerId === f.id && p.status !== "archived");
-        return `
-          <div class="overlay" onclick="closeModal()">
-            <div class="sheet" onclick="event.stopPropagation()">
-              <div class="sheet-handle"></div>
-              <div class="sheet-header">
-                <div style="display:flex; align-items:center; gap:12px;">
-                  <div class="avatar lg" style="background:${f.color}">${initials(f.name)}</div>
-                  <div>
-                    <h2 class="sheet-title" style="font-size:19px;">${escapeHtml(f.name)}</h2>
-                    <div class="author-date">${escapeHtml(f.email || f.note || "")}</div>
-                  </div>
-                </div>
-                <button class="icon-btn" onclick="closeModal()">${icons.close}</button>
-              </div>
-              ${list.length ? `
-                <div class="list">
-                  ${list.map((p) => `
-                    <div class="prayer-row ${p.status === "answered" ? "answered" : ""}">
-                      <h3 class="prayer-row-title">${escapeHtml(p.title)}</h3>
-                      ${p.details ? `<p class="prayer-row-desc">${escapeHtml(p.details)}</p>` : ""}
-                      <div class="prayer-row-footer" style="justify-content:space-between;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                          ${p.status === "answered"
-                            ? `<span class="status-pill">Answered</span>`
-                            : `<span class="category-pill">${escapeHtml(p.category)}</span>`}
-                          <span>${p.amenCount} prayed</span>
-                        </div>
-                        ${p.status === "active"
-                          ? `<button class="link-btn" style="color:var(--accent);" onclick="quickAmen('${p.id}')">${icons.check} Amen</button>`
-                          : ""}
-                      </div>
-                    </div>
-                  `).join("")}
-                </div>
-              ` : `<p class="empty-desc" style="text-align:center; padding:24px 0;">No active prayer requests right now.</p>`}
-            </div>
-          </div>
-        `;
-      }
-
       if (modal.type === "account") {
         const theme = document.documentElement.getAttribute("data-theme") || "dark";
-        return `
-          <div class="overlay" onclick="closeModal()">
-            <div class="sheet" onclick="event.stopPropagation()">
-              <div class="sheet-handle"></div>
-              <div class="sheet-header">
-                <h2 class="sheet-title">Account & Settings</h2>
-                <button class="icon-btn" onclick="closeModal()">${icons.close}</button>
-              </div>
-              ${currentUser ? `
-                <div class="settings-row">
-                  <div>
-                    <div style="font-weight:600;">${escapeHtml(currentUser.displayName || "Google User")}</div>
-                    <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(currentUser.email || "")}</div>
-                  </div>
-                  <button class="btn btn-secondary btn-sm" onclick="signOutGoogle()">Sign out</button>
-                </div>
-              ` : `
-                <div class="sync-note">
-                  Sign in with Google to sync your prayers and circle across devices via Firebase project <strong>vlin-630d0</strong>.
-                </div>
-                <button class="btn btn-primary" style="width:100%; margin-bottom:14px;" onclick="signInWithGoogle()">
-                  Sign in with Google
-                </button>
-              `}
-              <div class="settings-row">
-                <span>Appearance</span>
-                <button class="btn btn-secondary btn-sm" onclick="toggleTheme()">
-                  ${theme === "dark" ? `${icons.sun} Light Mode` : `${icons.moon} Dark Mode`}
-                </button>
-              </div>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
-                <button class="btn btn-secondary btn-sm" onclick="exportData()">Export JSON</button>
-                <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset Demo Data</button>
-              </div>
-            </div>
-          </div>
-        `;
+        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">Account</h2><button class="icon-btn" onclick="closeModal()">✕</button></div>${currentUser ? `<div class="settings-row"><span>${escapeHtml(currentUser.email || "")}</span><button class="btn btn-secondary btn-sm" onclick="signOutGoogle()">Sign out</button></div>` : `<div class="sync-note">Project <strong>vlin-630d0</strong></div><button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="signInWithGoogle()">Sign in with Google</button>`}<div class="settings-row"><span>Theme</span><button class="btn btn-secondary btn-sm" onclick="toggleTheme()">${theme === "dark" ? "Light" : "Dark"}</button></div></div></div>`;
       }
-
+      if (modal.type === "prayer") {
+        const p = modal.prayer || { title: "", details: "", category: "Peace" };
+        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">${modal.prayer ? "Edit" : "New"} Prayer</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><form onsubmit="submitPrayer(event,${modal.prayer ? `'${p.id}'` : "null"})"><div class="field"><label class="label">Request</label><input class="input" name="title" value="${escapeHtml(p.title)}" required /></div><div class="field"><label class="label">Details</label><textarea class="textarea" name="details">${escapeHtml(p.details)}</textarea></div><div class="field"><label class="label">Category</label><select class="select" name="category">${CATEGORIES.map((c) => `<option ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div><button class="btn btn-primary" style="width:100%;" type="submit">Save</button></form></div></div>`;
+      }
+      if (modal.type === "friend") {
+        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">Add Friend</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><form onsubmit="submitFriend(event)"><div class="field"><label class="label">Email</label><input class="input" name="email" type="email" required /></div><div class="field"><label class="label">Name</label><input class="input" name="name" required /></div><button class="btn btn-primary" style="width:100%;" type="submit">Add</button></form></div></div>`;
+      }
+      if (modal.type === "friendDetail") {
+        const f = getFriend(modal.friendId);
+        const list = state.prayers.filter((p) => p.ownerId === f.id);
+        return `<div class="overlay" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title">${escapeHtml(f.name)}</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><div class="list">${list.map(renderPrayerCard).join("")}</div></div></div>`;
+      }
       return "";
     }
 
@@ -1284,24 +512,19 @@
       const app = document.getElementById("app");
       app.innerHTML = `
         <header class="header">
-          <div class="brand">
-            <span class="brand-title">Selah</span>
-            <span class="brand-subtitle">${activeTab === "pray" ? "Pray" : activeTab === "mine" ? "My Requests" : "Friends"}</span>
-          </div>
+          <div class="brand"><span class="brand-title">Selah</span><span class="brand-subtitle">${activeTab}</span></div>
           <div class="header-actions">
-            <button class="icon-btn" aria-label="Account and Settings" onclick="openAccount()">
-              ${currentUser?.photoURL ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="Account" />` : icons.user}
-            </button>
-            <button class="add-btn" aria-label="Add" onclick="handleAdd()">${icons.plus}</button>
+            <button class="icon-btn" onclick="openAccount()">${currentUser?.photoURL ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="" />` : "👤"}</button>
+            <button class="add-btn" onclick="handleAdd()">+</button>
           </div>
         </header>
         <main class="main" onclick="closeMenus()">
           ${activeTab === "pray" ? renderPrayTab() : activeTab === "mine" ? renderMineTab() : renderFriendsTab()}
         </main>
         <nav class="tab-bar">
-          <button class="tab-btn ${activeTab === "pray" ? "active" : ""}" onclick="setTab('pray')">${icons.pray}<span>Pray</span></button>
-          <button class="tab-btn ${activeTab === "mine" ? "active" : ""}" onclick="setTab('mine')">${icons.mine}<span>Mine</span></button>
-          <button class="tab-btn ${activeTab === "friends" ? "active" : ""}" onclick="setTab('friends')">${icons.friends}<span>Friends</span></button>
+          <button class="tab-btn ${activeTab === "pray" ? "active" : ""}" onclick="setTab('pray')">Pray</button>
+          <button class="tab-btn ${activeTab === "mine" ? "active" : ""}" onclick="setTab('mine')">Mine</button>
+          <button class="tab-btn ${activeTab === "friends" ? "active" : ""}" onclick="setTab('friends')">Friends</button>
         </nav>
         ${renderModal()}
         ${toast ? `<div class="toast"><span>${escapeHtml(toast.message)}</span>${toast.undoAction ? `<button class="toast-undo" onclick="runUndo()">Undo</button>` : ""}</div>` : ""}
@@ -1309,141 +532,32 @@
     }
 
     window.runUndo = () => { if (lastUndoFn) lastUndoFn(); lastUndoFn = null; toast = null; render(); };
-    window.setTab = (tab) => { activeTab = tab; openMenuId = null; showComments = false; render(); };
-    window.handleAdd = () => { openMenuId = null; modal = { type: activeTab === "friends" ? "friend" : "prayer" }; render(); };
-    window.openAccount = () => { openMenuId = null; modal = { type: "account" }; render(); };
-    window.openAddFriend = () => { modal = { type: "friend" }; render(); };
+    window.setTab = (t) => { activeTab = t; openMenuId = null; showComments = false; render(); };
+    window.handleAdd = () => { modal = { type: activeTab === "friends" ? "friend" : "prayer" }; render(); };
+    window.openAccount = () => { modal = { type: "account" }; render(); };
     window.openEditPrayer = (id) => { openMenuId = null; const p = state.prayers.find((x) => x.id === id); if (p) modal = { type: "prayer", prayer: p }; render(); };
-    window.openFriendDetail = (friendId) => { openMenuId = null; modal = { type: "friendDetail", friendId }; render(); };
+    window.openFriendDetail = (id) => { modal = { type: "friendDetail", friendId: id }; render(); };
     window.closeModal = () => { modal = null; render(); };
     window.toggleMenu = (e, id) => { e.stopPropagation(); openMenuId = openMenuId === id ? null : id; render(); };
     window.closeMenus = () => { if (openMenuId) { openMenuId = null; render(); } };
     window.toggleComments = () => { showComments = !showComments; render(); };
-    window.toggleArchived = () => { showArchived = !showArchived; render(); };
-    window.updateFriendSearch = (val) => { friendSearch = val; render(); };
-
-    window.copyInviteLink = async () => {
-      const link = `${location.origin}${location.pathname}?invite=${encodeURIComponent(currentUser?.email || "selah-circle")}`;
-      try { await navigator.clipboard.writeText(link); showToast("Invite link copied"); }
-      catch { showToast("Invite ready: " + link); }
-    };
-
-    window.amenPrayer = (id) => {
-      const p = state.prayers.find((x) => x.id === id);
-      if (p) {
-        p.amenCount += 1;
-        prayedIds.push(p.id);
-        const today = new Date().toDateString();
-        if (state.lastPrayedDate !== today) { state.streak = (state.streak || 0) + 1; state.prayedToday = 1; state.lastPrayedDate = today; }
-        else { state.prayedToday = (state.prayedToday || 0) + 1; }
-        saveState();
-      }
-      showComments = false;
-      currentFocusIndex = 0;
-      render();
-      showToast("Amen — prayer lifted up");
-    };
-
-    window.quickAmen = (id) => { const p = state.prayers.find((x) => x.id === id); if (p) { p.amenCount += 1; saveState(); render(); showToast("Amen added"); } };
-    window.skipPrayer = () => { showComments = false; currentFocusIndex += 1; render(); };
+    window.updateFriendSearch = (v) => { friendSearch = v; render(); };
+    window.skipPrayer = () => { currentFocusIndex += 1; render(); };
     window.restartQueue = () => { prayedIds = []; currentFocusIndex = 0; render(); };
-
-    window.addComment = (e, id) => {
-      e.preventDefault();
-      const text = e.target.comment.value.trim();
-      if (!text) return;
-      const p = state.prayers.find((x) => x.id === id);
-      if (p) { p.comments.push({ id: "c" + Date.now(), author: currentUser?.displayName || "You", text, time: "Just now" }); saveState(); render(); }
-    };
-
-    window.submitPrayer = (e, editId) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const title = fd.get("title").trim();
-      const details = fd.get("details").trim();
-      const category = fd.get("category");
-      if (!title) return;
-      if (editId) {
-        const p = state.prayers.find((x) => x.id === editId);
-        if (p) { p.title = title; p.details = details; p.category = category; }
-        showToast("Prayer updated");
-      } else {
-        state.prayers.unshift({ id: "p" + Date.now(), ownerId: "me", title, details, category, status: "active", amenCount: 0, createdAt: "Just now", comments: [] });
-        activeTab = "mine";
-        showToast("Prayer shared");
-      }
-      saveState();
-      modal = null;
-      render();
-    };
-
-    window.setStatus = (id, status) => {
-      openMenuId = null;
-      const p = state.prayers.find((x) => x.id === id);
-      if (!p) return;
-      const prev = p.status;
-      p.status = status;
-      saveState();
-      lastUndoFn = () => { p.status = prev; saveState(); };
-      showToast(status === "answered" ? "Marked as answered" : status === "archived" ? "Archived" : "Moved to active", true);
-    };
-
-    window.deletePrayer = (id) => {
-      openMenuId = null;
-      const idx = state.prayers.findIndex((x) => x.id === id);
-      if (idx === -1) return;
-      const removed = state.prayers.splice(idx, 1)[0];
-      saveState();
-      lastUndoFn = () => { state.prayers.splice(idx, 0, removed); saveState(); };
-      showToast("Prayer deleted", true);
-    };
-
-    window.submitFriend = (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const email = fd.get("email").trim().toLowerCase();
-      const name = fd.get("name").trim();
-      const note = fd.get("note").trim();
-      if (!email || !name) return;
-      if (state.friends.some((f) => (f.email || "").toLowerCase() === email)) { showToast("That email is already in your circle"); return; }
-      const color = AVATAR_COLORS[state.friends.length % AVATAR_COLORS.length];
-      state.friends.push({ id: "f" + Date.now(), name, email, note, color });
-      saveState();
-      modal = null;
-      showToast(`${name} added to circle`);
-    };
-
-    window.removeFriend = (id) => {
-      openMenuId = null;
-      const idx = state.friends.findIndex((f) => f.id === id);
-      if (idx === -1) return;
-      const removed = state.friends.splice(idx, 1)[0];
-      saveState();
-      lastUndoFn = () => { state.friends.splice(idx, 0, removed); saveState(); };
-      showToast(`${removed.name} removed`, true);
-    };
-
-    window.exportData = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "selah-prayers-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Backup exported");
-    };
-
-    window.resetDemoData = () => {
-      state = structuredClone(DEFAULT_STATE);
-      prayedIds = [];
-      saveState();
-      modal = null;
-      showToast("Demo data restored");
-    };
+    window.amenPrayer = (id) => { const p = state.prayers.find((x) => x.id === id); if (p) { p.amenCount += 1; prayedIds.push(id); state.prayedToday += 1; saveState(); } render(); showToast("Amen"); };
+    window.addComment = (e, id) => { e.preventDefault(); const t = e.target.comment.value.trim(); const p = state.prayers.find((x) => x.id === id); if (t && p) { p.comments.push({ id: "c" + Date.now(), author: currentUser?.displayName || "You", text: t, time: "Just now" }); saveState(); render(); } };
+    window.submitPrayer = (e, editId) => { e.preventDefault(); const fd = new FormData(e.target); const title = fd.get("title").trim(); const details = fd.get("details").trim(); const category = fd.get("category"); if (editId) { const p = state.prayers.find((x) => x.id === editId); if (p) Object.assign(p, { title, details, category }); } else { state.prayers.unshift({ id: "p" + Date.now(), ownerId: "me", title, details, category, status: "active", amenCount: 0, createdAt: "Just now", comments: [] }); activeTab = "mine"; } saveState(); modal = null; render(); };
+    window.setStatus = (id, status) => { openMenuId = null; const p = state.prayers.find((x) => x.id === id); if (!p) return; const prev = p.status; p.status = status; saveState(); lastUndoFn = () => { p.status = prev; saveState(); }; showToast("Updated", true); };
+    window.deletePrayer = (id) => { openMenuId = null; const idx = state.prayers.findIndex((x) => x.id === id); if (idx === -1) return; const [removed] = state.prayers.splice(idx, 1); saveState(); lastUndoFn = () => { state.prayers.splice(idx, 0, removed); saveState(); }; showToast("Deleted", true); };
+    window.submitFriend = (e) => { e.preventDefault(); const fd = new FormData(e.target); const email = fd.get("email").trim().toLowerCase(); const name = fd.get("name").trim(); state.friends.push({ id: "f" + Date.now(), name, email, color: AVATAR_COLORS[state.friends.length % AVATAR_COLORS.length] }); saveState(); modal = null; showToast("Friend added"); };
 
     loadTheme();
-    render();
+    try {
+      render();
+    } catch (err) {
+      console.error(err);
+      document.getElementById("app").innerHTML = `<div class="main"><div class="empty-state"><h2 class="empty-title">Render error</h2><p class="empty-desc">${escapeHtml(err?.message || err)}</p></div></div>`;
+    }
     initFirebaseIfConfigured();
   </script>
 </body>
