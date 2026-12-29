@@ -7,12 +7,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Altar" />
   <title>Altar</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
-    rel="stylesheet"
-  />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta id="themeColor" name="theme-color" content="#0c0b0a" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <style>
     :root {
       --bg: #0c0b0a;
@@ -34,8 +34,8 @@
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-serif: "Lora", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+      --font-serif: ui-serif, "New York", Georgia, serif;
     }
 
     [data-theme="light"] {
@@ -142,7 +142,7 @@
     .menu-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 2px 6px; font-size: 16px; }
     .menu { position: absolute; top: 38px; right: 12px; z-index: 40; min-width: 156px; background: var(--surface-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px; display: flex; flex-direction: column; }
     .menu button { background: none; border: none; color: var(--text); text-align: left; padding: 9px 10px; border-radius: 7px; font-size: 13px; cursor: pointer; }
-    .menu button:hover { background: var(--border); }
+    @media (hover: hover) { .menu button:hover { background: var(--border); } }
     .menu button.danger { color: var(--danger); }
 
     .friend-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); }
@@ -224,6 +224,34 @@
     }
 
     .toast { position: fixed; bottom: calc(92px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 80; background: var(--surface-elevated); border: 1px solid var(--border-strong); color: var(--text); padding: 9px 15px; border-radius: 999px; font-size: 12.5px; max-width: 90%; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+
+    /* iOS refinements */
+    html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; color-scheme: dark; }
+    html[data-theme="light"] { color-scheme: light; }
+    button, .btn { font-family: var(--font-sans); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+    button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button:active, .btn:active { opacity: 0.6; }
+    .icon-btn { width: 44px; height: 44px; flex-shrink: 0; }
+    .add-btn { height: 44px; padding: 0 18px; font-size: 15px; }
+    .btn { min-height: 48px; font-size: 16px; }
+    .btn-sm { min-height: 40px; font-size: 14px; }
+    .chip { min-height: 36px; padding: 6px 14px; font-size: 14px; }
+    .menu-btn { min-width: 44px; min-height: 36px; flex-shrink: 0; }
+    .menu button { min-height: 44px; font-size: 16px; }
+    .link-btn, .section-link { min-height: 32px; font-size: 14px; }
+    .comment { font-size: 14px; }
+    .comment-actions button { min-height: 36px; font-size: 14px; }
+    .tab-btn { min-height: 52px; }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .tab-btn.active .badge-dot { background: var(--danger); color: #fff; }
+    .setting-row input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 51px; height: 31px; flex-shrink: 0; border-radius: 999px; background: var(--border-strong); position: relative; margin: 0; cursor: pointer; transition: background 0.2s ease; }
+    .setting-row input[type="checkbox"]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.3); transition: transform 0.2s ease; }
+    .setting-row input[type="checkbox"]:checked { background: #34c759; }
+    .setting-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
+    .overlay { overscroll-behavior: contain; }
+    .sheet { overscroll-behavior: contain; }
+    body:has(.overlay) { overflow: hidden; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
   </style>
 </head>
 <body>
@@ -1124,7 +1152,10 @@
       restoreUi(ui);
     }
 
-    window.setTab = (t) => { activeTab = t; openMenuId = null; render(); };
+    function paintThemeColor() {
+      document.getElementById("themeColor").content = document.documentElement.getAttribute("data-theme") === "light" ? "#f5f2ed" : "#0c0b0a";
+    }
+    window.setTab = (t) => { activeTab = t; openMenuId = null; render(); window.scrollTo(0, 0); };
     window.setCategory = (c) => { categoryFilter = c; focusIdx = 0; render(); };
     window.filterByFriend = (uid) => { friendFilterUid = uid; focusIdx = 0; render(); };
     window.toggleReplyForm = (id) => { replyOpenIds[id] = !replyOpenIds[id]; render(); };
@@ -1137,7 +1168,7 @@
     window.closeMenu = () => { if (openMenuId) { openMenuId = null; render(); } };
     window.setSearch = (v) => { friendSearch = v; render(); };
     window.skipPrayer = () => { focusIdx += 1; render(); };
-    window.toggleTheme = () => { const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem(THEME_KEY, next); render(); };
+    window.toggleTheme = () => { const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem(THEME_KEY, next); paintThemeColor(); render(); };
 
     window.savePrayer = async (e, editId) => {
       e.preventDefault();
@@ -1344,8 +1375,10 @@
     };
 
     document.documentElement.setAttribute("data-theme", localStorage.getItem(THEME_KEY) || "dark");
+    paintThemeColor();
     render();
     initFirebase();
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
   </script>
 </body>
 </html>
