@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Selah" />
-  <title>Selah</title>
+  <meta name="apple-mobile-web-app-title" content="Altar" />
+  <title>Altar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -63,6 +63,8 @@
 
     .app-shell { width: 100%; max-width: 460px; min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
     .header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 20px 12px; background: var(--glass-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); }
+    .brand-lockup { display: flex; align-items: center; gap: 9px; }
+    .brand-logo { width: 26px; height: 26px; color: var(--accent); flex-shrink: 0; }
     .brand-title { font-family: var(--font-serif); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
     .header-actions { display: flex; align-items: center; gap: 8px; }
 
@@ -212,6 +214,16 @@
     .label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; }
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-elevated); margin-bottom: 10px; font-size: 13.5px; }
 
+    .disclaimer-box {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
     .toast { position: fixed; bottom: calc(92px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 80; background: var(--surface-elevated); border: 1px solid var(--border-strong); color: var(--text); padding: 9px 15px; border-radius: 999px; font-size: 12.5px; max-width: 90%; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
   </style>
 </head>
@@ -229,11 +241,22 @@
       measurementId: "G-5VPMC14341"
     };
 
-    const STORAGE_KEY = "selah_live_v5";
-    const THEME_KEY = "selah_theme";
+    const APP_NAME = "Altar";
+    const STORAGE_KEY = "altar_live_v1";
+    const THEME_KEY = "altar_theme";
     const CATEGORIES = ["All", "Health", "Family", "Guidance", "Work", "Gratitude", "Peace"];
     const PRAYER_CATEGORIES = CATEGORIES.slice(1);
     const QUICK_ENCOURAGEMENTS = ["Praying right now", "Standing with you", "Checking in today"];
+    const DISCLAIMER_TEXT = "Created by vLin (© 2026). Altar is designed to support your personal prayer and reflection time. It is not a substitute for professional medical, mental health, or pastoral counseling.";
+
+    const ALTAR_LOGO_SVG = `
+      <svg class="brand-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M16 4.5C14.2 7.2 12.8 9.2 12.8 11.4C12.8 13.2 14.2 14.6 16 14.6C17.8 14.6 19.2 13.2 19.2 11.4C19.2 9.2 17.8 7.2 16 4.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M7.5 18.5H24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10 18.5V25.5M22 18.5V25.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M6.5 25.5H25.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    `;
 
     const todayKey = () => {
       const d = new Date();
@@ -354,7 +377,7 @@
     let incomingRequests = [], outgoingRequests = [], myPrayers = [], friendPrayers = [];
     let demoPrayedIdsToday = [];
     let activeTab = "pray", categoryFilter = "All", friendFilterUid = "", focusIdx = 0;
-    let replyOpenIds = {}; // tracks which secondary cards have their input box open
+    let replyOpenIds = {};
     let friendSearch = "", openMenuId = null, modal = null, toast = null, toastTimer = null;
     let deferredRender = false;
 
@@ -567,9 +590,9 @@
     }
 
     function mailtoInviteHref(email) {
-      const subject = encodeURIComponent("Join me on Selah — Let's pray together");
+      const subject = encodeURIComponent(`Join me on ${APP_NAME} — Let's pray together`);
       const body = encodeURIComponent(
-        `${currentUser?.displayName || "A friend"} invited you to connect on Selah.\n\nSign in with Google using ${email}:\n${inviteLink()}`
+        `${currentUser?.displayName || "A friend"} invited you to connect on ${APP_NAME}.\n\nSign in with Google using ${email}:\n${inviteLink()}`
       );
       return `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
     }
@@ -627,9 +650,9 @@
           await dbMod.addDoc(dbMod.collection(fbDb, "mail"), {
             to: [email],
             message: {
-              subject: `${currentUser.displayName || currentUser.email} invited you on Selah`,
-              text: `Join me on Selah to pray together: ${inviteLink()}`,
-              html: `<p><strong>${esc(currentUser.displayName || currentUser.email)}</strong> invited you to pray together on <strong>Selah</strong>.</p><p><a href="${esc(inviteLink())}">Open Selah &amp; Sign In</a></p>`
+              subject: `${currentUser.displayName || currentUser.email} invited you on ${APP_NAME}`,
+              text: `Join me on ${APP_NAME} to pray together: ${inviteLink()}`,
+              html: `<p><strong>${esc(currentUser.displayName || currentUser.email)}</strong> invited you to pray together on <strong>${APP_NAME}</strong>.</p><p><a href="${esc(inviteLink())}">Open ${APP_NAME} &amp; Sign In</a></p>`
             },
             invitedByUid: currentUser.uid,
             invitedByEmail: (currentUser.email || "").toLowerCase(),
@@ -640,7 +663,7 @@
         if (!sentRequest) {
           inviteEmailCandidate = email;
           render(true);
-          return showToast("No Selah account yet — use Mail App Fallback");
+          return showToast(`No ${APP_NAME} account yet — use Mail App Fallback`);
         }
 
         modal = null;
@@ -687,7 +710,6 @@
       } catch (_) { showToast(inviteLink()); }
     };
 
-    // Always displays existing encouragements inline; keeps reply box clean on secondary cards
     function renderCommentsBlock(p, alwaysShowForm = false) {
       const comments = Array.isArray(p.comments) ? p.comments : [];
       const showForm = alwaysShowForm || Boolean(replyOpenIds[p.id]);
@@ -867,7 +889,7 @@
       return `
         <div>
           <div class="section-head"><span>My Active Prayers</span><button class="section-link" type="button" onclick="openModal('prayer')">+ Prayer</button></div>
-          <div class="stack">${active.length ? active.map(prayerCard).join("") : `<div class="empty">No active prayers yet. Tap + Pray to share one.</div>`}</div>
+          <div class="stack">${active.length ? active.map(prayerCard).join("") : `<div class="empty">No active prayers yet. Tap + New to share one.</div>`}</div>
         </div>
         <div>
           <div class="section-head"><span>Personal Notes</span><button class="section-link" type="button" onclick="openModal('note')">+ Note</button></div>
@@ -927,7 +949,7 @@
           </div>
         ` : ""}
         <div>
-          <div class="section-head"><span>Friends on Selah</span><span>${filtered.length}</span></div>
+          <div class="section-head"><span>Friends on ${APP_NAME}</span><span>${filtered.length}</span></div>
           <div class="stack">
             ${filtered.length ? filtered.map((f) => {
               const count = getFriendPrayers().filter((p) => p.authorUid === f.uid).length;
@@ -947,6 +969,7 @@
             }).join("") : `<div class="empty">No friends connected yet.</div>`}
           </div>
         </div>
+        <div class="disclaimer-box">${esc(DISCLAIMER_TEXT)}</div>
       `;
     }
 
@@ -959,7 +982,26 @@
       }
       if (modal.type === "account") {
         const isDark = (document.documentElement.getAttribute("data-theme") || "dark") === "dark";
-        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">Account</h2><button class="icon-btn" type="button" ${close}>✕</button></div>${currentUser ? `<div class="setting-row"><span style="overflow:hidden;text-overflow:ellipsis">${esc(currentUser.email)}</span><button class="btn btn-secondary btn-sm" type="button" onclick="signOutGoogle()">Sign out</button></div>` : `<button class="btn btn-primary" style="width:100%;margin-bottom:10px" type="button" onclick="signInWithGoogle()">Sign in with Google</button>`}<div class="setting-row"><span>Theme</span><button class="btn btn-secondary btn-sm" type="button" onclick="toggleTheme()">${isDark ? "Light" : "Dark"}</button></div><button class="btn btn-secondary btn-sm" style="width:100%" type="button" onclick="exportBackup()">Export Backup (JSON)</button></div></div>`;
+        return `
+          <div class="overlay" ${close}>
+            <div class="sheet" ${stop}>
+              <div class="handle"></div>
+              <div class="sheet-head">
+                <h2 class="sheet-title">Account</h2>
+                <button class="icon-btn" type="button" ${close}>✕</button>
+              </div>
+              ${currentUser
+                ? `<div class="setting-row"><span style="overflow:hidden;text-overflow:ellipsis">${esc(currentUser.email)}</span><button class="btn btn-secondary btn-sm" type="button" onclick="signOutGoogle()">Sign out</button></div>`
+                : `<button class="btn btn-primary" style="width:100%;margin-bottom:10px" type="button" onclick="signInWithGoogle()">Sign in with Google</button>`}
+              <div class="setting-row">
+                <span>Theme</span>
+                <button class="btn btn-secondary btn-sm" type="button" onclick="toggleTheme()">${isDark ? "Light" : "Dark"}</button>
+              </div>
+              <button class="btn btn-secondary btn-sm" style="width:100%" type="button" onclick="exportBackup()">Export Backup (JSON)</button>
+              <div class="disclaimer-box">${esc(DISCLAIMER_TEXT)}</div>
+            </div>
+          </div>
+        `;
       }
       if (modal.type === "prayer") {
         const p = modal.item || { title: "", details: "", category: "Peace", urgent: false };
@@ -983,7 +1025,6 @@
       return "";
     }
 
-    // Prevents background Firestore snapshots from wiping an active text box while typing
     function isTypingInMain() {
       const el = document.activeElement;
       return Boolean(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.closest(".main"));
@@ -997,7 +1038,10 @@
       deferredRender = false;
       document.getElementById("app").innerHTML = `
         <header class="header">
-          <span class="brand-title">Selah</span>
+          <div class="brand-lockup">
+            ${ALTAR_LOGO_SVG}
+            <span class="brand-title">${APP_NAME}</span>
+          </div>
           <div class="header-actions">
             <button class="icon-btn" type="button" aria-label="Account" onclick="openModal('account')">
               ${currentUser?.photoURL
@@ -1210,7 +1254,7 @@
       const payload = { exportedAt: new Date().toISOString(), privateState, myPrayers: getMyPrayers() };
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-      a.download = "selah-backup.json";
+      a.download = "altar-backup.json";
       a.click();
       showToast("Backup exported");
     };
