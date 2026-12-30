@@ -511,6 +511,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (!user.emailVerified) { d.loaded.friends = true; return; }
 
       send(setDoc(doc(db, 'users_public', uid), { uid, email: myEmail(), displayName: myName(), photoURL: user.photoURL || '', updatedAt: Date.now() }, { merge: true }));
+      if (!myEmail().includes('/')) setDoc(doc(db, 'emails_public', myEmail()), { uid }).catch(() => {}); // how friends find you
 
       stops.push(onSnapshot(query(collection(db, 'friendships'), where('members', 'array-contains', uid)), snap => {
         if (!current()) return;
@@ -657,16 +658,31 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       toast(`You’re connected with ${r.fromName || r.fromEmail}`);
     }
 
+    // Looks up one person by their exact email. The rules allow no lists, so members can't be browsed.
+    async function findByEmail(email) {
+      const { doc, getDoc } = fb;
+      if (email.includes('/')) return null;
+      try {
+        const entry = await getDoc(doc(db, 'emails_public', email));
+        if (!entry.exists()) return null;
+        const person = await getDoc(doc(db, 'users_public', entry.data().uid));
+        return person.exists() ? person.data() : null;
+      } catch (e) {
+        if (e?.code !== 'permission-denied') throw e;
+        // The older rules don't know emails_public yet.
+        const found = await fb.getDocs(fb.query(fb.collection(db, 'users_public'), fb.where('email', '==', email), fb.limit(1)));
+        return found.docs[0]?.data() || null;
+      }
+    }
+
     // Returns true when a request went out, false when that person has no account yet.
     async function requestFriend(email) {
       if (email === myEmail()) throw new Error('That is your own email.');
       const waiting = data.incoming.find(r => r.fromEmail === email);
       if (waiting) { await accept(waiting); return true; }
       if (data.outgoing.some(r => r.toEmail === email)) throw new Error('You already sent them a request.');
-      const { collection, query, where, getDocs, setDoc, addDoc, doc } = fb;
-      const found = await getDocs(query(collection(db, 'users_public'), where('email', '==', email)));
-      if (found.empty && found.metadata?.fromCache) throw { code: 'unavailable' };
-      const target = found.docs[0]?.data();
+      const { collection, setDoc, addDoc, doc } = fb;
+      const target = await findByEmail(email);
       if (target && data.friends.includes(target.uid)) throw new Error('You’re already friends.');
       if (target) {
         await setDoc(doc(db, 'friend_requests', pairId(user.uid, target.uid)), {
