@@ -1,1384 +1,1274 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Altar — Pray with friends and family</title>
+  <meta name="description" content="Share prayer requests with friends and family, pray for each other every day, and keep private notes." />
+  <meta id="themeColor" name="theme-color" content="#F7F4EE" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Altar" />
-  <title>Altar</title>
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta id="themeColor" name="theme-color" content="#0c0b0a" />
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Altar" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2" />
+  <link rel="manifest" href="manifest.webmanifest?v=2" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <style>
+    /* Same shapes, spacing and type as Cedar, in Altar's own copper. */
     :root {
-      --bg: #0c0b0a;
-      --surface: #161513;
-      --surface-elevated: #201e1b;
-      --border: rgba(255, 248, 236, 0.08);
-      --border-strong: rgba(255, 248, 236, 0.17);
-      --text: #f4f0e8;
-      --text-secondary: #a89f91;
-      --text-muted: #736c62;
-      --accent: #d19e6a;
-      --accent-soft: rgba(209, 158, 106, 0.15);
-      --accent-text: #0c0b0a;
-      --sage: #8da88c;
-      --sage-soft: rgba(141, 168, 140, 0.16);
-      --danger: #d97c74;
-      --danger-soft: rgba(217, 124, 116, 0.14);
-      --glass-bg: rgba(18, 17, 15, 0.88);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
-      --font-serif: ui-serif, "New York", Georgia, serif;
+      --bg: #F7F4EE; --card: #FFFFFF; --soft: #EFEBE2; --text: #231F1A; --muted: #6B6459;
+      --line: rgba(35,31,26,.09); --accent: #8F5A2E; --on-accent: #FFFFFF; --accent-soft: #F6E7D7;
+      --sage: #2C6A4A; --sage-soft: #E2EFE6; --gold: #8A5F0E; --gold-soft: #F8EDD3; --blue: #2F5F8F; --blue-soft: #E3EDF7; --danger: #B3362D;
+      --glass: rgba(255,255,255,.86); --shadow: 0 8px 28px rgba(60,46,30,.10);
+      --serif: ui-serif, "New York", Georgia, serif;
+      color-scheme: light;
     }
-
-    [data-theme="light"] {
-      --bg: #f5f2ed;
-      --surface: #ffffff;
-      --surface-elevated: #eeeae3;
-      --border: rgba(24, 22, 19, 0.08);
-      --border-strong: rgba(24, 22, 19, 0.16);
-      --text: #1b1917;
-      --text-secondary: #5f5950;
-      --text-muted: #8c857b;
-      --accent: #916237;
-      --accent-soft: rgba(145, 98, 55, 0.12);
-      --accent-text: #ffffff;
-      --sage: #517051;
-      --sage-soft: rgba(81, 112, 81, 0.12);
-      --danger: #b54d45;
-      --danger-soft: rgba(181, 77, 69, 0.1);
-      --glass-bg: rgba(255, 255, 255, 0.9);
+    :root[data-theme="dark"] {
+      --bg: #13110E; --card: #1E1B17; --soft: #2A2620; --text: #F3EFE8; --muted: #ABA295;
+      --line: rgba(243,239,232,.10); --accent: #E0AD78; --on-accent: #1C1208; --accent-soft: #38291A;
+      --sage: #86CBA2; --sage-soft: #1E3327; --gold: #E8BF66; --gold-soft: #332A16; --blue: #93BEE8; --blue-soft: #1B2A39; --danger: #F08A80;
+      --glass: rgba(34,30,25,.88); --shadow: 0 10px 30px rgba(0,0,0,.45);
+      color-scheme: dark;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); min-height: 100dvh; }
-    body { display: flex; justify-content: center; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    #app { max-width: 600px; margin: 0 auto; min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 112px); }
+    h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+    h1 { font-family: var(--serif); font-size: 2rem; line-height: 1.14; letter-spacing: -.02em; }
+    h2 { font-size: 1.05rem; margin: 26px 2px 10px; }
+    a { color: var(--accent); }
+    button, input, textarea { font: inherit; color: inherit; }
+    button, .btn { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+    button:active, .btn:active, a.row:active { transform: scale(.975); }
+    button, .btn, .row, .hero { transition: transform .12s ease, background-color .2s ease; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
-    .app-shell { width: 100%; max-width: 460px; min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
-    .header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 20px 12px; background: var(--glass-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); }
-    .brand-lockup { display: flex; align-items: center; gap: 9px; }
-    .brand-logo { width: 26px; height: 26px; color: var(--accent); flex-shrink: 0; }
-    .brand-title { font-family: var(--font-serif); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .headline { display: flex; align-items: center; justify-content: space-between; margin: 26px 2px 10px; min-height: 28px; }
+    .headline h2 { margin: 0; }
+    .headline .link { min-height: 44px; margin: -8px -10px -8px 0; }
+    .sub { color: var(--muted); font-size: .95rem; }
+    .logo { width: 46px; height: 46px; border-radius: 14px; }
+    .round { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: var(--shadow); flex-shrink: 0; }
 
-    .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; overflow: hidden; }
-    .icon-btn img { width: 100%; height: 100%; object-fit: cover; }
-    .icon-btn svg { width: 18px; height: 18px; stroke-width: 2; }
-    .add-btn { height: 36px; padding: 0 14px; border-radius: 999px; border: none; background: var(--accent); color: var(--accent-text); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .card { background: var(--card); border-radius: 24px; padding: 20px; box-shadow: var(--shadow); }
+    .card + .card { margin-top: 12px; }
+    .hero { display: block; width: 100%; text-align: left; text-decoration: none; color: var(--on-accent); background: var(--accent); border-radius: 28px; padding: 22px; box-shadow: var(--shadow); }
+    .hero small { display: block; font-weight: 700; opacity: .9; font-size: .82rem; }
+    .hero strong { display: block; font-family: var(--serif); font-size: 1.65rem; line-height: 1.18; margin: 6px 0 4px; overflow-wrap: anywhere; }
+    .hero span { display: block; opacity: .92; font-size: .95rem; }
+    .bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; margin-top: 16px; }
+    .bar i { display: block; height: 100%; background: currentColor; border-radius: inherit; }
 
-    .demo-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 14px; border-radius: var(--radius-md);
-      background: var(--accent-soft); border: 1px solid var(--border-strong);
-      font-size: 12.5px; color: var(--text);
-    }
+    .seg { display: inline-flex; max-width: 100%; background: var(--soft); border-radius: 14px; padding: 3px; gap: 2px; }
+    .seg button { min-height: 38px; min-width: 52px; padding: 0 14px; border-radius: 11px; font-size: .86rem; font-weight: 600; color: var(--muted); }
+    .seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
 
-    .main { flex: 1; padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 18px; }
-    .top-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    .greeting { font-family: var(--font-serif); font-size: 23px; font-weight: 500; margin: 0; }
-    .date-label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 14px; text-align: left; text-decoration: none; color: inherit; background: var(--card); border-radius: 20px; box-shadow: var(--shadow); }
+    .row + .row { margin-top: 10px; }
+    .row > .grow { flex: 1; min-width: 0; }
+    .row b { display: block; line-height: 1.3; }
+    .row .sub { display: block; font-size: .85rem; }
+    .row > svg:last-child { color: var(--muted); width: 18px; height: 18px; }
+    .clip { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .badge, .avatar { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; background: var(--accent-soft); color: var(--accent); }
+    .badge.sage { background: var(--sage-soft); color: var(--sage); }
+    .badge.gold { background: var(--gold-soft); color: var(--gold); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+    .avatar { position: relative; overflow: hidden; border-radius: 50%; font-weight: 700; font-size: .92rem; }
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .tick { color: var(--sage); display: grid; }
+    .urgent { color: var(--danger); font-weight: 600; }
+    .pair { display: flex; gap: 10px; } .pair .btn { flex: 1; }
 
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .metric-pill { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; text-align: center; }
-    .metric-val { font-size: 16px; font-weight: 700; color: var(--text); }
-    .metric-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .check { width: 30px; height: 30px; margin: 8px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--muted) 55%, transparent); display: grid; place-items: center; flex-shrink: 0; color: transparent; }
+    .check svg { width: 17px; height: 17px; stroke-width: 2.6; }
+    .row[aria-pressed="true"] .check { background: var(--sage); color: var(--card); box-shadow: none; }
+    .week { display: flex; gap: 4px; }
+    .week i { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+    .week i.on { background: var(--sage); box-shadow: none; }
 
-    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer; }
-    .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .author { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .author b, .author .sub { display: block; line-height: 1.35; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .pill { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: .78rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+    .pill.sage { background: var(--sage-soft); color: var(--sage); }
+    .pill.plain { background: var(--soft); color: var(--muted); }
+    .request h1 { font-size: 1.7rem; margin-top: 16px; }
+    .request .details { font-size: 1.08rem; margin-top: 10px; white-space: pre-wrap; }
+    .private { background: var(--gold-soft); box-shadow: none; }
+    .private p { white-space: pre-wrap; }
+    .label { font-size: .82rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .label svg { width: 15px; height: 15px; }
 
-    .focus-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 13px; }
-    .focus-card.urgent { border-color: var(--accent); }
-    .card-author { display: flex; align-items: center; gap: 11px; }
-    .avatar { width: 38px; height: 38px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; flex-shrink: 0; }
-    .author-name { font-size: 14px; font-weight: 600; }
-    .author-date { font-size: 11.5px; color: var(--text-muted); }
+    .say { display: flex; align-items: flex-start; gap: 8px; }
+    .say + .say { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .say .grow { flex: 1; min-width: 0; }
+    .say p { overflow-wrap: anywhere; white-space: pre-wrap; }
+    .say .sub { font-size: .82rem; }
+    .say button { width: 44px; height: 44px; margin: -8px -10px 0 0; display: grid; place-items: center; color: var(--muted); }
+    .say button svg { width: 18px; height: 18px; }
+    .write { display: flex; gap: 8px; margin-top: 12px; }
+    .write input { flex: 1; min-width: 0; min-height: 50px; border: 0; border-radius: 99px; background: var(--card); box-shadow: var(--shadow); padding: 0 18px; font-size: 1.05rem; }
+    .write .round { width: 50px; height: 50px; background: var(--accent); color: var(--on-accent); }
 
-    .pill { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-    .pill.answered { color: var(--sage); background: var(--sage-soft); }
-    .pill.prayed { color: var(--text-secondary); background: var(--surface-elevated); border: 1px solid var(--border); }
+    textarea { display: block; width: 100%; min-height: 110px; resize: vertical; border: 0; border-radius: 16px; background: var(--soft); padding: 14px; font-size: 1.05rem; line-height: 1.5; }
+    .notetitle { width: 100%; border: 0; background: none; padding: 4px 2px; font-family: var(--serif); font-size: 1.7rem; font-weight: 700; margin-bottom: 10px; }
+    .notebody { min-height: 48dvh; background: var(--card); border-radius: 24px; padding: 18px; box-shadow: var(--shadow); }
+    ::placeholder { color: var(--muted); opacity: .8; }
+    .hint { font-size: .85rem; color: var(--muted); margin: 10px 4px 0; }
 
-    .focus-title { font-family: var(--font-serif); font-size: 20px; font-weight: 500; line-height: 1.35; margin: 0; }
-    .focus-body { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
-    .private-note { font-size: 12.5px; color: var(--text-secondary); padding: 9px 12px; border-radius: var(--radius-sm); background: var(--surface-elevated); border-left: 2px solid var(--accent); }
-    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
-    .link-btn { background: none; border: none; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
-    .actions-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 99px; background: var(--soft); font-weight: 600; text-decoration: none; color: var(--text); }
+    .btn.primary { background: var(--accent); color: var(--on-accent); }
+    .btn.danger { color: var(--danger); }
+    .btn.small { min-height: 44px; padding: 0 16px; font-size: .92rem; }
+    .btn.wide { width: 100%; }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .stack > * + * { margin-top: 10px; }
+    .setting { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; min-height: 52px; }
+    .setting + .setting { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+    .empty { text-align: center; color: var(--muted); padding: 30px 20px; }
+    .empty svg { width: 36px; height: 36px; margin-bottom: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stats div { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); text-align: center; padding: 14px 6px; }
+    .stats b { display: block; font-size: 1.5rem; font-family: var(--serif); }
+    .stats span { font-size: .8rem; color: var(--muted); }
+    .notice { background: var(--gold-soft); color: var(--text); border-radius: 20px; padding: 14px 16px; font-size: .92rem; margin-bottom: 14px; }
+    .ready { display: flex; align-items: center; gap: 6px; color: var(--sage); font-weight: 600; font-size: .92rem; }
+    .ready svg { width: 18px; height: 18px; }
+    details.card { padding: 0; margin-top: 26px; }
+    summary { list-style: none; cursor: pointer; min-height: 58px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+    summary::-webkit-details-marker { display: none; }
+    details[open] summary svg { transform: rotate(180deg); }
+    .more { padding: 0 20px 20px; }
 
-    .btn { border: none; border-radius: var(--radius-md); padding: 13px 14px; font-family: var(--font-sans); font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; transition: transform 0.08s ease; }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: var(--accent-text); }
-    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
-    .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
-    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: var(--radius-sm); white-space: nowrap; }
+    .google { background: var(--card); box-shadow: var(--shadow); }
+    .google svg { stroke: none; }
+    .or { text-align: center; color: var(--muted); margin: 14px 0; }
+    .field { display: block; font-size: .9rem; font-weight: 600; }
+    .field input, .field textarea { display: block; width: 100%; margin-top: 6px; border: 0; border-radius: 16px; background: var(--soft); font-size: 1.05rem; font-weight: 400; }
+    .field input { min-height: 50px; padding: 0 14px; }
+    .error { color: var(--danger); font-size: .9rem; }
+    .error:empty { display: none; }
+    .swaps { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
+    .link { min-height: 44px; padding: 0 10px; color: var(--accent); font-weight: 600; font-size: .95rem; }
 
-    .section-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
-    .section-link { background: none; border: none; color: var(--accent); font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 0; }
-    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .dock { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 10px); width: min(calc(100% - 24px), 440px); display: flex; align-items: center; gap: 4px; padding: 7px; border-radius: 34px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .dock a, .dock .side { position: relative; min-width: 0; min-height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: .7rem; font-weight: 600; }
+    .dock a { flex: 1; }
+    .dock .side { width: 76px; }
+    .dock a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+    .dock .main { flex: 1; min-height: 54px; border-radius: 27px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+    .dock .main[aria-pressed="true"] { background: var(--sage-soft); color: var(--sage); }
+    .count { position: absolute; top: 4px; left: calc(50% + 7px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--danger); color: var(--card); font-size: .68rem; line-height: 18px; text-align: center; font-weight: 700; }
+    /* While typing, the bar would sit on top of the text above the keyboard. */
+    @media (pointer: coarse) { body:has(#app input:focus, #app textarea:focus) .dock { display: none; } }
 
-    .habit-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); cursor: pointer; }
-    .habit-box { width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
-    .habit-item.done .habit-box { background: var(--sage); border-color: var(--sage); color: #0c0b0a; }
-    .habit-item.done .habit-name { color: var(--text-muted); text-decoration: line-through; }
-    .habit-name { font-size: 13.5px; font-weight: 500; }
-    .dots { display: flex; gap: 4px; margin-top: 5px; }
-    .dot { width: 5px; height: 5px; border-radius: 999px; background: var(--border-strong); }
-    .dot.on { background: var(--sage); }
+    dialog { color: inherit; }
+    #sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 600px; max-height: 88dvh; margin: 0 auto; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--bg); overflow: hidden; }
+    #sheet[open] { display: flex; flex-direction: column; animation: sheet .24s ease; }
+    #sheet::backdrop { background: rgba(0,0,0,.42); }
+    @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
+    html:has(#sheet[open]) { overflow: hidden; }
+    .sheethead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 10px; }
+    .sheethead h2 { margin: 0; font-family: var(--serif); font-size: 1.35rem; }
+    .sheethead .round { width: 44px; height: 44px; }
+    .sheetbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px calc(env(safe-area-inset-bottom) + 24px); }
+    .sheetbody .field input, .sheetbody .field textarea { background: var(--card); }
+    .sheetbody .field + .field, .sheetbody fieldset { margin-top: 14px; }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    legend { padding: 0; font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
+    .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+    .picks label { position: relative; cursor: pointer; }
+    .picks input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .picks span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 99px; background: var(--soft); color: var(--muted); font-weight: 600; font-size: .9rem; }
+    .picks input:checked + span { background: var(--accent); color: var(--on-accent); }
+    .picks input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin: 14px 0; padding: 8px 16px; border-radius: 20px; background: var(--card); cursor: pointer; }
+    .toggle b, .toggle .sub { display: block; line-height: 1.35; } .toggle .sub { font-size: .85rem; }
+    .toggle input { -webkit-appearance: none; appearance: none; width: 51px; height: 31px; flex-shrink: 0; border-radius: 99px; background: color-mix(in srgb, var(--muted) 40%, transparent); position: relative; margin: 0; cursor: pointer; transition: background .2s ease; }
+    .toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.3); transition: transform .2s ease; }
+    .toggle input:checked { background: var(--sage); }
+    .toggle input:checked::after { transform: translateX(20px); }
 
-    .row-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px; position: relative; }
-    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .row-title { font-family: var(--font-serif); font-size: 16px; font-weight: 500; margin: 0; }
-    .row-body { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin: 6px 0 0; white-space: pre-wrap; }
-    .row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 11.5px; color: var(--text-muted); }
-
-    .menu-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 2px 6px; font-size: 16px; }
-    .menu { position: absolute; top: 38px; right: 12px; z-index: 40; min-width: 156px; background: var(--surface-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px; display: flex; flex-direction: column; }
-    .menu button { background: none; border: none; color: var(--text); text-align: left; padding: 9px 10px; border-radius: 7px; font-size: 13px; cursor: pointer; }
-    @media (hover: hover) { .menu button:hover { background: var(--border); } }
-    .menu button.danger { color: var(--danger); }
-
-    .friend-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); }
-    .friend-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; cursor: pointer; }
-
-    .comments { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
-    .comments-head { display: flex; align-items: center; justify-content: space-between; }
-    .comments-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); }
-    .comment { background: var(--surface-elevated); border-radius: var(--radius-sm); padding: 8px 11px; font-size: 12.5px; line-height: 1.45; border-left: 2px solid var(--accent-soft); }
-    .comment-meta { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
-    .comment-form { display: flex; gap: 8px; margin-top: 2px; }
-    .comment-actions { display: flex; gap: 4px; margin: 2px 0 -4px -8px; }
-    .comment-actions button { background: none; border: none; cursor: pointer; font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: var(--accent); min-height: 32px; padding: 4px 8px; }
-    .comment-actions button.danger { color: var(--danger); }
-    .input, .textarea, .select { width: 100%; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text); font-family: var(--font-sans); font-size: 16px; outline: none; }
-    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
-    .textarea { resize: vertical; min-height: 82px; line-height: 1.5; }
-    .empty { text-align: center; padding: 26px 18px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-secondary); font-size: 13.5px; }
-    .error-banner { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: 12.5px; line-height: 1.45; }
-
-    .tab-dock {
-      position: fixed;
-      bottom: calc(12px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 432px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 5px;
-      z-index: 30;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-    .tab-btn {
-      background: transparent;
-      border: none;
-      border-radius: 999px;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 9px 6px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .tab-btn svg { width: 19px; height: 19px; stroke-width: 2; }
-    .tab-btn.active { background: var(--accent); color: var(--accent-text); }
-    .badge-dot { display: inline-block; margin-left: 3px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px; vertical-align: middle; }
-    .tab-btn.active .badge-dot { background: var(--accent-text); color: var(--accent); }
-
-    .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
-    .sheet { width: 100%; max-width: 460px; max-height: 86dvh; overflow-y: auto; background: var(--surface); border-top-left-radius: 22px; border-top-right-radius: 22px; border: 1px solid var(--border-strong); border-bottom: none; padding: 16px 20px calc(26px + env(safe-area-inset-bottom)); }
-    .handle { width: 34px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 0 auto 14px; }
-    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .sheet-title { font-family: var(--font-serif); font-size: 19px; font-weight: 500; margin: 0; }
-    .field { margin-bottom: 12px; }
-    .label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; }
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-elevated); margin-bottom: 10px; font-size: 13.5px; }
-
-    .disclaimer-box {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 11.5px;
-      line-height: 1.5;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    .toast { position: fixed; bottom: calc(92px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 80; background: var(--surface-elevated); border: 1px solid var(--border-strong); color: var(--text); padding: 9px 15px; border-radius: 999px; font-size: 12.5px; max-width: 90%; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
-
-    /* iOS refinements */
-    html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; color-scheme: dark; }
-    html[data-theme="light"] { color-scheme: light; }
-    button, .btn { font-family: var(--font-sans); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-    button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    button:active, .btn:active { opacity: 0.6; }
-    .icon-btn { width: 44px; height: 44px; flex-shrink: 0; }
-    .add-btn { height: 44px; padding: 0 18px; font-size: 15px; }
-    .btn { min-height: 48px; font-size: 16px; }
-    .btn-sm { min-height: 40px; font-size: 14px; }
-    .chip { min-height: 36px; padding: 6px 14px; font-size: 14px; }
-    .menu-btn { min-width: 44px; min-height: 36px; flex-shrink: 0; }
-    .menu button { min-height: 44px; font-size: 16px; }
-    .link-btn, .section-link { min-height: 32px; font-size: 14px; }
-    .comment { font-size: 14px; }
-    .comment-actions button { min-height: 36px; font-size: 14px; }
-    .tab-btn { min-height: 52px; }
-    .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
-    .tab-btn.active .badge-dot { background: var(--danger); color: #fff; }
-    .setting-row input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 51px; height: 31px; flex-shrink: 0; border-radius: 999px; background: var(--border-strong); position: relative; margin: 0; cursor: pointer; transition: background 0.2s ease; }
-    .setting-row input[type="checkbox"]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.3); transition: transform 0.2s ease; }
-    .setting-row input[type="checkbox"]:checked { background: #34c759; }
-    .setting-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
-    .overlay { overscroll-behavior: contain; }
-    .sheet { overscroll-behavior: contain; }
-    body:has(.overlay) { overflow: hidden; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+    .toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 92px); width: max-content; max-width: calc(100% - 36px); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 22px; font-size: .9rem; font-weight: 600; text-align: center; }
+    .bone { background: var(--soft); border-radius: 24px; height: 76px; margin-bottom: 12px; animation: pulse 1.4s ease infinite alternate; }
+    .bone.big { height: 170px; border-radius: 28px; }
+    @keyframes pulse { to { opacity: .5; } }
+    .enter { animation: enter .22s ease both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
-  <div id="app" class="app-shell"></div>
-  <div id="toast" class="toast" role="status" hidden></div>
+  <main id="app"></main>
+  <nav id="dock" class="dock" aria-label="Main"></nav>
+  <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p style="padding:24px">Altar needs JavaScript to run.</p></noscript>
 
   <script type="module">
-    const firebaseConfig = {
-      apiKey: "AIzaSyD_CiPknKkEIpnDzDlQUPzX5N9OeJQyClY",
-      authDomain: "vlin-630d0.firebaseapp.com",
-      projectId: "vlin-630d0",
-      storageBucket: "vlin-630d0.firebasestorage.app",
-      messagingSenderId: "601965684490",
-      appId: "1:601965684490:web:578136065f6495259ebcf3",
-      measurementId: "G-5VPMC14341"
+    // These values identify the project and are meant to be public. Access is enforced by the Firestore rules.
+    const FIREBASE = {
+      apiKey: 'AIzaSyD_CiPknKkEIpnDzDlQUPzX5N9OeJQyClY',
+      authDomain: 'vlin-630d0.firebaseapp.com',
+      projectId: 'vlin-630d0',
+      storageBucket: 'vlin-630d0.firebasestorage.app',
+      messagingSenderId: '601965684490',
+      appId: '1:601965684490:web:578136065f6495259ebcf3'
     };
+    const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 
-    const APP_NAME = "Altar";
-    const STORAGE_KEY = "altar_live_v1";
-    const THEME_KEY = "altar_theme";
-    const CATEGORIES = ["All", "Health", "Family", "Guidance", "Work", "Gratitude", "Peace"];
-    const PRAYER_CATEGORIES = CATEGORIES.slice(1);
-    const DISCLAIMER_TEXT = "Created by vLin (© 2026). Altar is designed to support your personal prayer and reflection time. It is not a substitute for professional medical, mental health, or pastoral counseling.";
+    // The other vLin apps, shown under Me.
+    const FAMILY = [
+      { name: 'Cedar', icon: 'tree', color: 'sage', url: 'https://victor-v-lin.github.io/Cedar/', about: 'Easy Bible stories and the whole Bible' },
+      { name: 'Deeper', icon: 'chat', color: 'blue', url: 'https://victor-v-lin.github.io/Deeper/', about: 'Conversation starters that go deeper' },
+      { name: 'Write', icon: 'note', color: 'blue', url: 'https://victor-v-lin.github.io/Write/', about: 'A quiet, fast place for your notes' },
+      { name: 'FirstIndex', icon: 'chart', color: 'gold', url: 'https://victor-v-lin.github.io/FirstIndex/', about: 'Learn investing from the very beginning' }
+    ];
+    const CATEGORIES = { Health: ['heart', ''], Family: ['home', 'sage'], Guidance: ['compass', 'blue'], Work: ['work', 'blue'], Gratitude: ['sun', 'gold'], Peace: ['leaf', 'sage'] };
 
-    const ALTAR_LOGO_SVG = `
-      <svg class="brand-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M16 4.5C14.2 7.2 12.8 9.2 12.8 11.4C12.8 13.2 14.2 14.6 16 14.6C17.8 14.6 19.2 13.2 19.2 11.4C19.2 9.2 17.8 7.2 16 4.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-        <path d="M7.5 18.5H24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        <path d="M10 18.5V25.5M22 18.5V25.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-        <path d="M6.5 25.5H25.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    `;
+    const $ = (sel, el = document) => el.querySelector(sel);
+    const app = $('#app'), dock = $('#dock'), sheet = $('#sheet');
+    const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const read = (key, fallback = '') => { try { return localStorage.getItem(key) ?? fallback; } catch (_) { return fallback; } };
+    const write = (key, value) => { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch (_) {} };
+    const pick = (value, options, fallback) => options.includes(value) ? value : fallback;
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const uid6 = () => Date.now() + Math.random().toString(36).slice(2, 7);
 
-    const todayKey = () => {
+    /* ---------- dates ---------- */
+    const dayKey = (ago = 0) => {
       const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      d.setDate(d.getDate() - ago);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
-    const last7DayKeys = () => Array.from({ length: 7 }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    });
-    const greeting = () => {
-      const h = new Date().getHours();
-      return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-    };
-    const dateLabel = () => new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-    const fmtTime = (ts) => {
-      if (!ts) return "";
-      const diffMin = Math.floor((Date.now() - ts) / 60000);
-      if (diffMin < 1) return "Just now";
-      if (diffMin < 60) return `${diffMin}m ago`;
-      const diffHr = Math.floor(diffMin / 60);
-      if (diffHr < 24) return `${diffHr}h ago`;
-      return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    const lastWeek = () => Array.from({ length: 7 }, (_, i) => dayKey(6 - i));
+    const ago = ts => {
+      const min = Math.floor((Date.now() - ts) / 60000);
+      if (!ts) return '';
+      if (min < 1) return 'Just now';
+      if (min < 60) return `${min}m ago`;
+      if (min < 1440) return `${Math.floor(min / 60)}h ago`;
+      return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     };
 
-    const DEMO_FRIENDS = [
-      { uid: "demo_f1", displayName: "Hannah Brooks", email: "hannah@example.com" },
-      { uid: "demo_f2", displayName: "Daniel Kim", email: "daniel@example.com" },
-      { uid: "demo_f3", displayName: "Miriam Alvarez", email: "miriam@example.com" }
-    ];
-    let demoFriendPrayers = [
-      {
-        id: "demo_p1",
-        authorUid: "demo_f1",
-        authorName: "Hannah Brooks",
-        authorEmail: "hannah@example.com",
-        title: "Peace ahead of mom's surgery",
-        details: "Early Thursday morning. Praying for steady hands and calm hearts.",
-        category: "Health",
-        status: "active",
-        urgent: true,
-        amenCount: 4,
-        createdAt: Date.now() - 2 * 3600000,
-        comments: [
-          { author: "Daniel Kim", text: "Praying with you both this week.", createdAt: Date.now() - 3600000 }
-        ]
-      },
-      {
-        id: "demo_p2",
-        authorUid: "demo_f2",
-        authorName: "Daniel Kim",
-        authorEmail: "daniel@example.com",
-        title: "Clarity on the job transition",
-        details: "Weighing staying local versus moving closer to family.",
-        category: "Guidance",
-        status: "active",
-        urgent: false,
-        amenCount: 3,
-        createdAt: Date.now() - 5 * 3600000,
-        comments: []
-      },
-      {
-        id: "demo_p3",
-        authorUid: "demo_f3",
-        authorName: "Miriam Alvarez",
-        authorEmail: "miriam@example.com",
-        title: "Clean follow-up scans",
-        details: "Grateful for everyone who prayed over the last few months.",
-        category: "Gratitude",
-        status: "answered",
-        urgent: false,
-        amenCount: 9,
-        createdAt: Date.now() - 86400000 * 3,
-        comments: [
-          { author: "Hannah Brooks", text: "Praise God! So glad to hear this.", createdAt: Date.now() - 86400000 * 2 }
-        ]
-      }
-    ];
-    let demoMyPrayers = [
-      {
-        id: "demo_me1",
-        authorUid: "demo_me",
-        authorName: "You (Demo)",
-        authorEmail: "you@example.com",
-        title: "Patience during a busy season",
-        details: "Staying present instead of rushing through conversations.",
-        category: "Peace",
-        status: "active",
-        urgent: false,
-        amenCount: 2,
-        createdAt: Date.now() - 6 * 3600000,
-        comments: [
-          { author: "Miriam Alvarez", text: "Lifting you up today!", createdAt: Date.now() - 4 * 3600000 }
-        ]
-      }
-    ];
-    let demoHabits = [
-      { id: "dh1", name: "Pray for a friend", history: { [todayKey()]: true } },
-      { id: "dh2", name: "Read Scripture", history: {} },
-      { id: "dh3", name: "Evening gratitude", history: {} }
-    ];
-    let demoNotes = [
-      { id: "dn1", title: "Unrushed mornings", body: "Ten quiet minutes before checking email resets the pace of the day.", createdAt: dateLabel() }
-    ];
-
-    const emptyPrivate = () => ({ prayedDate: todayKey(), prayedIdsToday: [], habits: [], notes: [], privatePrayerNotes: {} });
-
-    let privateState = normalizePrivate(loadPrivate());
-    let currentUser = null;
-    let authLoading = true;
-    let syncError = "";
-    let inviteEmailCandidate = "";
-
-    let firebaseReady = false, authMod = null, dbMod = null, fbAuth = null, fbDb = null;
-    let unsubs = [];
-    let friendProfilesMap = new Map();
-    let friendshipDocs = [];
-    let incomingRequests = [], outgoingRequests = [], myPrayers = [], friendPrayers = [];
-    let demoPrayedIdsToday = [];
-    let activeTab = "pray", categoryFilter = "All", friendFilterUid = "", focusIdx = 0;
-    let replyOpenIds = {};
-    let editingComment = null;
-    let friendSearch = "", openMenuId = null, modal = null, toastTimer = null;
-
-    function normalizePrivate(raw) {
-      const merged = { ...emptyPrivate(), ...(raw || {}) };
-      const today = todayKey();
-      if (merged.prayedDate !== today) {
-        merged.prayedDate = today;
-        merged.prayedIdsToday = [];
-      }
-      if (!Array.isArray(merged.prayedIdsToday)) merged.prayedIdsToday = [];
-      return merged;
-    }
-
-    function loadPrivate() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return emptyPrivate();
-    }
-
-    function savePrivate() {
-      privateState = normalizePrivate(privateState);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(privateState)); } catch (_) {}
-      if (firebaseReady && currentUser) {
-        dbMod.setDoc(dbMod.doc(fbDb, "users", currentUser.uid), { privateState, updatedAt: Date.now() }, { mergeFields: ["privateState", "updatedAt"] })
-          .catch((e) => showToast(`Sync error: ${e.code || e.message}`));
-      }
-    }
-
-    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-    const initials = (name) => (name || "?").trim().split(/\s+/).slice(0, 2).map((n) => n[0]?.toUpperCase() || "").join("");
-    const pairIdFor = (a, b) => [a, b].sort().join("__");
-    const isDemo = () => !currentUser;
-    const activePrayedToday = () => {
-      if (isDemo()) return demoPrayedIdsToday;
-      privateState = normalizePrivate(privateState);
-      return privateState.prayedIdsToday;
+    /* ---------- icons ---------- */
+    const PATHS = {
+      flame: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-5 1-9z"/>',
+      book: '<path d="M12 6c-2-1.6-5-2-9-1.5V19c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V4.5c-4-.5-7 0-9 1.5z"/><path d="M12 6v14"/>',
+      group: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.300 3-5 6.500-5s5.900 1.700 6.500 5M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.900c2 .7 3.200 2.300 3.500 4.600"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+      home: '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/>',
+      heart: '<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/>',
+      compass: '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',
+      work: '<rect x="3" y="7.500" width="18" height="12.500" rx="3"/><path d="M9 7.500V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.500M3 13h18"/>',
+      sun: '<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/>',
+      leaf: '<path d="M5 19C4 10 10 4 20 4c0 10-6 16-15 15z"/><path d="M5 19l8-8"/>',
+      note: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.500 6.500l4 4"/>',
+      chat: '<path d="M4 5h16v11H11l-5 4v-4H4z"/>',
+      tree: '<path d="M12 3l5 6h-3l5 7H5l5-7H7zM12 16v5"/>',
+      chart: '<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>',
+      check: '<path d="M20 6L9 17l-5-5"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      close: '<path d="M6 6l12 12M18 6L6 18"/>',
+      back: '<path d="M15 5l-7 7 7 7"/>',
+      next: '<path d="M9 5l7 7-7 7"/>',
+      skip: '<path d="M6 6l7 6-7 6zM18 6v12"/>',
+      up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+      out: '<path d="M8 16L18 6M9 6h9v9"/>',
+      share: '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/>',
+      chev: '<path d="M6 9l6 6 6-6"/>',
+      dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+      trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+      lock: '<rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
     };
+    const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
+    const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 
-    function showToast(msg) {
-      clearTimeout(toastTimer);
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.hidden = false;
-      render();
-      toastTimer = setTimeout(() => { el.hidden = true; }, 3400);
-    }
+    /* ---------- state ---------- */
+    const look = { theme: pick(read('altar_theme'), ['light', 'dark'], 'auto'), size: pick(read('altar_size'), ['s', 'm', 'l'], 'm') };
+    let fb = null, authSession = null, db = null;
+    let user = null;
+    // loading, ready, or offline when the sign-in code could not be reached.
+    let authStatus = 'loading';
+    let session = 0;
+    let stops = [];
+    let data = emptyData();
 
-    function explainError(e) {
-      const code = e?.code || "";
-      if (code === "permission-denied") return "Firestore permission denied — publish the Firestore rules in Firebase Console.";
-      if (code === "auth/unauthorized-domain") return `Domain "${location.hostname}" is not authorized in Firebase Auth → Authorized domains.`;
-      return code || e?.message || "Something went wrong";
-    }
-
-    function clearListeners() {
-      unsubs.forEach((fn) => { try { fn(); } catch (_) {} });
-      unsubs = [];
-    }
-
-    function getConnectedFriends() {
-      if (isDemo()) return DEMO_FRIENDS;
-      const uid = currentUser.uid;
-      return friendshipDocs
-        .map((d) => (d.members || []).find((m) => m !== uid))
-        .filter(Boolean)
-        .map((otherUid) => friendProfilesMap.get(otherUid) || { uid: otherUid, email: "", displayName: "Friend" });
-    }
-
-    function getFriendPrayers() { return isDemo() ? demoFriendPrayers : friendPrayers; }
-    function getMyPrayers() { return isDemo() ? demoMyPrayers : myPrayers; }
-    function getHabits() { return isDemo() ? demoHabits : privateState.habits; }
-    function getNotes() { return isDemo() ? demoNotes : privateState.notes; }
-
-    async function subscribeFriendPrayers(friendUids) {
-      const prev = unsubs.filter((u) => u._kind === "friendPrayers");
-      prev.forEach((u) => { try { u(); } catch (_) {} });
-      unsubs = unsubs.filter((u) => u._kind !== "friendPrayers");
-
-      if (!friendUids.length) {
-        friendPrayers = [];
-        render();
-        return;
-      }
-      const buckets = new Map();
-      for (let i = 0; i < friendUids.length; i += 10) {
-        const chunk = friendUids.slice(i, i + 10);
-        const idx = i;
-        const q = dbMod.query(dbMod.collection(fbDb, "prayers"), dbMod.where("authorUid", "in", chunk));
-        const unsub = dbMod.onSnapshot(q, (snap) => {
-          buckets.set(idx, snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-          const merged = new Map();
-          buckets.forEach((items) => items.forEach((item) => merged.set(item.id, item)));
-          friendPrayers = Array.from(merged.values()).sort((a, b) => {
-            if (Boolean(b.urgent) !== Boolean(a.urgent)) return b.urgent ? 1 : -1;
-            return (b.createdAt || 0) - (a.createdAt || 0);
-          });
-          render();
-        }, (err) => { syncError = explainError(err); render(); });
-        unsub._kind = "friendPrayers";
-        unsubs.push(unsub);
-      }
-    }
-
-    async function attachRealtimeListeners(user) {
-      clearListeners();
-      const uid = user.uid;
-
-      unsubs.push(dbMod.onSnapshot(dbMod.doc(fbDb, "users", uid), (snap) => {
-        if (snap.exists() && snap.data().privateState) {
-          privateState = normalizePrivate({ ...snap.data().privateState, ownerUid: uid });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(privateState));
-          render();
-        }
-      }, (err) => { syncError = explainError(err); render(); }));
-
-      unsubs.push(dbMod.onSnapshot(
-        dbMod.query(dbMod.collection(fbDb, "friendships"), dbMod.where("members", "array-contains", uid)),
-        async (snap) => {
-          friendshipDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          const friendUids = friendshipDocs.map((d) => (d.members || []).find((m) => m !== uid)).filter(Boolean);
-          for (const fUid of friendUids) {
-            if (!friendProfilesMap.has(fUid)) {
-              const pSnap = await dbMod.getDoc(dbMod.doc(fbDb, "users_public", fUid));
-              if (pSnap.exists()) friendProfilesMap.set(fUid, pSnap.data());
-            }
-          }
-          await subscribeFriendPrayers(friendUids);
-          render();
-        },
-        (err) => { syncError = explainError(err); render(); }
-      ));
-
-      unsubs.push(dbMod.onSnapshot(
-        dbMod.query(dbMod.collection(fbDb, "friend_requests"), dbMod.where("toUid", "==", uid), dbMod.where("status", "==", "pending")),
-        (snap) => { incomingRequests = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); },
-        (err) => { syncError = explainError(err); render(); }
-      ));
-
-      unsubs.push(dbMod.onSnapshot(
-        dbMod.query(dbMod.collection(fbDb, "friend_requests"), dbMod.where("fromUid", "==", uid), dbMod.where("status", "==", "pending")),
-        (snap) => { outgoingRequests = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); },
-        (err) => { syncError = explainError(err); render(); }
-      ));
-
-      unsubs.push(dbMod.onSnapshot(
-        dbMod.query(dbMod.collection(fbDb, "prayers"), dbMod.where("authorUid", "==", uid)),
-        (snap) => {
-          myPrayers = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          render();
-        },
-        (err) => { syncError = explainError(err); render(); }
-      ));
-    }
-
-    async function initFirebase() {
-      if (location.protocol === "file:") {
-        authLoading = false;
-        syncError = "Serve over http:// or https:// for Google Sign-In.";
-        render();
-        return;
-      }
-      try {
-        const [{ initializeApp }, authLib, dbLib] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
-        ]);
-        const app = initializeApp(firebaseConfig);
-        fbAuth = authLib.getAuth(app);
-        fbDb = dbLib.getFirestore(app);
-        authMod = authLib; dbMod = dbLib; firebaseReady = true;
-
-        try { await authLib.setPersistence(fbAuth, authLib.browserLocalPersistence); } catch (_) {}
-
-        authLib.onAuthStateChanged(fbAuth, async (user) => {
-          currentUser = user;
-          authLoading = false;
-          syncError = "";
-          clearListeners();
-          if (!user) {
-            friendshipDocs = []; friendProfilesMap.clear(); incomingRequests = []; outgoingRequests = []; myPrayers = []; friendPrayers = [];
-            render();
-            return;
-          }
-          if (privateState.ownerUid && privateState.ownerUid !== user.uid) privateState = normalizePrivate(null);
-          privateState.ownerUid = user.uid;
-          try {
-            const email = (user.email || "").trim().toLowerCase();
-            await dbLib.setDoc(
-              dbLib.doc(fbDb, "users_public", user.uid),
-              { uid: user.uid, email, displayName: user.displayName || email, photoURL: user.photoURL || "", updatedAt: Date.now() },
-              { merge: true }
-            );
-            await attachRealtimeListeners(user);
-          } catch (e) {
-            syncError = explainError(e);
-            render();
-          }
-        });
-      } catch (e) {
-        authLoading = false;
-        syncError = explainError(e);
-        render();
-      }
-    }
-
-    function inviteLink() {
-      const url = new URL(location.href);
-      if (currentUser?.email) url.searchParams.set("inviteBy", currentUser.email.toLowerCase());
-      return url.toString();
-    }
-
-    function mailtoInviteHref(email) {
-      const subject = encodeURIComponent(`Join me on ${APP_NAME} — Let's pray together`);
-      const body = encodeURIComponent(
-        `${currentUser?.displayName || "A friend"} invited you to connect on ${APP_NAME}.\n\nSign in with Google using ${email}:\n${inviteLink()}`
-      );
-      return `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
-    }
-
-    window.signInWithGoogle = async () => {
-      if (!firebaseReady) return showToast("Firebase not ready");
-      try {
-        await authMod.setPersistence(fbAuth, authMod.browserLocalPersistence);
-        await authMod.signInWithPopup(fbAuth, new authMod.GoogleAuthProvider());
-        showToast("Signed in");
-      } catch (e) { showToast(explainError(e)); }
-    };
-
-    window.signOutGoogle = async () => {
-      if (!firebaseReady) return;
-      clearListeners();
-      await authMod.signOut(fbAuth);
-      showToast("Signed out — viewing preview");
-    };
-
-    window.sendFriendRequestByEmail = async (e) => {
-      e.preventDefault();
-      if (isDemo()) return showToast("Sign in with Google to connect with real friends");
-      const email = new FormData(e.target).get("email").trim().toLowerCase();
-      if (!email) return;
-      if (email === (currentUser.email || "").toLowerCase()) return showToast("That is your own email");
-
-      try {
-        inviteEmailCandidate = "";
-        const qSnap = await dbMod.getDocs(
-          dbMod.query(dbMod.collection(fbDb, "users_public"), dbMod.where("email", "==", email))
-        );
-
-        let sentRequest = false;
-        if (!qSnap.empty) {
-          const target = qSnap.docs[0].data();
-          if (getConnectedFriends().some((f) => f.uid === target.uid)) {
-            return showToast("Already connected");
-          }
-          const reqId = pairIdFor(currentUser.uid, target.uid);
-          await dbMod.setDoc(dbMod.doc(fbDb, "friend_requests", reqId), {
-            fromUid: currentUser.uid,
-            fromEmail: (currentUser.email || "").toLowerCase(),
-            fromName: currentUser.displayName || currentUser.email,
-            toUid: target.uid,
-            toEmail: target.email,
-            toName: target.displayName || target.email,
-            status: "pending",
-            createdAt: Date.now()
-          });
-          sentRequest = true;
-        }
-
-        try {
-          await dbMod.addDoc(dbMod.collection(fbDb, "mail"), {
-            to: [email],
-            message: {
-              subject: `${currentUser.displayName || currentUser.email} invited you on ${APP_NAME}`,
-              text: `Join me on ${APP_NAME} to pray together: ${inviteLink()}`,
-              html: `<p><strong>${esc(currentUser.displayName || currentUser.email)}</strong> invited you to pray together on <strong>${APP_NAME}</strong>.</p><p><a href="${esc(inviteLink())}">Open ${APP_NAME} &amp; Sign In</a></p>`
-            },
-            invitedByUid: currentUser.uid,
-            invitedByEmail: (currentUser.email || "").toLowerCase(),
-            createdAt: Date.now()
-          });
-        } catch (_) {}
-
-        if (!sentRequest) {
-          inviteEmailCandidate = email;
-          render();
-          return showToast(`No ${APP_NAME} account yet — use Mail App Fallback`);
-        }
-
-        modal = null;
-        render();
-        showToast(`Friend request sent to ${email}`);
-      } catch (err) {
-        showToast(explainError(err));
-      }
-    };
-
-    window.acceptFriendRequestById = async (reqId) => {
-      const req = incomingRequests.find((r) => r.id === reqId);
-      if (!req) return;
-      try {
-        await dbMod.setDoc(dbMod.doc(fbDb, "friendships", pairIdFor(req.fromUid, req.toUid)), {
-          members: [req.fromUid, req.toUid],
-          createdAt: Date.now()
-        });
-        await dbMod.deleteDoc(dbMod.doc(fbDb, "friend_requests", req.id));
-        showToast(`Connected with ${req.fromName || req.fromEmail}`);
-      } catch (err) { showToast(explainError(err)); }
-    };
-
-    window.declineFriendRequest = async (reqId) => {
-      try {
-        await dbMod.deleteDoc(dbMod.doc(fbDb, "friend_requests", reqId));
-        showToast("Request declined");
-      } catch (err) { showToast(explainError(err)); }
-    };
-
-    window.removeFriendship = async (friendUid) => {
-      openMenuId = null;
-      if (!confirm("Disconnect from this friend?")) return render();
-      if (isDemo()) return showToast("Preview mode — sign in to manage friends");
-      try {
-        await dbMod.deleteDoc(dbMod.doc(fbDb, "friendships", pairIdFor(currentUser.uid, friendUid)));
-        showToast("Disconnected");
-      } catch (err) { showToast(explainError(err)); }
-    };
-
-    window.copyInviteLink = async () => {
-      try {
-        await navigator.clipboard.writeText(inviteLink());
-        showToast("Invite link copied");
-      } catch (_) { showToast(inviteLink()); }
-    };
-
-    const commentKey = (c) => c.id || `${c.createdAt || 0}|${c.author || ""}|${c.text || ""}`;
-    const myName = () => isDemo() ? "You (Demo)" : (currentUser.displayName || currentUser.email);
-    const isMyComment = (c) => (!isDemo() && c.authorUid) ? c.authorUid === currentUser.uid : c.author === myName();
-    const ownsPrayer = (p) => p.authorUid === (isDemo() ? "demo_me" : currentUser.uid);
-    const findPrayer = (id) => getFriendPrayers().find((x) => x.id === id) || getMyPrayers().find((x) => x.id === id);
-
-    function renderComment(p, c, i) {
-      if (editingComment && editingComment.pid === p.id && editingComment.key === commentKey(c)) {
-        return `
-          <form class="comment-form" onsubmit="saveCommentEdit(event,'${p.id}',${i})">
-            <input class="input" name="edit" value="${esc(c.text || "")}" required />
-            <button class="btn btn-primary btn-sm" type="submit">Save</button>
-            <button class="btn btn-secondary btn-sm" type="button" onclick="cancelCommentEdit()">Cancel</button>
-          </form>`;
-      }
-      const mine = isMyComment(c);
-      return `
-        <div class="comment">
-          <strong>${esc(c.author || "Friend")}</strong> · ${esc(c.text || "")}
-          ${c.createdAt ? `<div class="comment-meta">${fmtTime(c.createdAt)}${c.editedAt ? " · Edited" : ""}</div>` : ""}
-          ${mine || ownsPrayer(p) ? `<div class="comment-actions">
-            ${mine ? `<button type="button" onclick="startCommentEdit('${p.id}',${i})">Edit</button>` : ""}
-            <button class="danger" type="button" onclick="deleteComment('${p.id}',${i})">Delete</button>
-          </div>` : ""}
-        </div>`;
-    }
-
-    function renderCommentsBlock(p, alwaysShowForm = false) {
-      const comments = Array.isArray(p.comments) ? p.comments : [];
-      const showForm = alwaysShowForm || Boolean(replyOpenIds[p.id]);
-      return `
-        <div class="comments">
-          <div class="comments-head">
-            <span class="comments-label">Encouragements (${comments.length})</span>
-            ${!alwaysShowForm ? `<button class="link-btn" type="button" onclick="toggleReplyForm('${p.id}')">${showForm ? "Cancel" : "+ Encourage"}</button>` : ""}
-          </div>
-          ${comments.length ? comments.map((c, i) => renderComment(p, c, i)).join("") : (alwaysShowForm ? `<div style="font-size:12px;color:var(--text-muted)">Leave a short note of encouragement below.</div>` : "")}
-          ${showForm ? `
-            <form class="comment-form" onsubmit="addComment(event,'${p.id}')">
-              <input class="input" name="comment" placeholder="Write an encouragement…" required />
-              <button class="btn btn-primary btn-sm" type="submit">Send</button>
-            </form>
-          ` : ""}
-        </div>
-      `;
-    }
-
-    function renderDemoBanner() {
-      if (!isDemo() || authLoading) return "";
-      return `
-        <div class="demo-banner">
-          <span>Preview mode · demo prayers &amp; friends</span>
-          <button class="btn btn-primary btn-sm" type="button" onclick="signInWithGoogle()">Sign in</button>
-        </div>
-      `;
-    }
-
-    function renderPray() {
-      const friends = getConnectedFriends();
-      const prayers = getFriendPrayers();
-      const prayedTodaySet = new Set(activePrayedToday());
-      const habits = getHabits();
-      const today = todayKey();
-      const days = last7DayKeys();
-      const habitsDone = habits.filter((h) => h.history?.[today]).length;
-
-      const filtered = prayers.filter((p) =>
-        (categoryFilter === "All" || p.category === categoryFilter) &&
-        (!friendFilterUid || p.authorUid === friendFilterUid)
-      );
-      const unprayedQueue = filtered.filter((p) => p.status === "active" && !prayedTodaySet.has(p.id));
-      const prayedForToday = filtered.filter((p) => p.status === "active" && prayedTodaySet.has(p.id));
-      const answeredList = filtered.filter((p) => p.status === "answered");
-      const activeFriendObj = friendFilterUid ? friends.find((f) => f.uid === friendFilterUid) : null;
-
-      let focusBlock = `<div class="empty">${friends.length ? "You've prayed for every active request today. They reset tomorrow." : "Add friends by email in Friends to pray together."}</div>`;
-      if (unprayedQueue.length) {
-        const p = unprayedQueue[focusIdx % unprayedQueue.length];
-        focusBlock = `
-          <article class="focus-card ${p.urgent ? "urgent" : ""}">
-            <div class="card-author">
-              <div class="avatar">${initials(p.authorName || p.authorEmail)}</div>
-              <div style="cursor:pointer" onclick="filterByFriend('${p.authorUid}')">
-                <div class="author-name">${esc(p.authorName || p.authorEmail)}</div>
-                <div class="author-date">${fmtTime(p.createdAt)}${p.urgent ? " · Urgent" : ""}</div>
-              </div>
-              <span class="pill">${esc(p.category || "Peace")}</span>
-            </div>
-            <h2 class="focus-title">${esc(p.title)}</h2>
-            ${p.details ? `<p class="focus-body">${esc(p.details)}</p>` : ""}
-            <div class="card-footer">
-              <span>${p.amenCount || 0} prayed</span>
-              <span>${unprayedQueue.length} left today</span>
-            </div>
-            ${renderCommentsBlock(p, true)}
-          </article>
-          <div class="actions-row">
-            <button class="btn btn-secondary" type="button" onclick="skipPrayer()">Skip</button>
-            <button class="btn btn-primary" type="button" onclick="amenPrayer('${p.id}')">Amen</button>
-          </div>
-        `;
-      }
-
-      const miniPrayerCard = (p, badgeText, badgeClass, showUndo) => `
-        <div class="row-card">
-          <div class="row-top">
-            <div>
-              <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px">${esc(p.authorName || p.authorEmail)} · ${fmtTime(p.createdAt)}</div>
-              <h3 class="row-title">${esc(p.title)}</h3>
-            </div>
-            <span class="pill ${badgeClass}">${badgeText}</span>
-          </div>
-          ${p.details ? `<p class="row-body">${esc(p.details)}</p>` : ""}
-          <div class="row-meta">
-            <span>${p.amenCount || 0} prayed</span>
-            ${showUndo ? `<button class="link-btn" style="margin-left:auto" type="button" onclick="unmarkPrayed('${p.id}')">Undo</button>` : ""}
-          </div>
-          ${renderCommentsBlock(p, false)}
-        </div>
-      `;
-
-      return `
-        <div class="top-meta"><h1 class="greeting">${greeting()}</h1><span class="date-label">${dateLabel()}</span></div>
-        <div class="metrics">
-          <div class="metric-pill"><div class="metric-val">${friends.length}</div><div class="metric-lbl">Friends</div></div>
-          <div class="metric-pill"><div class="metric-val">${prayedTodaySet.size}</div><div class="metric-lbl">Prayed Today</div></div>
-          <div class="metric-pill"><div class="metric-val">${habitsDone}/${habits.length}</div><div class="metric-lbl">Habits</div></div>
-        </div>
-        ${activeFriendObj ? `
-          <div class="demo-banner">
-            <span>Showing prayers from <strong>${esc(activeFriendObj.displayName || activeFriendObj.email)}</strong></span>
-            <button class="link-btn" type="button" onclick="filterByFriend('')">Clear</button>
-          </div>
-        ` : ""}
-        <div class="chips">
-          ${CATEGORIES.map((c) => `<button class="chip ${categoryFilter === c ? "active" : ""}" type="button" onclick="setCategory('${c}')">${c}</button>`).join("")}
-        </div>
-        ${focusBlock}
-        ${prayedForToday.length ? `
-          <div>
-            <div class="section-head"><span>Prayed For Today</span><span>Resets tomorrow</span></div>
-            <div class="stack">${prayedForToday.map((p) => miniPrayerCard(p, "Prayed", "prayed", true)).join("")}</div>
-          </div>
-        ` : ""}
-        ${answeredList.length ? `
-          <div>
-            <div class="section-head"><span>Answered Prayers</span><span>${answeredList.length}</span></div>
-            <div class="stack">${answeredList.map((p) => miniPrayerCard(p, "Answered", "answered", false)).join("")}</div>
-          </div>
-        ` : ""}
-        <div>
-          <div class="section-head"><span>Daily Habits</span><button class="section-link" type="button" onclick="openModal('habit')">+ Habit</button></div>
-          <div class="stack">
-            ${habits.length ? habits.map((h) => {
-              const isDone = Boolean(h.history?.[today]);
-              return `
-                <div class="habit-item ${isDone ? "done" : ""}" onclick="toggleHabit('${h.id}')">
-                  <div class="habit-box">${isDone ? "✓" : ""}</div>
-                  <div style="flex:1;min-width:0">
-                    <div class="habit-name">${esc(h.name)}</div>
-                    <div class="dots">${days.map((d) => `<span class="dot ${h.history?.[d] ? "on" : ""}"></span>`).join("")}</div>
-                  </div>
-                  <button class="menu-btn" type="button" onclick="event.stopPropagation();removeHabit('${h.id}')">✕</button>
-                </div>
-              `;
-            }).join("") : `<div class="empty">No habits yet.</div>`}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderMine() {
-      const list = getMyPrayers();
-      const notes = getNotes();
-      const active = list.filter((p) => p.status === "active");
-      const answered = list.filter((p) => p.status === "answered");
-
-      const prayerCard = (p) => {
-        const note = privateState.privatePrayerNotes?.[p.id] || "";
-        return `
-          <div class="row-card">
-            <div class="row-top"><h3 class="row-title">${esc(p.title)}</h3><button class="menu-btn" type="button" onclick="toggleMenu(event,'p_${p.id}')">•••</button></div>
-            ${p.details ? `<p class="row-body">${esc(p.details)}</p>` : ""}
-            ${note ? `<div class="private-note" style="margin-top:9px">Private: ${esc(note)}</div>` : ""}
-            <div class="row-meta">
-              <span class="pill ${p.status === "answered" ? "answered" : ""}">${p.status === "answered" ? "Answered" : esc(p.category)}</span>
-              ${p.urgent ? `<span class="pill">Urgent</span>` : ""}
-              <span>${p.amenCount || 0} prayed</span>
-            </div>
-            ${renderCommentsBlock(p, false)}
-            ${openMenuId === "p_" + p.id ? `<div class="menu" onclick="event.stopPropagation()"><button type="button" onclick="openEditPrayer('${p.id}')">Edit</button><button type="button" onclick="setPrayerStatus('${p.id}','${p.status === "answered" ? "active" : "answered"}')">${p.status === "answered" ? "Reopen" : "Mark Answered"}</button><button class="danger" type="button" onclick="deletePrayer('${p.id}')">Delete</button></div>` : ""}
-          </div>
-        `;
+    function emptyData() {
+      return {
+        mine: [], priv: emptyPriv(), friends: [], profiles: new Map(), subs: new Map(), incoming: [], outgoing: [],
+        loaded: { priv: false, mine: false, friends: false }, pending: { priv: false, mine: false }, cached: false, error: ''
       };
-
-      return `
-        <div>
-          <div class="section-head"><span>My Active Prayers</span><button class="section-link" type="button" onclick="openModal('prayer')">+ Prayer</button></div>
-          <div class="stack">${active.length ? active.map(prayerCard).join("") : `<div class="empty">No active prayers yet. Tap + New to share one.</div>`}</div>
-        </div>
-        <div>
-          <div class="section-head"><span>Personal Notes</span><button class="section-link" type="button" onclick="openModal('note')">+ Note</button></div>
-          <div class="stack">
-            ${notes.length ? notes.map((n) => `
-              <div class="row-card">
-                <div class="row-top"><h3 class="row-title">${esc(n.title || "Note")}</h3><button class="menu-btn" type="button" onclick="toggleMenu(event,'n_${n.id}')">•••</button></div>
-                <p class="row-body">${esc(n.body)}</p>
-                <div class="row-meta"><span>${esc(n.createdAt || "")}</span></div>
-                ${openMenuId === "n_" + n.id ? `<div class="menu" onclick="event.stopPropagation()"><button class="danger" type="button" onclick="deleteNote('${n.id}')">Delete</button></div>` : ""}
-              </div>
-            `).join("") : `<div class="empty">No notes yet.</div>`}
-          </div>
-        </div>
-        ${answered.length ? `<div><div class="section-head"><span>Answered</span><span>${answered.length}</span></div><div class="stack">${answered.map(prayerCard).join("")}</div></div>` : ""}
-      `;
+    }
+    // Private to one person. Every entry has its own key, so two devices never overwrite each other's work.
+    //   notes: { id: { title, body, at } }   habits: { id: { name, at, history: { day: true } } }
+    //   about: { prayerId: text }            prayed: { day: { prayerId: true } }
+    function emptyPriv() { return { notes: {}, habits: {}, about: {}, prayed: {} }; }
+    const isMap = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+    const DELETE = Symbol('delete');
+    function mergeInto(target, patch) {
+      for (const [k, v] of Object.entries(patch)) {
+        if (v === DELETE) delete target[k];
+        else if (isMap(v)) mergeInto(isMap(target[k]) ? target[k] : (target[k] = {}), v);
+        else target[k] = v;
+      }
+      return target;
+    }
+    const withDeletes = v => v === DELETE ? fb.deleteField() : isMap(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withDeletes(x)])) : v;
+    function cleanPriv(raw) {
+      const out = emptyPriv();
+      for (const part of Object.keys(out)) if (isMap(raw?.[part])) out[part] = raw[part];
+      return out;
+    }
+    // Notes and habits used to be lists that were saved as one block.
+    function fromOldFormat(old) {
+      const out = emptyPriv();
+      const time = id => Number(String(id).replace(/^\D+/, '')) || 0;
+      for (const n of Array.isArray(old?.notes) ? old.notes : []) if (n?.id) out.notes[n.id] = { title: n.title === 'Note' ? '' : String(n.title || ''), body: String(n.body || ''), at: time(n.id) };
+      for (const h of Array.isArray(old?.habits) ? old.habits : []) if (h?.id) out.habits[h.id] = { name: String(h.name || ''), at: time(h.id), history: Object.fromEntries(Object.entries(h.history || {}).filter(([, on]) => on)) };
+      if (isMap(old?.privatePrayerNotes)) out.about = { ...old.privatePrayerNotes };
+      if (old?.prayedDate && Array.isArray(old.prayedIdsToday) && old.prayedIdsToday.length) out.prayed[old.prayedDate] = Object.fromEntries(old.prayedIdsToday.map(id => [id, true]));
+      return out;
     }
 
-    function renderFriends() {
-      const friends = getConnectedFriends();
-      const q = friendSearch.trim().toLowerCase();
-      const filtered = friends.filter((f) => !q || (f.displayName || "").toLowerCase().includes(q) || (f.email || "").toLowerCase().includes(q));
-      const inviteParam = new URLSearchParams(location.search).get("inviteBy");
-
-      return `
-        ${!isDemo() && inviteParam && inviteParam !== (currentUser?.email || "").toLowerCase() ? `
-          <div class="row-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-            <div style="font-size:13px">Invited by <strong>${esc(inviteParam)}</strong></div>
-            <button class="btn btn-primary btn-sm" type="button" onclick="connectInvite()">Connect</button>
-          </div>
-        ` : ""}
-        <div style="display:flex;gap:8px">
-          <input class="input" name="search" placeholder="Search friends…" value="${esc(friendSearch)}" oninput="setSearch(this.value)" />
-          <button class="btn btn-primary btn-sm" type="button" onclick="openModal('friend')">Add</button>
-          <button class="btn btn-secondary btn-sm" type="button" onclick="copyInviteLink()">Link</button>
-        </div>
-        ${!isDemo() && incomingRequests.length ? `
-          <div>
-            <div class="section-head"><span>Pending Requests</span><span>${incomingRequests.length}</span></div>
-            <div class="stack">
-              ${incomingRequests.map((r) => `
-                <div class="friend-item">
-                  <div style="min-width:0;flex:1"><div class="author-name">${esc(r.fromName || r.fromEmail)}</div><div class="author-date">${esc(r.fromEmail)}</div></div>
-                  <div style="display:flex;gap:6px">
-                    <button class="btn btn-primary btn-sm" type="button" onclick="acceptFriendRequestById('${r.id}')">Accept</button>
-                    <button class="btn btn-secondary btn-sm" type="button" onclick="declineFriendRequest('${r.id}')">Decline</button>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        ` : ""}
-        ${!isDemo() && outgoingRequests.length ? `
-          <div>
-            <div class="section-head"><span>Sent Requests</span><span>${outgoingRequests.length}</span></div>
-            <div class="stack">${outgoingRequests.map((r) => `<div class="friend-item"><div><div class="author-name">${esc(r.toEmail)}</div><div class="author-date">Pending</div></div></div>`).join("")}</div>
-          </div>
-        ` : ""}
-        <div>
-          <div class="section-head"><span>Friends on ${APP_NAME}</span><span>${filtered.length}</span></div>
-          <div class="stack">
-            ${filtered.length ? filtered.map((f) => {
-              const count = getFriendPrayers().filter((p) => p.authorUid === f.uid).length;
-              return `
-                <div class="friend-item" style="position:relative">
-                  <div class="friend-left" onclick="openFriendDetail('${f.uid}')">
-                    <div class="avatar">${initials(f.displayName || f.email)}</div>
-                    <div style="min-width:0">
-                      <div class="author-name">${esc(f.displayName || f.email)}</div>
-                      <div class="author-date">${esc(f.email || "")}${count ? ` · ${count} prayer${count === 1 ? "" : "s"}` : ""}</div>
-                    </div>
-                  </div>
-                  ${!isDemo() ? `<button class="menu-btn" type="button" onclick="toggleMenu(event,'f_${f.uid}')">•••</button>` : ""}
-                  ${openMenuId === "f_" + f.uid ? `<div class="menu" onclick="event.stopPropagation()"><button class="danger" type="button" onclick="removeFriendship('${f.uid}')">Disconnect</button></div>` : ""}
-                </div>
-              `;
-            }).join("") : `<div class="empty">No friends connected yet.</div>`}
-          </div>
-        </div>
-        <div class="disclaimer-box">${esc(DISCLAIMER_TEXT)}</div>
-      `;
-    }
-
-    function renderModal() {
-      if (!modal) return "";
-      const close = `onclick="closeModal()"`;
-      const stop = `onclick="event.stopPropagation()"`;
-      if (modal.type === "quickAdd") {
-        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">Create</h2><button class="icon-btn" type="button" ${close}>✕</button></div><div class="stack"><button class="btn btn-primary" type="button" onclick="openModal('prayer')">Share Prayer Request</button><button class="btn btn-secondary" type="button" onclick="openModal('note')">Personal Note</button><button class="btn btn-secondary" type="button" onclick="openModal('habit')">Daily Habit</button><button class="btn btn-secondary" type="button" onclick="openModal('friend')">Invite Friend by Email</button></div></div></div>`;
-      }
-      if (modal.type === "account") {
-        const isDark = (document.documentElement.getAttribute("data-theme") || "dark") === "dark";
-        return `
-          <div class="overlay" ${close}>
-            <div class="sheet" ${stop}>
-              <div class="handle"></div>
-              <div class="sheet-head">
-                <h2 class="sheet-title">Account</h2>
-                <button class="icon-btn" type="button" ${close}>✕</button>
-              </div>
-              ${currentUser
-                ? `<div class="setting-row"><span style="overflow:hidden;text-overflow:ellipsis">${esc(currentUser.email)}</span><button class="btn btn-secondary btn-sm" type="button" onclick="signOutGoogle()">Sign out</button></div>`
-                : `<button class="btn btn-primary" style="width:100%;margin-bottom:10px" type="button" onclick="signInWithGoogle()">Sign in with Google</button>`}
-              <div class="setting-row">
-                <span>Theme</span>
-                <button class="btn btn-secondary btn-sm" type="button" onclick="toggleTheme()">${isDark ? "Light" : "Dark"}</button>
-              </div>
-              <button class="btn btn-secondary btn-sm" style="width:100%" type="button" onclick="exportBackup()">Export Backup (JSON)</button>
-              <div class="disclaimer-box">${esc(DISCLAIMER_TEXT)}</div>
-            </div>
-          </div>
-        `;
-      }
-      if (modal.type === "prayer") {
-        const p = modal.item || { title: "", details: "", category: "Peace", urgent: false };
-        const priv = modal.item ? (privateState.privatePrayerNotes?.[p.id] || "") : "";
-        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">${modal.item ? "Edit" : "New"} Prayer</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="savePrayer(event,${modal.item ? `'${p.id}'` : "null"})"><div class="field"><label class="label">Request</label><input class="input" name="title" value="${esc(p.title)}" required /></div><div class="field"><label class="label">Details (visible to friends)</label><textarea class="textarea" name="details">${esc(p.details || "")}</textarea></div><div class="field"><label class="label">Private Note (only you)</label><textarea class="textarea" name="privateNote">${esc(priv)}</textarea></div><div class="field"><label class="label">Category</label><select class="select" name="category">${PRAYER_CATEGORIES.map((c) => `<option ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div><label class="setting-row" style="cursor:pointer"><span>Mark as urgent (surfaces first)</span><input type="checkbox" name="urgent" ${p.urgent ? "checked" : ""} /></label><button class="btn btn-primary" style="width:100%" type="submit">${modal.item ? "Save Changes" : "Share with Friends"}</button></form></div></div>`;
-      }
-      if (modal.type === "note") {
-        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">New Note</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="saveNote(event)"><div class="field"><label class="label">Title</label><input class="input" name="title" placeholder="Optional" /></div><div class="field"><label class="label">Note</label><textarea class="textarea" name="body" required></textarea></div><button class="btn btn-primary" style="width:100%" type="submit">Save</button></form></div></div>`;
-      }
-      if (modal.type === "habit") {
-        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">New Habit</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="saveHabit(event)"><div class="field"><label class="label">Habit</label><input class="input" name="name" placeholder="e.g., Pray for friends" required /></div><button class="btn btn-primary" style="width:100%" type="submit">Add</button></form></div></div>`;
-      }
-      if (modal.type === "friend") {
-        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">Invite &amp; Connect</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="sendFriendRequestByEmail(event)"><div class="field"><label class="label">Friend's Email</label><input class="input" name="email" type="email" value="${esc(inviteEmailCandidate)}" placeholder="friend@gmail.com" required /></div><button class="btn btn-primary" style="width:100%" type="submit">Send Request</button></form>${inviteEmailCandidate ? `<div style="margin-top:12px"><a class="btn btn-secondary" style="width:100%" href="${mailtoInviteHref(inviteEmailCandidate)}">Open Mail App Fallback</a></div>` : ""}</div></div>`;
-      }
-      if (modal.type === "friendDetail") {
-        const f = getConnectedFriends().find((x) => x.uid === modal.uid);
-        const list = getFriendPrayers().filter((p) => p.authorUid === modal.uid);
-        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">${esc(f?.displayName || f?.email || "Friend")}</h2><button class="icon-btn" type="button" ${close}>✕</button></div><div class="stack">${list.length ? list.map((p) => `<div class="row-card"><h3 class="row-title">${esc(p.title)}</h3>${p.details ? `<p class="row-body">${esc(p.details)}</p>` : ""}<div class="row-meta"><span class="pill ${p.status === "answered" ? "answered" : ""}">${p.status === "answered" ? "Answered" : esc(p.category)}</span><span>${p.amenCount || 0} prayed</span></div>${renderCommentsBlock(p, true)}</div>`).join("") : `<div class="empty">No shared prayers yet.</div>`}</div></div></div>`;
-      }
-      return "";
-    }
-
-    const fieldKey = (el) => {
-      const scope = el.closest(".sheet") ? `${modal?.type}:${modal?.item?.id || modal?.uid || ""}` : "main";
-      return `${scope}|${el.form?.getAttribute("onsubmit") || ""}|${el.name}`;
+    /* ---------- the preview people see before signing in ---------- */
+    const hours = n => Date.now() - n * 3600000;
+    const DEMO_FRIENDS = [
+      { uid: 'demo_f1', displayName: 'Hannah Brooks', email: 'hannah@example.com' },
+      { uid: 'demo_f2', displayName: 'Daniel Kim', email: 'daniel@example.com' },
+      { uid: 'demo_f3', displayName: 'Miriam Alvarez', email: 'miriam@example.com' }
+    ];
+    const demoPrayers = [
+      { id: 'demo_p1', authorUid: 'demo_f1', authorName: 'Hannah Brooks', title: 'Peace ahead of mom’s surgery', details: 'Early Thursday morning. Praying for steady hands and calm hearts.', category: 'Health', status: 'active', urgent: true, amenCount: 4, createdAt: hours(2), comments: [{ id: 'd1', author: 'Daniel Kim', text: 'Praying with you both this week.', createdAt: hours(1) }] },
+      { id: 'demo_p2', authorUid: 'demo_f2', authorName: 'Daniel Kim', title: 'Clarity on the job transition', details: 'Weighing staying local versus moving closer to family.', category: 'Guidance', status: 'active', urgent: false, amenCount: 3, createdAt: hours(5), comments: [] },
+      { id: 'demo_p3', authorUid: 'demo_f3', authorName: 'Miriam Alvarez', title: 'Clean follow-up scans', details: 'Grateful for everyone who prayed over the last few months.', category: 'Gratitude', status: 'answered', urgent: false, amenCount: 9, createdAt: hours(72), comments: [{ id: 'd2', author: 'Hannah Brooks', text: 'Praise God! So glad to hear this.', createdAt: hours(48) }] },
+      { id: 'demo_m1', authorUid: 'demo_me', authorName: 'You', title: 'Patience during a busy season', details: 'Staying present instead of rushing through conversations.', category: 'Peace', status: 'active', urgent: false, amenCount: 2, createdAt: hours(6), comments: [{ id: 'd3', author: 'Miriam Alvarez', text: 'Lifting you up today!', createdAt: hours(4) }] }
+    ];
+    const demoPriv = {
+      notes: { dn1: { title: 'Unrushed mornings', body: 'Ten quiet minutes before checking email resets the pace of the day.', at: hours(20) } },
+      habits: {
+        dh1: { name: 'Pray for a friend', at: 1, history: { [dayKey()]: true, [dayKey(1)]: true, [dayKey(3)]: true } },
+        dh2: { name: 'Read Scripture', at: 2, history: { [dayKey(1)]: true, [dayKey(2)]: true } }
+      },
+      about: {}, prayed: {}
     };
-    const isDirty = (el) => el.type === "checkbox" ? el.checked !== el.defaultChecked
-      : el.tagName === "SELECT" ? [...el.options].some((o, i) => o.selected !== (o.defaultSelected || (i === 0 && ![...el.options].some((x) => x.defaultSelected))))
-      : el.value !== el.defaultValue;
 
-    function captureUi() {
-      const fields = new Map();
-      document.querySelectorAll("#app [name]").forEach((el) => {
-        const focused = el === document.activeElement;
-        if (focused || isDirty(el)) {
-          fields.set(fieldKey(el), { dirty: isDirty(el), value: el.value, checked: el.checked, focused, start: el.selectionStart, end: el.selectionEnd });
-        }
-      });
-      return { fields, sheet: document.querySelector(".sheet")?.scrollTop || 0, chips: document.querySelector(".chips")?.scrollLeft || 0 };
+    const priv = () => user ? data.priv : demoPriv;
+    const myUid = () => user ? user.uid : 'demo_me';
+    const myName = () => user ? user.displayName || user.email || 'Friend' : 'You';
+    const myEmail = () => (user?.email || '').trim().toLowerCase();
+    const friends = () => user ? data.friends.map(id => data.profiles.get(id) || { uid: id, email: '', displayName: data.subs.get(id)?.list?.[0]?.authorName || 'Friend' }) : DEMO_FRIENDS;
+    const friendPrayers = () => (user ? [...data.subs.values()].flatMap(s => s.list || []) : demoPrayers.filter(p => p.authorUid !== 'demo_me'))
+      .sort((a, b) => Boolean(b.urgent) - Boolean(a.urgent) || (b.createdAt || 0) - (a.createdAt || 0));
+    const myPrayers = () => (user ? [...data.mine] : demoPrayers.filter(p => p.authorUid === 'demo_me')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const findPrayer = id => friendPrayers().find(p => p.id === id) || myPrayers().find(p => p.id === id);
+    const isMine = p => p.authorUid === myUid();
+    const prayedToday = id => Boolean(priv().prayed[dayKey()]?.[id]);
+    const skipped = new Map();
+    const queue = () => friendPrayers().filter(p => p.status !== 'answered' && !prayedToday(p.id)).sort((a, b) => (skipped.get(a.id) || 0) - (skipped.get(b.id) || 0));
+    const notesList = () => Object.entries(priv().notes).map(([id, n]) => ({ id, ...n })).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const habitsList = () => Object.entries(priv().habits).map(([id, h]) => ({ id, ...h, history: h.history || {} })).sort((a, b) => (a.at || 0) - (b.at || 0));
+    // Someone who was signed in last time should never see the preview flash by.
+    const expected = () => { if (read('altar_signed_in')) return true; try { return Boolean(JSON.parse(read('altar_live_v1', 'null'))?.ownerUid); } catch (_) { return false; } };
+    const booting = () => user ? !data.loaded.priv || !data.loaded.mine || !data.loaded.friends || [...data.subs.values()].some(s => !s.list) : authStatus === 'loading' && expected();
+    const stranded = () => !user && authStatus === 'offline' && expected();
+
+    /* ---------- saving ---------- */
+    function problem(e) {
+      const code = String(e?.code || '').replace(/^\w+\//, '');
+      console.warn('Altar:', e?.code || e);
+      if (code === 'permission-denied') return 'Altar isn’t allowed to save or load that right now.';
+      if (code === 'unavailable' || code === 'network-request-failed') return 'You seem to be offline. Please try again.';
+      if (code === 'not-found') return 'That is no longer there.';
+      return 'Something went wrong. Please try again.';
+    }
+    // Firestore shows changes at once and sends them when it can, so nothing here waits for the network.
+    const send = (work, undo) => work.catch(e => { toast(problem(e)); undo?.(); });
+    function savePriv(patch) {
+      if (user) send(fb.setDoc(fb.doc(db, 'users', user.uid), { privateState: { v2: withDeletes(patch) }, updatedAt: Date.now() }, { merge: true }));
+      else { mergeInto(demoPriv, patch); refresh(); }
+    }
+    const prayerRef = id => fb.doc(db, 'prayers', id);
+    function updatePrayer(id, change) {
+      if (user) return send(fb.updateDoc(prayerRef(id), change));
+      Object.assign(demoPrayers.find(p => p.id === id) || {}, change);
+      refresh();
+    }
+    // Anything written in the preview would be lost, so ask first.
+    function needsAccount(why) {
+      if (user) return false;
+      form.mode = 'in';
+      closeSheet();
+      go('#/signin');
+      toast(why);
+      return true;
     }
 
-    function restoreUi(ui) {
-      const sheet = document.querySelector(".sheet");
-      if (sheet) sheet.scrollTop = ui.sheet;
-      const chips = document.querySelector(".chips");
-      if (chips) chips.scrollLeft = ui.chips;
-      document.querySelectorAll("#app [name]").forEach((el) => {
-        const saved = ui.fields.get(fieldKey(el));
-        if (!saved) return;
-        if (saved.dirty) { if (el.type === "checkbox") el.checked = saved.checked; else el.value = saved.value; }
-        if (saved.focused) {
-          el.focus({ preventScroll: true });
-          if (saved.start != null) { try { el.setSelectionRange(saved.start, saved.end); } catch (_) {} }
-        }
+    /* ---------- encouragements ---------- */
+    const sayKey = c => c.id || `${c.createdAt || 0}|${c.author || ''}|${c.text || ''}`;
+    const saidByMe = c => user && c.authorUid ? c.authorUid === user.uid : c.author === myName();
+    async function changeSay(pid, change) {
+      if (!user) { const p = findPrayer(pid); p.comments = change(p.comments || []); return; }
+      await fb.runTransaction(db, async tx => {
+        const snap = await tx.get(prayerRef(pid));
+        if (snap.exists()) tx.update(prayerRef(pid), { comments: change(snap.data().comments || []) });
       });
     }
 
-    function render() {
-      const ui = captureUi();
-      document.getElementById("app").innerHTML = `
-        <header class="header">
-          <div class="brand-lockup">
-            ${ALTAR_LOGO_SVG}
-            <span class="brand-title">${APP_NAME}</span>
-          </div>
-          <div class="header-actions">
-            <button class="icon-btn" type="button" aria-label="Account" onclick="openModal('account')">
-              ${currentUser?.photoURL
-                ? `<img src="${esc(currentUser.photoURL)}" alt="" />`
-                : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}
-            </button>
-            <button class="add-btn" type="button" aria-label="Create" onclick="openModal('quickAdd')">+ New</button>
-          </div>
+    /* ---------- live data ---------- */
+    function stopAll() {
+      stops.forEach(stop => stop());
+      data.subs.forEach(s => s.stop?.());
+      stops = [];
+    }
+
+    function listen() {
+      const mine = session, d = data, uid = user.uid;
+      const { doc, collection, query, where, onSnapshot, setDoc, getDoc } = fb;
+      const current = () => mine === session;
+      const failed = part => e => { if (!current()) return; if (part) d.loaded[part] = true; problem(e); d.error = e.code || 'error'; refresh(); };
+      const rows = snap => snap.docs.map(x => ({ ...x.data(), id: x.id }));
+      const watch = { includeMetadataChanges: true };
+
+      stops.push(onSnapshot(doc(db, 'users', uid), watch, snap => {
+        if (!current()) return;
+        const saved = snap.data()?.privateState;
+        const fresh = !snap.metadata.fromCache;
+        let old = saved;
+        if (!saved) { try { const local = JSON.parse(read('altar_live_v1', 'null')); if (local?.ownerUid === uid) old = local; } catch (_) {} }
+        if (saved?.v2?.moved || !old) d.priv = cleanPriv(saved?.v2);
+        else {
+          const merged = mergeInto(fromOldFormat(old), saved?.v2 || {});
+          d.priv = cleanPriv(merged);
+          // Move once, and only from what the server really has.
+          if (fresh && !snap.metadata.hasPendingWrites) send(setDoc(doc(db, 'users', uid), { privateState: { v2: { ...cleanPriv(merged), moved: true } }, updatedAt: Date.now() }, { merge: true }));
+        }
+        if (fresh && saved?.v2?.moved) {
+          write('altar_live_v1', null);
+          // Two months of daily prayers is plenty for the counts under Me.
+          const limit = dayKey(60), stale = Object.keys(d.priv.prayed).filter(day => day < limit);
+          if (stale.length) savePriv({ prayed: Object.fromEntries(stale.map(day => [day, DELETE])) });
+        }
+        d.cached = snap.metadata.fromCache;
+        d.pending.priv = snap.metadata.hasPendingWrites;
+        d.loaded.priv = true;
+        refresh();
+      }, failed('priv')));
+
+      stops.push(onSnapshot(query(collection(db, 'prayers'), where('authorUid', '==', uid)), watch, snap => {
+        if (!current()) return;
+        d.mine = rows(snap);
+        d.pending.mine = snap.metadata.hasPendingWrites;
+        d.loaded.mine = true;
+        refresh();
+      }, failed('mine')));
+
+      if (!user.emailVerified) { d.loaded.friends = true; return; }
+
+      send(setDoc(doc(db, 'users_public', uid), { uid, email: myEmail(), displayName: myName(), photoURL: user.photoURL || '', updatedAt: Date.now() }, { merge: true }));
+
+      stops.push(onSnapshot(query(collection(db, 'friendships'), where('members', 'array-contains', uid)), snap => {
+        if (!current()) return;
+        d.friends = [...new Set(snap.docs.map(x => (x.data().members || []).find(m => m !== uid)).filter(Boolean))];
+        d.subs.forEach((s, id) => { if (!d.friends.includes(id)) { s.stop?.(); d.subs.delete(id); } });
+        for (const id of d.friends) {
+          if (!d.profiles.has(id)) getDoc(doc(db, 'users_public', id)).then(p => { if (current() && p.exists()) { d.profiles.set(id, { ...p.data(), uid: id }); refresh(); } }).catch(() => {});
+          if (d.subs.has(id)) continue;
+          const sub = { list: null, stop: null };
+          d.subs.set(id, sub);
+          sub.stop = onSnapshot(query(collection(db, 'prayers'), where('authorUid', '==', id)), list => {
+            if (!current()) return;
+            sub.list = rows(list);
+            refresh();
+          }, e => { sub.list ||= []; failed()(e); });
+        }
+        d.loaded.friends = true;
+        refresh();
+      }, failed('friends')));
+
+      for (const [part, field] of [['incoming', 'toUid'], ['outgoing', 'fromUid']]) {
+        stops.push(onSnapshot(query(collection(db, 'friend_requests'), where(field, '==', uid), where('status', '==', 'pending')), snap => {
+          if (!current()) return;
+          d[part] = rows(snap);
+          refresh();
+        }, failed()));
+      }
+    }
+
+    /* ---------- account ---------- */
+    const form = { mode: 'in', email: '' };
+    const MESSAGES = {
+      'invalid-credential': 'That email and password don’t match. If you usually use Google, tap Continue with Google.',
+      'email-already-in-use': 'That email already has an account. Try signing in instead.',
+      'invalid-email': 'Please check your email address.',
+      'weak-password': 'Please use at least 6 characters.',
+      'password-does-not-meet-requirements': 'Please choose a stronger password.',
+      'too-many-requests': 'Too many tries. Wait a few minutes, then try again.',
+      'user-disabled': 'This account has been turned off.',
+      'network-request-failed': 'You seem to be offline. Please try again.',
+      'popup-blocked': 'Your browser blocked the Google window. Allow pop-ups, then try again.',
+      'unauthorized-domain': 'Sign-in isn’t set up for this web address yet.',
+      'operation-not-allowed': 'This way of signing in isn’t turned on yet.'
+    };
+    MESSAGES['wrong-password'] = MESSAGES['user-not-found'] = MESSAGES['invalid-credential'];
+
+    let loadingAuth = null;
+    function loadFirebase() {
+      if (authSession) return Promise.resolve();
+      return loadingAuth ||= (async () => {
+        try {
+          const [core, auth, store] = await Promise.all(['app', 'auth', 'firestore'].map(name => import(`${SDK}firebase-${name}.js`)));
+          fb = { ...store, ...auth };
+          const instance = core.getApps()[0] || core.initializeApp(FIREBASE);
+          // Keeps a copy on the device, so prayers open offline and changes made offline are sent later.
+          try { db = store.initializeFirestore(instance, { localCache: store.persistentLocalCache({ tabManager: store.persistentMultipleTabManager() }) }); }
+          catch (_) { db = store.getFirestore(instance); }
+          authSession = auth.getAuth(instance);
+          auth.onAuthStateChanged(authSession, onUser);
+        } catch (e) {
+          console.warn('Altar:', e);
+          authStatus = 'offline';
+          refresh();
+        } finally { loadingAuth = null; }
+      })();
+    }
+
+    function onUser(next) {
+      stopAll();
+      session += 1;
+      data = emptyData();
+      skipped.clear();
+      user = next;
+      authStatus = 'ready';
+      write('altar_signed_in', next ? '1' : null);
+      if (next) listen();
+      if (next && route.name === 'signin') { form.mode = 'in'; form.email = ''; toast('You’re signed in'); actions.back(); }
+      else render();
+    }
+
+    let authBusy = false;
+    async function authStep(work, done) {
+      if (authBusy) return;
+      authBusy = true;
+      const error = $('#authError');
+      const buttons = [...app.querySelectorAll('.google, #authForm [type=submit]')];
+      if (error) error.textContent = '';
+      buttons.forEach(b => { b.disabled = true; });
+      try {
+        if (!authSession) throw { code: 'auth/network-request-failed' };
+        await work();
+        done?.();
+      } catch (e) {
+        const code = String(e?.code || '').replace('auth/', '');
+        if (code !== 'popup-closed-by-user' && code !== 'cancelled-popup-request') {
+          const text = MESSAGES[code] || problem(e);
+          if (error?.isConnected) error.textContent = text; else toast(text);
+        }
+      } finally { authBusy = false; buttons.forEach(b => { b.disabled = false; }); }
+    }
+
+    // Friends are found by email, so an address has to be confirmed before it can be used.
+    async function checkVerified() {
+      if (!user || user.emailVerified) return;
+      try {
+        await user.reload();
+        if (!user?.emailVerified) return;
+        await user.getIdToken(true);
+        onUser(user);
+        toast('Email confirmed');
+      } catch (_) {}
+    }
+
+    async function signOut() {
+      if (data.pending.priv || data.pending.mine) {
+        const sent = await Promise.race([fb.waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(r, 2500, false))]);
+        if (!sent && !confirm('Some changes haven’t synced yet and will be lost. Sign out anyway?')) return;
+      }
+      stopAll();
+      try { await fb.signOut(authSession); } catch (e) { toast(problem(e)); return; }
+      // Leave nothing private behind on a shared device.
+      write('altar_live_v1', null);
+      try { await fb.terminate(db); await fb.clearIndexedDbPersistence(db); } catch (_) {}
+      location.replace(location.pathname);
+    }
+
+    /* ---------- friends ---------- */
+    const pairId = (a, b) => [a, b].sort().join('__');
+    const params = new URLSearchParams(location.search);
+    let inviteBy = (params.get('inviteBy') || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteBy)) inviteBy = '';
+    function endInvite() {
+      inviteBy = '';
+      history.replaceState(history.state, '', location.pathname + location.hash);
+      refresh();
+    }
+    const showInvite = () => inviteBy && inviteBy !== myEmail() && !friends().some(f => user && f.email === inviteBy) && !data.outgoing.some(r => r.toEmail === inviteBy) && !data.incoming.some(r => r.fromEmail === inviteBy);
+    const inviteLink = () => `${location.origin}${location.pathname}${user?.emailVerified ? `?inviteBy=${encodeURIComponent(myEmail())}` : ''}`;
+    const inviteText = () => `${myName()} invited you to pray together on Altar.`;
+
+    async function accept(r) {
+      await fb.setDoc(fb.doc(db, 'friendships', pairId(r.fromUid, r.toUid)), { members: [r.fromUid, r.toUid], createdAt: Date.now() });
+      await fb.deleteDoc(fb.doc(db, 'friend_requests', r.id));
+      toast(`You’re connected with ${r.fromName || r.fromEmail}`);
+    }
+
+    // Returns true when a request went out, false when that person has no account yet.
+    async function requestFriend(email) {
+      if (email === myEmail()) throw new Error('That is your own email.');
+      const waiting = data.incoming.find(r => r.fromEmail === email);
+      if (waiting) { await accept(waiting); return true; }
+      if (data.outgoing.some(r => r.toEmail === email)) throw new Error('You already sent them a request.');
+      const { collection, query, where, getDocs, setDoc, addDoc, doc } = fb;
+      const found = await getDocs(query(collection(db, 'users_public'), where('email', '==', email)));
+      if (found.empty && found.metadata?.fromCache) throw { code: 'unavailable' };
+      const target = found.docs[0]?.data();
+      if (target && data.friends.includes(target.uid)) throw new Error('You’re already friends.');
+      if (target) {
+        await setDoc(doc(db, 'friend_requests', pairId(user.uid, target.uid)), {
+          fromUid: user.uid, fromEmail: myEmail(), fromName: myName(), toUid: target.uid, toEmail: target.email, toName: target.displayName || target.email, status: 'pending', createdAt: Date.now()
+        });
+      }
+      // Sent by the Firebase email extension when it is installed. The invite still works without it.
+      addDoc(collection(db, 'mail'), {
+        to: [email],
+        message: {
+          subject: `${myName()} invited you on Altar`,
+          text: `${inviteText()} ${inviteLink()}`,
+          html: `<p>${esc(inviteText())}</p><p><a href="${esc(inviteLink())}">Open Altar</a></p>`
+        },
+        invitedByUid: user.uid, invitedByEmail: myEmail(), createdAt: Date.now()
+      }).catch(() => {});
+      return Boolean(target);
+    }
+
+    async function shareInvite() {
+      const payload = { title: 'Altar', text: inviteText(), url: inviteLink() };
+      try {
+        if (navigator.share) await navigator.share(payload);
+        else { await navigator.clipboard.writeText(payload.url); toast('Invite link copied'); }
+      } catch (e) { if (e?.name !== 'AbortError') toast('Could not share the link'); }
+    }
+
+    /* ---------- shared pieces ---------- */
+    let toastTimer;
+    function toast(message) {
+      const el = $('#toast');
+      // An open sheet sits above everything else, so the message has to live inside it.
+      (sheet.open ? sheet : document.body).append(el);
+      el.textContent = message;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+    }
+    const seg = (action, value, options, label) => `<span class="seg" role="group" aria-label="${label}">${options.map(([v, text]) =>
+      `<button type="button" data-action="${action}" data-value="${v}" aria-pressed="${v === value}">${text}</button>`).join('')}</span>`;
+    const backButton = () => `<button type="button" class="round" data-action="back" aria-label="Back">${icon('back')}</button>`;
+    const avatar = (name, photo) => {
+      const letters = String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0] || '').join('').toUpperCase();
+      return `<span class="avatar" aria-hidden="true">${esc(letters)}${/^https:\/\//.test(photo || '') ? `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer" />` : ''}</span>`;
+    };
+    const photoOf = uid => data.profiles.get(uid)?.photoURL;
+    const badge = category => { const [name, color] = CATEGORIES[category] || ['flame', '']; return `<span class="badge ${color}">${icon(name)}</span>`; };
+    const author = p => p.authorName || p.authorEmail || 'Friend';
+    const prayedCount = p => p.amenCount > 0 ? `${p.amenCount} prayed` : '';
+    const dotted = parts => parts.filter(Boolean).join(' · ');
+
+    const friendRow = p => `<a class="row" href="#/prayer/${encodeURIComponent(p.id)}">
+      ${avatar(author(p), photoOf(p.authorUid))}
+      <span class="grow"><b class="clip">${esc(p.title)}</b><span class="sub clip">${p.urgent && p.status !== 'answered' ? '<span class="urgent">Urgent</span> · ' : ''}${esc(dotted([author(p), ago(p.createdAt)]))}</span></span>
+      ${p.status !== 'answered' && prayedToday(p.id) ? `<span class="tick" role="img" aria-label="Prayed today">${icon('check')}</span>` : icon('next')}</a>`;
+    const myRow = p => `<a class="row" href="#/prayer/${encodeURIComponent(p.id)}">
+      ${p.status === 'answered' ? `<span class="badge sage">${icon('check')}</span>` : badge(p.category)}
+      <span class="grow"><b class="clip">${esc(p.title)}</b><span class="sub clip">${dotted([ago(p.createdAt), prayedCount(p), p.comments?.length ? plural(p.comments.length, 'encouragement') : ''])}</span></span>
+      ${icon('next')}</a>`;
+
+    const skeleton = () => `<div role="status" aria-label="Loading"><div class="bone" style="width:62%;height:44px"></div><div class="bone big"></div><div class="bone"></div><div class="bone"></div></div>`;
+    const offlineScreen = () => `<div class="empty">${icon('flame')}<p>Altar can’t reach your account right now. Check your connection.</p></div><button type="button" class="btn primary wide" data-action="retry">Try again</button>`;
+    const errorNotice = () => data.error ? `<p class="notice" role="alert">Altar couldn’t sync everything with your account. What you see may be out of date. (${esc(data.error)})</p>` : '';
+
+    /* ---------- pray ---------- */
+    function pray() {
+      const h = new Date().getHours();
+      const hello = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      const all = friendPrayers(), waiting = queue(), next = waiting[0];
+      const active = all.filter(p => p.status !== 'answered'), answered = all.filter(p => p.status === 'answered').slice(0, 3);
+      const done = active.length - waiting.length;
+      const list = [...waiting.slice(1), ...active.filter(p => prayedToday(p.id))];
+      const hero = next ? `
+        <a class="hero" href="#/prayer/${encodeURIComponent(next.id)}">
+          <small>PRAY NOW · ${done + 1} OF ${active.length}</small>
+          <strong>${esc(next.title)}</strong>
+          <span>${esc(dotted([author(next), next.urgent ? 'Urgent' : next.category]))}</span>
+          <span class="bar"><i style="width:${Math.round(done / active.length * 100)}%"></i></span>
+        </a>` : active.length ? `
+        <section class="hero"><small>ALL PRAYED FOR</small><strong>You’ve prayed for everyone today</strong><span>Your list starts fresh tomorrow.</span><span class="bar"><i style="width:100%"></i></span></section>` : friends().length ? `
+        <button type="button" class="hero" data-action="newPrayer"><small>NOTHING WAITING</small><strong>Share a prayer request</strong><span>Your friends have nothing open right now. Let them pray for you.</span></button>` : `
+        <a class="hero" href="#/friends"><small>START HERE</small><strong>Invite someone to pray with</strong><span>See each other’s requests and pray every day.</span></a>`;
+      const habits = habitsList(), days = lastWeek(), today = dayKey();
+      return `
+        <header class="head">
+          <div><h1>${hello}</h1><p class="sub">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
+          <img class="logo" src="icons/icon.svg?v=2" alt="Altar" width="46" height="46" />
         </header>
-        <main class="main" onclick="closeMenu()">
-          ${renderDemoBanner()}
-          ${syncError ? `<div class="error-banner">${esc(syncError)}</div>` : ""}
-          ${activeTab === "pray" ? renderPray() : activeTab === "mine" ? renderMine() : renderFriends()}
-        </main>
-        <nav class="tab-dock" aria-label="Main navigation">
-          <button class="tab-btn ${activeTab === "pray" ? "active" : ""}" type="button" onclick="setTab('pray')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
-            <span>Pray</span>
-          </button>
-          <button class="tab-btn ${activeTab === "mine" ? "active" : ""}" type="button" onclick="setTab('mine')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-            <span>My Notes</span>
-          </button>
-          <button class="tab-btn ${activeTab === "friends" ? "active" : ""}" type="button" onclick="setTab('friends')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>Friends${!isDemo() && incomingRequests.length ? `<span class="badge-dot">${incomingRequests.length}</span>` : ""}</span>
-          </button>
-        </nav>
-        ${renderModal()}
-      `;
-      restoreUi(ui);
+        ${errorNotice()}
+        ${user ? '' : `<a class="row" href="#/signin" style="margin-bottom:14px"><span class="badge">${icon('user')}</span><span class="grow"><b>This is a preview</b><span class="sub">Sign in to pray with your own friends</span></span>${icon('next')}</a>`}
+        ${data.incoming.length ? `<a class="row" href="#/friends" style="margin-bottom:14px"><span class="badge blue">${icon('group')}</span><span class="grow"><b>${esc(data.incoming[0].fromName || data.incoming[0].fromEmail)}${data.incoming.length > 1 ? ` and ${data.incoming.length - 1} more` : ''}</b><span class="sub">Wants to pray with you</span></span>${icon('next')}</a>` : ''}
+        ${hero}
+        <div class="headline"><h2>Daily habits</h2>${habits.length ? '<button type="button" class="link" data-action="habits">Edit</button>' : ''}</div>
+        ${habits.map(x => `
+          <button type="button" class="row" data-action="habit" data-value="${esc(x.id)}" aria-pressed="${Boolean(x.history[today])}">
+            <span class="check">${icon('check')}</span><span class="grow"><b>${esc(x.name)}</b></span>
+            <span class="week" role="img" aria-label="${days.filter(d => x.history[d]).length} of the last 7 days">${days.map(d => `<i class="${x.history[d] ? 'on' : ''}"></i>`).join('')}</span>
+          </button>`).join('') || `<button type="button" class="btn wide" data-action="habits">${icon('plus')} Add a habit</button>`}
+        ${list.length ? `<h2>${waiting.length ? 'Also today' : 'Prayed today'}</h2>${list.map(friendRow).join('')}` : ''}
+        ${answered.length ? `<h2>Answered prayers</h2>${answered.map(friendRow).join('')}` : ''}`;
     }
 
-    function paintThemeColor() {
-      document.getElementById("themeColor").content = document.documentElement.getAttribute("data-theme") === "light" ? "#f5f2ed" : "#0c0b0a";
+    /* ---------- one prayer ---------- */
+    const drafts = {};
+    const sayList = p => {
+      const list = Array.isArray(p.comments) ? p.comments : [];
+      return list.length ? `<section class="card">${list.map(c => `
+        <div class="say"><div class="grow"><b>${esc(c.author || 'Friend')}</b><p>${esc(c.text)}</p><p class="sub">${dotted([ago(c.createdAt), c.editedAt ? 'Edited' : ''])}</p></div>
+        ${saidByMe(c) || isMine(p) ? `<button type="button" data-action="saySheet" data-value="${esc(sayKey(c))}" aria-label="Options for ${esc(c.author || 'this')}’s encouragement">${icon('dots')}</button>` : ''}</div>`).join('')}</section>` : `<p class="hint" style="margin-top:0">${isMine(p) ? 'Notes from friends will show up here.' : 'Be the first to leave a kind word.'}</p>`;
+    };
+    function prayer() {
+      const p = findPrayer(route.arg);
+      if (!p) return `<header class="head">${backButton()}</header><div class="empty">${icon('leaf')}<p>This prayer is no longer shared.</p></div>`;
+      const mine = isMine(p), about = mine && priv().about[p.id];
+      return `
+        <header class="head">${backButton()}${mine ? `<button type="button" class="btn small" data-action="editPrayer">${icon('note')} Edit</button>` : ''}</header>
+        <article class="card request" id="request" data-live>
+          ${mine ? `<div class="author">${badge(p.category)}<span><b>Your prayer</b><span class="sub">Shared ${ago(p.createdAt).toLowerCase().replace(/^(\D)(?=\w+ \d)/, m => m.toUpperCase())}</span></span></div>`
+            : `<a class="author" href="#/friend/${encodeURIComponent(p.authorUid)}">${avatar(author(p), photoOf(p.authorUid))}<span><b>${esc(author(p))}</b><span class="sub">${ago(p.createdAt)}</span></span></a>`}
+          <h1>${esc(p.title)}</h1>
+          ${p.details ? `<p class="details">${esc(p.details)}</p>` : ''}
+          <div class="pills">${p.status === 'answered' ? '<span class="pill sage">Answered</span>' : ''}<span class="pill">${esc(p.category || 'Prayer')}</span>${p.urgent && p.status !== 'answered' ? '<span class="pill">Urgent</span>' : ''}${prayedCount(p) ? `<span class="pill plain">${prayedCount(p)}</span>` : ''}</div>
+        </article>
+        ${about ? `<section class="card private"><p class="label">${icon('lock')} Only you can see this</p><p>${esc(about)}</p></section>` : ''}
+        <h2>Encouragement</h2>
+        <div id="says" data-live>${sayList(p)}</div>
+        <form id="sayForm" class="write"><input id="say" autocomplete="off" enterkeyhint="send" maxlength="1000" placeholder="${mine ? 'Reply…' : 'Write an encouragement…'}" aria-label="Write an encouragement" value="${esc(drafts[p.id] || '')}" /><button type="submit" class="round" aria-label="Send">${icon('up')}</button></form>`;
     }
-    window.setTab = (t) => { activeTab = t; openMenuId = null; render(); window.scrollTo(0, 0); };
-    window.setCategory = (c) => { categoryFilter = c; focusIdx = 0; render(); };
-    window.filterByFriend = (uid) => { friendFilterUid = uid; focusIdx = 0; render(); };
-    window.toggleReplyForm = (id) => { replyOpenIds[id] = !replyOpenIds[id]; render(); };
-    window.openModal = (type, email = "") => { inviteEmailCandidate = email; modal = { type }; render(); };
-    window.openEditPrayer = (id) => { openMenuId = null; const p = getMyPrayers().find((x) => x.id === id); if (p) modal = { type: "prayer", item: p }; render(); };
-    window.openFriendDetail = (uid) => { openMenuId = null; modal = { type: "friendDetail", uid }; render(); };
-    window.connectInvite = () => window.openModal("friend", new URLSearchParams(location.search).get("inviteBy") || "");
-    window.closeModal = () => { modal = null; render(); };
-    window.toggleMenu = (e, k) => { e.stopPropagation(); openMenuId = openMenuId === k ? null : k; render(); };
-    window.closeMenu = () => { if (openMenuId) { openMenuId = null; render(); } };
-    window.setSearch = (v) => { friendSearch = v; render(); };
-    window.skipPrayer = () => { focusIdx += 1; render(); };
-    window.toggleTheme = () => { const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem(THEME_KEY, next); paintThemeColor(); render(); };
 
-    window.savePrayer = async (e, editId) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const title = fd.get("title").trim();
-      const details = fd.get("details").trim();
-      const privateNote = fd.get("privateNote").trim();
-      const category = fd.get("category");
-      const urgent = fd.get("urgent") === "on";
-      if (!title) return;
+    /* ---------- journal ---------- */
+    let shelf = 'prayers';
+    function journal() {
+      const mine = myPrayers(), active = mine.filter(p => p.status !== 'answered'), answered = mine.filter(p => p.status === 'answered'), notes = notesList();
+      const isNotes = shelf === 'notes';
+      return `
+        <header class="head">
+          <div><h1>Journal</h1><p class="sub">${isNotes ? 'Private, only for you' : 'Shared with your friends'}</p></div>
+          <button type="button" class="round" data-action="${isNotes ? 'newNote' : 'newPrayer'}" aria-label="${isNotes ? 'New note' : 'New prayer'}">${icon('plus')}</button>
+        </header>
+        <div style="margin-bottom:14px">${seg('shelf', shelf, [['prayers', 'My prayers'], ['notes', 'Notes']], 'Journal')}</div>
+        ${isNotes ? notes.map(n => `<a class="row" href="#/note/${encodeURIComponent(n.id)}"><span class="badge blue">${icon('note')}</span>
+            <span class="grow"><b class="clip">${esc(n.title || n.body.trim().split('\n')[0] || 'Note')}</b><span class="sub clip">${esc(dotted([ago(n.at), n.title ? n.body : '']))}</span></span>${icon('next')}</a>`).join('')
+            || `<div class="empty">${icon('note')}<p>Write a reflection, a verse or something you’re thankful for.</p></div><button type="button" class="btn primary wide" data-action="newNote">${icon('plus')} New note</button>`
+          : `${active.map(myRow).join('') || `<div class="empty">${icon('flame')}<p>What can your friends pray for?</p></div><button type="button" class="btn primary wide" data-action="newPrayer">${icon('plus')} New prayer</button>`}
+            ${answered.length ? `<h2>Answered</h2>${answered.map(myRow).join('')}` : ''}`}`;
+    }
 
-      if (isDemo()) {
-        const id = editId || "demo_" + Date.now();
-        if (privateNote) privateState.privatePrayerNotes[id] = privateNote;
-        else delete privateState.privatePrayerNotes[id];
-        if (editId) {
-          const p = demoMyPrayers.find((x) => x.id === editId);
-          if (p) Object.assign(p, { title, details, category, urgent });
-        } else {
-          demoMyPrayers.unshift({ id, authorUid: "demo_me", authorName: "You (Demo)", title, details, category, urgent, status: "active", amenCount: 0, comments: [], createdAt: Date.now() });
-        }
-        modal = null; activeTab = "mine"; render();
-        return showToast("Saved locally (sign in to sync)");
+    let editing = null, noteTimer = 0;
+    function note() {
+      const n = editing?.id === route.arg ? editing : priv().notes[route.arg];
+      if (!n) return `<header class="head">${backButton()}</header><div class="empty">${icon('note')}<p>This note was deleted.</p></div>`;
+      return `
+        <header class="head">${backButton()}<button type="button" class="btn small danger" data-action="deleteNote">Delete</button></header>
+        <input id="noteTitle" class="notetitle" placeholder="Title" aria-label="Title" value="${esc(n.title)}" />
+        <textarea id="noteBody" class="notebody" placeholder="Start writing…" aria-label="Note">${esc(n.body)}</textarea>
+        <p class="hint">${user ? 'Saves by itself. Friends never see your notes.' : 'This is a preview. Sign in to keep what you write.'}</p>`;
+    }
+    function saveNote() {
+      clearTimeout(noteTimer);
+      if (!editing?.dirty) return;
+      const { id, title, body } = editing;
+      editing.dirty = false;
+      if (title.trim() || body.trim()) savePriv({ notes: { [id]: { title: title.trim(), body, at: Date.now() } } });
+      else if (priv().notes[id]) savePriv({ notes: { [id]: DELETE } });
+    }
+
+    /* ---------- friends ---------- */
+    function friendsScreen() {
+      const list = friends(), locked = user && !user.emailVerified;
+      return `
+        <header class="head">
+          <div><h1>Friends</h1><p class="sub">People you pray with</p></div>
+          ${locked ? '' : `<button type="button" class="round" data-action="addFriend" aria-label="Add a friend">${icon('plus')}</button>`}
+        </header>
+        ${locked ? confirmCard() : ''}
+        ${!locked && showInvite() ? `<section class="card stack" style="margin-bottom:14px"><p><b>${esc(inviteBy)}</b> invited you to pray together.</p>
+          <div class="pair"><button type="button" class="btn small" data-action="endInvite">Not now</button><button type="button" class="btn small primary" data-action="takeInvite">Connect</button></div></section>` : ''}
+        ${data.incoming.map(r => `<section class="card stack" style="margin-bottom:14px"><div class="author">${avatar(r.fromName || r.fromEmail)}<span style="min-width:0"><b class="clip">${esc(r.fromName || r.fromEmail)}</b><span class="sub clip">${esc(r.fromEmail)}</span></span></div>
+          <div class="pair"><button type="button" class="btn small" data-action="decline" data-value="${esc(r.id)}">Decline</button><button type="button" class="btn small primary" data-action="accept" data-value="${esc(r.id)}">Accept</button></div></section>`).join('')}
+        ${list.map(f => {
+          const open = friendPrayers().filter(p => p.authorUid === f.uid && p.status !== 'answered').length;
+          return `<a class="row" href="#/friend/${encodeURIComponent(f.uid)}">${avatar(f.displayName || f.email, f.photoURL)}<span class="grow"><b class="clip">${esc(f.displayName || f.email)}</b><span class="sub">${open ? plural(open, 'open request') : 'No open requests'}</span></span>${icon('next')}</a>`;
+        }).join('') || (locked ? '' : `<div class="empty">${icon('group')}<p>Add someone by email, or send them your invite link.</p></div>`)}
+        ${data.outgoing.length ? `<h2>Waiting for a reply</h2>${data.outgoing.map(r => `<div class="row">${avatar(r.toName || r.toEmail)}<span class="grow"><b class="clip">${esc(r.toName || r.toEmail)}</b><span class="sub clip">${esc(r.toEmail)}</span></span><button type="button" class="link" data-action="cancelRequest" data-value="${esc(r.id)}">Cancel</button></div>`).join('')}` : ''}
+        ${locked ? '' : `<button type="button" class="btn wide" style="margin-top:16px" data-action="shareInvite">${icon('share')} Share invite link</button>`}`;
+    }
+    function friend() {
+      const f = friends().find(x => x.uid === route.arg);
+      if (!f) return `<header class="head">${backButton()}</header><div class="empty">${icon('group')}<p>You’re not connected anymore.</p></div>`;
+      const list = friendPrayers().filter(p => p.authorUid === f.uid), open = list.filter(p => p.status !== 'answered'), answered = list.filter(p => p.status === 'answered');
+      return `
+        <header class="head">${backButton()}${user ? '<button type="button" class="btn small danger" data-action="removeFriend">Remove</button>' : ''}</header>
+        <div class="author" style="margin-bottom:22px">${avatar(f.displayName || f.email, f.photoURL)}<span style="min-width:0"><h1 style="font-size:1.6rem">${esc(f.displayName || f.email)}</h1><span class="sub clip">${esc(f.email)}</span></span></div>
+        ${open.map(friendRow).join('') || `<div class="empty">${icon('leaf')}<p>No open requests right now.</p></div>`}
+        ${answered.length ? `<h2>Answered</h2>${answered.map(friendRow).join('')}` : ''}`;
+    }
+    const confirmCard = () => `<section class="card stack"><p><b>Confirm your email</b></p><p class="sub">Friends find you by email, so open the link we sent to ${esc(user.email)} first. Your own prayers and notes already work.</p>
+      <div class="pair"><button type="button" class="btn small" data-action="resend">Send again</button><button type="button" class="btn small primary" data-action="checkVerified">I’ve confirmed</button></div></section>`;
+
+    /* ---------- me ---------- */
+    function syncLine() {
+      if (data.error) return `<p class="error">Some things couldn’t sync (${esc(data.error)}).</p>`;
+      if (!navigator.onLine || data.loaded.priv && data.cached) return '<p class="sub">Offline. Changes sync when you’re back online.</p>';
+      if (!data.loaded.priv || data.pending.priv || data.pending.mine) return '<p class="sub">Syncing…</p>';
+      return `<p class="ready">${icon('check')} Synced to your account</p>`;
+    }
+    function accountCard() {
+      if (user) return `<div class="author">${avatar(myName(), user.photoURL)}<span style="min-width:0"><b class="clip">${esc(myName())}</b>${user.displayName ? `<span class="sub clip">${esc(user.email)}</span>` : ''}</span></div>
+        ${syncLine()}<button type="button" class="btn wide" data-action="signOut">Sign out</button>`;
+      if (authStatus === 'loading') return '<p class="sub">Checking your account…</p>';
+      if (authStatus === 'offline') return '<p class="sub">Connect to the internet to sign in.</p><button type="button" class="btn wide" data-action="retry">Try again</button>';
+      return '<p class="sub">Keeps your prayers, notes and habits on all your devices. The same account works in the other vLin apps.</p><a class="btn primary wide" href="#/signin">Sign in or create account</a>';
+    }
+    function me() {
+      const week = lastWeek().reduce((n, day) => n + Object.values(priv().prayed[day] || {}).filter(Boolean).length, 0);
+      const iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
+      return `
+        <header class="head"><div><h1>Me</h1><p class="sub">Progress and settings</p></div></header>
+        <div class="stats">
+          <div><b>${week}</b><span>This week</span></div>
+          <div><b>${myPrayers().filter(p => p.status === 'answered').length}</b><span>Answered</span></div>
+          <div><b>${friends().length}</b><span>${friends().length === 1 ? 'Friend' : 'Friends'}</span></div>
+        </div>
+        <h2>Account</h2>
+        <section class="card stack">${accountCard()}</section>
+        ${user && !user.emailVerified ? `<div style="margin-top:12px">${confirmCard()}</div>` : ''}
+        <h2>Settings</h2>
+        <section class="card">
+          <div class="setting"><span>Appearance</span>${seg('theme', look.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'Appearance')}</div>
+          <div class="setting"><span>Text size</span>${seg('size', look.size, [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')}</div>
+        </section>
+        ${iphone ? '<h2>Add to your Home Screen</h2><section class="card"><p class="sub">In Safari, tap Share, then Add to Home Screen. Altar opens full screen like an app.</p></section>' : ''}
+        <h2>More from vLin</h2>
+        ${FAMILY.map(a => `<a class="row" target="_blank" rel="noopener" href="${a.url}"><span class="badge ${a.color}">${icon(a.icon)}</span><span class="grow"><b>${a.name}</b><span class="sub">${a.about}</span></span>${icon('out')}</a>`).join('')}
+        <p class="hint">Altar is part of a small family of apps made to work side by side.</p>
+        <details class="card"><summary>About Altar ${icon('chev')}</summary><div class="more stack">
+          <p class="sub">Requests you share are visible to your Altar friends. Notes, habits and private details are visible only to you in the app.</p>
+          <p class="sub">Altar is designed to support your personal prayer and reflection time. It is not a substitute for professional medical, mental health, or pastoral counseling.</p>
+          <p class="sub">Created by vLin · © 2026</p></div></details>`;
+    }
+
+    const FORM_TEXT = { in: ['Welcome back', 'Sign in'], up: ['Create your account', 'Create account'], reset: ['Reset your password', 'Email me a link'] };
+    function signin() {
+      const m = form.mode, [title, button] = FORM_TEXT[m];
+      const swap = (v, label) => `<button type="button" class="link" data-action="authMode" data-value="${v}">${label}</button>`;
+      return `
+        <header class="head">${backButton()}</header>
+        <h1 style="margin-bottom:18px">${title}</h1>
+        ${m === 'reset' ? '' : `<button type="button" class="btn wide google" data-action="google">${GOOGLE} Continue with Google</button><p class="or">or</p>`}
+        <form id="authForm" class="card stack">
+          ${m === 'up' ? '<label class="field">Name<input id="authName" autocomplete="name" maxlength="60" required placeholder="What friends will see" /></label>' : ''}
+          <label class="field">Email<input id="authEmail" type="email" autocomplete="email" autocapitalize="none" required value="${esc(form.email)}" /></label>
+          ${m === 'reset' ? '' : `<label class="field">Password<input id="authPassword" type="password" autocomplete="${m === 'up' ? 'new-password' : 'current-password'}"${m === 'up' ? ' minlength="6"' : ''} required /></label>`}
+          <p id="authError" class="error" role="alert"></p>
+          <button type="submit" class="btn primary wide">${button}</button>
+        </form>
+        <div class="swaps">${m === 'in' ? swap('up', 'New here? Create an account') + swap('reset', 'Forgot password?') : swap('in', 'Back to sign in')}</div>`;
+    }
+
+    /* ---------- sheets ---------- */
+    function openSheet(title, body) {
+      sheet.innerHTML = `<div class="sheethead"><h2 id="sheetTitle">${title}</h2><button type="button" class="round" data-action="closeSheet" aria-label="Close">${icon('close')}</button></div><div class="sheetbody">${body}</div>`;
+      if (!sheet.open) sheet.showModal();
+    }
+    // The message may be living inside the sheet, so move it out before the sheet goes away.
+    function closeSheet() { if (sheet.open) sheet.close(); }
+    sheet.addEventListener('close', () => { document.body.append($('#toast')); if (!sheet.open) sheet.innerHTML = ''; });
+
+    let composer = null;
+    function prayerSheet(p, values) {
+      composer = { id: p?.id || null };
+      const v = values || (p ? { ...p, about: priv().about[p.id] || '' } : drafts.new) || { title: '', details: '', category: 'Peace', urgent: false, about: '' };
+      openSheet(p ? 'Edit prayer' : 'New prayer', `
+        <form id="prayerForm">
+          <label class="field">What can we pray for?<input name="title" required maxlength="140" autocomplete="off" value="${esc(v.title)}" /></label>
+          <label class="field">Details (optional)<textarea name="details" maxlength="4000" placeholder="Your friends will see this">${esc(v.details)}</textarea></label>
+          <fieldset><legend>Topic</legend><div class="picks">${Object.keys(CATEGORIES).map(c => `<label><input type="radio" name="category" value="${c}"${c === v.category ? ' checked' : ''} /><span>${c}</span></label>`).join('')}</div></fieldset>
+          <label class="toggle"><span><b>Urgent</b><span class="sub">Moves to the top for friends</span></span><input type="checkbox" name="urgent"${v.urgent ? ' checked' : ''} /></label>
+          <label class="field">Private note (only you)<textarea name="about" style="min-height:76px" maxlength="4000">${esc(v.about)}</textarea></label>
+          <button type="submit" class="btn primary wide" style="margin-top:16px">${p ? 'Save' : 'Share with friends'}</button>
+        </form>`);
+    }
+    const formValues = el => {
+      const f = new FormData(el);
+      return { title: String(f.get('title')).trim(), details: String(f.get('details')).trim(), category: f.get('category') || 'Peace', urgent: f.get('urgent') === 'on', about: String(f.get('about')).trim() };
+    };
+
+    function habitsSheet() {
+      openSheet('Daily habits', `
+        ${habitsList().map(h => `<div class="row"><span class="grow"><b>${esc(h.name)}</b></span><button type="button" class="round" style="box-shadow:none" data-action="deleteHabit" data-value="${esc(h.id)}" aria-label="Delete ${esc(h.name)}">${icon('trash')}</button></div>`).join('')}
+        <form id="habitForm" class="write"><input name="name" required maxlength="60" autocomplete="off" placeholder="Add a habit, like Read Scripture" aria-label="New habit" /><button type="submit" class="round" aria-label="Add">${icon('plus')}</button></form>`);
+    }
+
+    function friendSheet(email = '', missing = false) {
+      const mail = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Pray with me on Altar')}&body=${encodeURIComponent(`${inviteText()}\n\n${inviteLink()}`)}`;
+      openSheet('Add a friend', `
+        <form id="friendForm" class="stack">
+          <label class="field">Their email<input name="email" type="email" required autocomplete="off" autocapitalize="none" value="${esc(email)}" /></label>
+          <p id="friendError" class="error" role="alert"></p>
+          <button type="submit" class="btn ${missing ? '' : 'primary '}wide">${missing ? 'Look again' : 'Send request'}</button>
+        </form>
+        ${missing ? `<section class="card stack" style="margin-top:16px"><p><b>They’re not on Altar yet</b></p><p class="sub">Send them your invite. When they join, you can connect.</p><a class="btn primary wide" href="${esc(mail)}">Invite by email</a><button type="button" class="btn wide" data-action="shareInvite">${icon('share')} Share invite link</button></section>` : ''}`);
+    }
+
+    /* ---------- router ---------- */
+    const TABS = [['pray', 'Pray', 'flame'], ['journal', 'Journal', 'book'], ['friends', 'Friends', 'group'], ['me', 'Me', 'user']];
+    const SCREENS = { pray, journal, friends: friendsScreen, me, signin, prayer, note, friend };
+    let route = { name: 'pray', arg: '' };
+    let depth = 0, replacing = false;
+    const scrollMemory = {};
+    const go = hash => { location.hash = hash; };
+    function parse() {
+      const [, name = 'pray', raw = ''] = location.hash.split('/');
+      let arg = '';
+      try { arg = decodeURIComponent(raw); } catch (_) {}
+      return Object.hasOwn(SCREENS, name) && !(name === 'signin' && user) ? { name, arg } : { name: 'pray', arg: '' };
+    }
+
+    function dockHtml() {
+      const p = route.name === 'prayer' && !booting() && findPrayer(route.arg);
+      if (p && isMine(p)) {
+        const answered = p.status === 'answered';
+        return `<button type="button" class="side" data-action="deletePrayer">${icon('trash')}<span>Delete</span></button>
+          <button type="button" class="main" data-action="answered" aria-pressed="${answered}">${icon('check')} ${answered ? 'Answered' : 'Mark answered'}</button>`;
       }
-
-      try {
-        if (editId) {
-          await dbMod.updateDoc(dbMod.doc(fbDb, "prayers", editId), { title, details, category, urgent });
-          if (privateNote) privateState.privatePrayerNotes[editId] = privateNote;
-          else delete privateState.privatePrayerNotes[editId];
-          savePrivate();
-        } else {
-          const ref = await dbMod.addDoc(dbMod.collection(fbDb, "prayers"), {
-            authorUid: currentUser.uid,
-            authorEmail: (currentUser.email || "").toLowerCase(),
-            authorName: currentUser.displayName || currentUser.email,
-            title, details, category, urgent,
-            status: "active",
-            amenCount: 0,
-            comments: [],
-            createdAt: Date.now()
-          });
-          if (privateNote) { privateState.privatePrayerNotes[ref.id] = privateNote; savePrivate(); }
-        }
-        modal = null; activeTab = "mine";
-        showToast(editId ? "Prayer updated" : "Prayer shared");
-      } catch (err) { showToast(explainError(err)); }
-    };
-
-    window.setPrayerStatus = async (id, status) => {
-      openMenuId = null;
-      if (isDemo()) { const p = demoMyPrayers.find((x) => x.id === id); if (p) p.status = status; render(); return showToast("Updated"); }
-      try { await dbMod.updateDoc(dbMod.doc(fbDb, "prayers", id), { status }); showToast(status === "answered" ? "Marked answered" : "Reopened"); } catch (e) { showToast(explainError(e)); }
-    };
-
-    window.deletePrayer = async (id) => {
-      openMenuId = null;
-      if (!confirm("Delete this prayer?")) return render();
-      if (isDemo()) { demoMyPrayers = demoMyPrayers.filter((x) => x.id !== id); render(); return showToast("Deleted"); }
-      try { await dbMod.deleteDoc(dbMod.doc(fbDb, "prayers", id)); delete privateState.privatePrayerNotes[id]; savePrivate(); showToast("Deleted"); } catch (e) { showToast(explainError(e)); }
-    };
-
-    window.amenPrayer = async (id) => {
-      const p = getFriendPrayers().find((x) => x.id === id);
-      if (!p) return;
-      if (isDemo()) {
-        p.amenCount = (p.amenCount || 0) + 1;
-        if (!demoPrayedIdsToday.includes(id)) demoPrayedIdsToday.push(id);
-        render();
-        return showToast("Amen — moved to Prayed For Today");
+      if (p && p.status !== 'answered') {
+        const done = prayedToday(p.id);
+        return `${!done && queue().length > 1 ? `<button type="button" class="side" data-action="skip">${icon('skip')}<span>Skip</span></button>` : ''}
+          <button type="button" class="main" data-action="amen" aria-pressed="${done}">${icon(done ? 'check' : 'flame')} ${done ? 'Prayed today' : 'Amen'}</button>
+          <button type="button" class="side" data-action="encourage">${icon('chat')}<span>Encourage</span></button>`;
       }
-      try {
-        await dbMod.updateDoc(dbMod.doc(fbDb, "prayers", id), { amenCount: dbMod.increment(1) });
-        privateState = normalizePrivate(privateState);
-        privateState.prayedIdsToday = Array.from(new Set([...privateState.prayedIdsToday, id]));
-        savePrivate();
-        render();
-        showToast("Amen — moved to Prayed For Today");
-      } catch (e) { showToast(explainError(e)); }
-    };
+      const current = { note: 'journal', signin: 'me', friend: 'friends', prayer: p && isMine(p) ? 'journal' : 'pray' }[route.name] || route.name;
+      return TABS.map(([id, label, i]) => `<a href="#/${id}"${id === current ? ' aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'friends' && data.incoming.length ? `<span class="count" aria-label="${plural(data.incoming.length, 'request')}">${data.incoming.length}</span>` : ''}</a>`).join('');
+    }
+    const screenHtml = () => stranded() && !['me', 'signin'].includes(route.name) ? offlineScreen() : booting() && route.name !== 'signin' ? skeleton() : SCREENS[route.name]();
 
-    window.unmarkPrayed = (id) => {
-      if (isDemo()) { demoPrayedIdsToday = demoPrayedIdsToday.filter((x) => x !== id); render(); return showToast("Returned to queue"); }
-      privateState = normalizePrivate(privateState);
-      privateState.prayedIdsToday = privateState.prayedIdsToday.filter((x) => x !== id);
-      savePrivate();
-      render();
-      showToast("Returned to queue");
-    };
-
-    // Re-reads the latest array inside a transaction so two people writing at once don't overwrite each other.
-    async function mutateComments(pid, change) {
-      if (isDemo()) {
-        const target = findPrayer(pid);
-        if (target) target.comments = change(target.comments || []);
-        return;
-      }
-      const ref = dbMod.doc(fbDb, "prayers", pid);
-      await dbMod.runTransaction(fbDb, async (tx) => {
-        const snap = await tx.get(ref);
-        if (snap.exists()) tx.update(ref, { comments: change(snap.data().comments || []) });
+    let painted = '', paintedDock = '';
+    function render(keepScroll = true) {
+      const y = window.scrollY, open = keepScroll && $('details', app)?.open;
+      painted = screenHtml();
+      app.innerHTML = painted;
+      if (open && $('details', app)) $('details', app).open = true;
+      paintedDock = dockHtml();
+      dock.innerHTML = paintedDock;
+      if (keepScroll) window.scrollTo(0, y);
+    }
+    // New data arrived. Never replace a field someone is using, and skip the work when nothing changed.
+    let queued = false;
+    function refresh() {
+      if (queued) return;
+      queued = true;
+      setTimeout(() => {
+        queued = false;
+        const typing = app.contains(document.activeElement) && document.activeElement.matches('input, textarea');
+        if (route.name === 'signin' || (route.name === 'note' && editing?.id === route.arg) || typing) {
+          const next = document.createElement('template');
+          next.innerHTML = screenHtml();
+          app.querySelectorAll('[data-live]').forEach(el => { const fresh = next.content.querySelector('#' + el.id); if (fresh && fresh.innerHTML !== el.innerHTML) el.innerHTML = fresh.innerHTML; });
+          const bar = dockHtml();
+          if (bar !== paintedDock) { paintedDock = bar; dock.innerHTML = bar; }
+        } else if (screenHtml() !== painted || dockHtml() !== paintedDock) render();
       });
     }
 
-    window.addComment = async (e, pid) => {
-      e.preventDefault();
-      const form = e.target;
-      const text = form.comment.value.trim();
-      if (!text) return;
-      const entry = { id: "c" + Date.now() + Math.random().toString(36).slice(2, 7), author: myName(), text, createdAt: Date.now() };
-      if (!isDemo()) entry.authorUid = currentUser.uid;
-      form.reset();
-      try {
-        await mutateComments(pid, (list) => [...list, entry]);
-        replyOpenIds[pid] = false;
-        showToast(isDemo() ? "Encouragement added" : "Encouragement sent");
-      } catch (err) {
-        const input = [...document.querySelectorAll('input[name="comment"]')].find((el) => el.form.getAttribute("onsubmit") === `addComment(event,'${pid}')`);
-        if (input) input.value = text;
-        showToast(explainError(err));
+    function navigate(back) {
+      const key = r => r.name + (r.arg || '');
+      scrollMemory[key(route)] = window.scrollY;
+      closeSheet();
+      if (route.name === 'note') { saveNote(); editing = null; }
+      route = parse();
+      if (route.name === 'note' && newNote === route.arg) editing = { id: newNote, title: '', body: '', dirty: false };
+      newNote = '';
+      if (route.name !== 'signin') form.mode = 'in';
+      render(false);
+      app.classList.remove('enter');
+      void app.offsetWidth;
+      app.classList.add('enter');
+      window.scrollTo(0, back ? scrollMemory[key(route)] || 0 : 0);
+      if (editing) $('#noteBody')?.focus();
+    }
+    let newNote = '';
+
+    /* ---------- actions ---------- */
+    function applyLook() {
+      const dark = look.theme === 'dark' || (look.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.style.fontSize = { s: '92%', m: '100%', l: '115%' }[look.size];
+      $('#themeColor').content = dark ? '#13110E' : '#F7F4EE';
+    }
+    function toNext(after) {
+      const next = queue().find(p => p.id !== after);
+      if (!next) { go('#/pray'); return; }
+      replacing = true;
+      location.replace('#/prayer/' + encodeURIComponent(next.id));
+    }
+
+    const actions = {
+      back: () => { if (depth > 0) history.back(); else go({ note: '#/journal', friend: '#/friends', signin: '#/me' }[route.name] || '#/pray'); },
+      closeSheet,
+      theme: v => { look.theme = v; write('altar_theme', v === 'auto' ? null : v); applyLook(); render(); },
+      size: v => { look.size = v; write('altar_size', v); applyLook(); render(); },
+      shelf: v => { shelf = v; render(); },
+      retry: () => { authStatus = 'loading'; render(); loadFirebase(); },
+
+      // Praying
+      amen: () => {
+        const p = findPrayer(route.arg);
+        if (!p) return;
+        const undo = prayedToday(p.id), day = dayKey();
+        const last = queue().length === 1;
+        savePriv({ prayed: { [day]: { [p.id]: undo ? DELETE : true } } });
+        if (!user) { p.amenCount = Math.max(0, (p.amenCount || 0) + (undo ? -1 : 1)); }
+        else {
+          const count = fb.updateDoc(prayerRef(p.id), { amenCount: fb.increment(undo ? -1 : 1) });
+          if (undo) count.catch(() => {}); // Only the shared count is off by one.
+          else send(count, () => { if (user) savePriv({ prayed: { [day]: { [p.id]: DELETE } } }); });
+        }
+        if (undo) { refresh(); return; }
+        toast(last ? 'Amen. That’s everyone for today.' : 'Amen');
+        toNext(p.id);
+      },
+      skip: () => { const id = route.arg; skipped.set(id, Date.now()); toNext(id); },
+      encourage: () => { const el = $('#say'); el?.focus(); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
+      saySheet: key => {
+        const p = findPrayer(route.arg), c = p?.comments?.find(x => sayKey(x) === key);
+        if (!c) return;
+        openSheet('Encouragement', `${saidByMe(c)
+          ? `<form id="sayEdit" data-key="${esc(key)}"><label class="field">Your words<textarea name="text" required maxlength="1000">${esc(c.text)}</textarea></label><button type="submit" class="btn primary wide" style="margin-top:14px">Save</button></form>`
+          : `<section class="card"><b>${esc(c.author || 'Friend')}</b><p>${esc(c.text)}</p></section>`}
+          <button type="button" class="btn danger wide" style="margin-top:10px" data-action="deleteSay" data-value="${esc(key)}">Delete</button>`);
+      },
+      deleteSay: async key => {
+        if (!confirm('Delete this encouragement?')) return;
+        try { await changeSay(route.arg, list => list.filter(c => sayKey(c) !== key)); closeSheet(); refresh(); toast('Deleted'); }
+        catch (e) { toast(problem(e)); }
+      },
+
+      // My prayers
+      newPrayer: () => { if (!needsAccount('Sign in to share a prayer')) prayerSheet(); },
+      editPrayer: () => { const p = findPrayer(route.arg); if (p) prayerSheet(p); },
+      answered: () => {
+        const p = findPrayer(route.arg);
+        if (!p) return;
+        const done = p.status !== 'answered';
+        updatePrayer(p.id, { status: done ? 'answered' : 'active' });
+        toast(done ? 'Marked answered. Thank God!' : 'Open again');
+      },
+      deletePrayer: () => {
+        const id = route.arg;
+        if (!confirm('Delete this prayer and its encouragements?')) return;
+        if (user) {
+          send(fb.deleteDoc(prayerRef(id)));
+          if (priv().about[id]) savePriv({ about: { [id]: DELETE } });
+        } else demoPrayers.splice(demoPrayers.findIndex(p => p.id === id), 1);
+        actions.back();
+        toast('Deleted');
+      },
+
+      // Notes
+      newNote: () => { if (needsAccount('Sign in to keep notes')) return; newNote = 'n' + uid6(); go('#/note/' + newNote); },
+      deleteNote: () => {
+        const id = route.arg, n = editing || priv().notes[id];
+        if ((n?.title.trim() || n?.body.trim()) && !confirm('Delete this note?')) return;
+        clearTimeout(noteTimer);
+        editing = null;
+        if (priv().notes[id]) savePriv({ notes: { [id]: DELETE } });
+        actions.back();
+      },
+
+      // Habits
+      habit: id => { const on = priv().habits[id]?.history?.[dayKey()]; savePriv({ habits: { [id]: { history: { [dayKey()]: on ? DELETE : true } } } }); },
+      habits: () => { if (!needsAccount('Sign in to set up habits')) habitsSheet(); },
+      deleteHabit: id => {
+        if (!confirm(`Delete “${priv().habits[id]?.name}” and its history?`)) return;
+        savePriv({ habits: { [id]: DELETE } });
+        sheet.querySelector(`[data-action="deleteHabit"][data-value="${CSS.escape(id)}"]`)?.closest('.row').remove();
+      },
+
+      // Friends
+      addFriend: () => { if (!needsAccount('Sign in to add friends')) friendSheet(); },
+      shareInvite: () => { if (!needsAccount('Sign in to invite friends')) shareInvite(); },
+      endInvite,
+      takeInvite: async () => {
+        if (needsAccount('Sign in to connect')) return;
+        const email = inviteBy;
+        try {
+          if (await requestFriend(email)) { endInvite(); toast('Request sent'); }
+          else toast('We couldn’t find them on Altar');
+        } catch (e) { toast(e.code ? problem(e) : e.message); }
+      },
+      accept: id => { const r = data.incoming.find(x => x.id === id); if (r) accept(r).catch(e => toast(problem(e))); },
+      decline: id => send(fb.deleteDoc(fb.doc(db, 'friend_requests', id))),
+      cancelRequest: id => send(fb.deleteDoc(fb.doc(db, 'friend_requests', id))),
+      removeFriend: () => {
+        const id = route.arg;
+        if (!confirm('Remove this friend? You won’t see each other’s prayers anymore.')) return;
+        send(fb.deleteDoc(fb.doc(db, 'friendships', pairId(user.uid, id))));
+        actions.back();
+      },
+
+      // Account
+      authMode: v => { form.email = $('#authEmail').value; form.mode = v; render(false); },
+      google: () => authStep(() => {
+        const provider = new fb.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        return fb.signInWithPopup(authSession, provider);
+      }),
+      signOut,
+      resend: () => authStep(() => fb.sendEmailVerification(user), () => toast('Email sent')),
+      checkVerified: async () => { await checkVerified(); if (user && !user.emailVerified) toast('Not confirmed yet. Check your inbox and spam.'); }
+    };
+
+    document.addEventListener('click', e => {
+      if (e.target === sheet) { closeSheet(); return; }
+      const el = e.target.closest('[data-action]');
+      if (el) { actions[el.dataset.action]?.(el.dataset.value); return; }
+      // Tapping the tab you are already on scrolls to the top.
+      const tab = e.target.closest('.dock a[aria-current]');
+      if (tab && tab.hash === location.hash) window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.addEventListener('input', e => {
+      const el = e.target;
+      if (el.id === 'say') drafts[route.arg] = el.value;
+      else if (el.id === 'noteTitle' || el.id === 'noteBody') {
+        editing = { id: route.arg, title: $('#noteTitle').value, body: $('#noteBody').value, dirty: true };
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(saveNote, 700);
+      } else if (el.form?.id === 'prayerForm' && !composer.id) drafts.new = formValues(el.form);
+    });
+
+    const submits = {
+      prayerForm: el => {
+        const { about, ...v } = formValues(el);
+        if (!v.title) return;
+        const editId = composer.id;
+        const p = editId && findPrayer(editId);
+        // If saving is refused, bring the words back instead of losing them.
+        const retry = () => setTimeout(() => {
+          if (!editId) drafts.new = { ...v, about };
+          if (user && !sheet.open) prayerSheet(p || null, { ...v, about });
+        }, 300);
+        if (editId) {
+          if (user) send(fb.updateDoc(prayerRef(editId), v), retry); else updatePrayer(editId, v);
+          if (about !== (priv().about[editId] || '')) savePriv({ about: { [editId]: about || DELETE } });
+        } else {
+          const ref = fb.doc(fb.collection(db, 'prayers'));
+          send(fb.setDoc(ref, { ...v, authorUid: user.uid, authorEmail: myEmail(), authorName: myName(), status: 'active', amenCount: 0, comments: [], createdAt: Date.now() }), () => { if (about && user) savePriv({ about: { [ref.id]: DELETE } }); retry(); });
+          if (about) savePriv({ about: { [ref.id]: about } });
+          delete drafts.new;
+          shelf = 'prayers';
+        }
+        closeSheet();
+        if (!editId) go('#/journal');
+        refresh();
+        toast(editId ? 'Saved' : friends().length ? 'Shared with your friends' : 'Saved. Friends will see it once you connect.');
+      },
+      sayForm: () => {
+        const input = $('#say'), text = input.value.trim(), pid = route.arg;
+        if (!text) return;
+        const entry = { id: 'c' + uid6(), author: myName(), text, createdAt: Date.now() };
+        input.value = '';
+        delete drafts[pid];
+        if (user) {
+          entry.authorUid = user.uid;
+          send(fb.updateDoc(prayerRef(pid), { comments: fb.arrayUnion(entry) }), () => { drafts[pid] = text; const el = $('#say'); if (el && route.arg === pid && !el.value) el.value = text; });
+        } else { const p = findPrayer(pid); p.comments = [...p.comments, entry]; refresh(); }
+        toast('Encouragement sent');
+      },
+      sayEdit: async el => {
+        const text = el.elements.text.value.trim(), key = el.dataset.key;
+        if (!text) return;
+        try { await changeSay(route.arg, list => list.map(c => sayKey(c) === key ? { ...c, text, editedAt: Date.now() } : c)); closeSheet(); refresh(); toast('Saved'); }
+        catch (e) { toast(problem(e)); }
+      },
+      habitForm: el => {
+        const name = el.elements.name.value.trim();
+        if (!name) return;
+        const at = Date.now(), id = 'h' + uid6();
+        savePriv({ habits: { [id]: { name, at, history: {} } } });
+        closeSheet();
+        toast('Habit added');
+      },
+      friendForm: async el => {
+        const email = el.elements.email.value.trim().toLowerCase(), button = $('[type=submit]', el), error = $('#friendError');
+        button.disabled = true;
+        error.textContent = '';
+        try {
+          if (await requestFriend(email)) { closeSheet(); toast('Request sent'); }
+          else if (el.isConnected) friendSheet(email, true);
+        } catch (e) { if (error.isConnected) error.textContent = e.code ? problem(e) : e.message; }
+        finally { button.disabled = false; }
+      },
+      authForm: () => {
+        form.email = $('#authEmail').value.trim();
+        const password = $('#authPassword')?.value, name = $('#authName')?.value.trim();
+        if (form.mode === 'reset') return authStep(async () => {
+          try { await fb.sendPasswordResetEmail(authSession, form.email); }
+          catch (e) { if (e?.code !== 'auth/user-not-found') throw e; } // Never reveal who has an account.
+        }, () => { form.mode = 'in'; if (route.name === 'signin') render(false); toast('Check your email for a link'); });
+        if (form.mode === 'in') return authStep(() => fb.signInWithEmailAndPassword(authSession, form.email, password));
+        return authStep(async () => {
+          const made = await fb.createUserWithEmailAndPassword(authSession, form.email, password);
+          if (name) await fb.updateProfile(made.user, { displayName: name }).catch(() => {});
+          refresh();
+          await fb.sendEmailVerification(made.user).catch(() => {});
+        });
       }
     };
+    document.addEventListener('submit', e => { e.preventDefault(); submits[e.target.id]?.(e.target); });
 
-    const commentAt = (pid, i) => findPrayer(pid)?.comments?.[i];
+    // A profile photo that fails to load gives way to the initials underneath.
+    document.addEventListener('error', e => { if (e.target.closest?.('.avatar')) e.target.remove(); }, true);
+    // Leaving a field shows anything that arrived while typing.
+    app.addEventListener('focusout', () => refresh());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { saveNote(); return; }
+      refresh(); // It may be a new day.
+      checkVerified();
+    });
+    window.addEventListener('pagehide', saveNote);
+    window.addEventListener('online', () => { if (!authSession) loadFirebase(); refresh(); });
+    window.addEventListener('offline', refresh);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
 
-    window.startCommentEdit = (pid, i) => {
-      const c = commentAt(pid, i);
-      if (!c || !isMyComment(c)) return;
-      editingComment = { pid, key: commentKey(c) };
-      render();
-    };
-    window.cancelCommentEdit = () => { editingComment = null; render(); };
-
-    window.saveCommentEdit = async (e, pid, i) => {
-      e.preventDefault();
-      const text = e.target.edit.value.trim();
-      const key = editingComment?.key;
-      if (!text || !key) return;
-      try {
-        await mutateComments(pid, (list) => list.map((c) => commentKey(c) === key ? { ...c, text, editedAt: Date.now() } : c));
-        editingComment = null;
-        showToast("Encouragement updated");
-      } catch (err) { showToast(explainError(err)); }
-    };
-
-    window.deleteComment = async (pid, i) => {
-      const c = commentAt(pid, i);
-      if (!c || !confirm("Delete this encouragement?")) return;
-      const key = commentKey(c);
-      try {
-        await mutateComments(pid, (list) => list.filter((x) => commentKey(x) !== key));
-        showToast("Encouragement deleted");
-      } catch (err) { showToast(explainError(err)); }
-    };
-
-    window.saveNote = (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const item = { id: "n" + Date.now(), title: fd.get("title").trim() || "Note", body: fd.get("body").trim(), createdAt: dateLabel() };
-      if (isDemo()) demoNotes.unshift(item);
-      else { privateState.notes.unshift(item); savePrivate(); }
-      modal = null; render(); showToast("Note saved");
-    };
-
-    window.deleteNote = (id) => {
-      openMenuId = null;
-      if (!confirm("Delete this note?")) return render();
-      if (isDemo()) demoNotes = demoNotes.filter((x) => x.id !== id);
-      else { privateState.notes = privateState.notes.filter((x) => x.id !== id); savePrivate(); }
-      render(); showToast("Note deleted");
-    };
-
-    window.saveHabit = (e) => {
-      e.preventDefault();
-      const item = { id: "h" + Date.now(), name: new FormData(e.target).get("name").trim(), history: {} };
-      if (isDemo()) demoHabits.push(item);
-      else { privateState.habits.push(item); savePrivate(); }
-      modal = null; render(); showToast("Habit added");
-    };
-
-    window.toggleHabit = (id) => {
-      const h = getHabits().find((x) => x.id === id);
-      if (!h) return;
-      h.history = h.history || {};
-      h.history[todayKey()] = !h.history[todayKey()];
-      if (!isDemo()) savePrivate();
-      render();
-    };
-
-    window.removeHabit = (id) => {
-      if (!confirm("Delete this habit and its history?")) return render();
-      if (isDemo()) demoHabits = demoHabits.filter((x) => x.id !== id);
-      else { privateState.habits = privateState.habits.filter((x) => x.id !== id); savePrivate(); }
-      render();
-    };
-
-    window.exportBackup = () => {
-      const payload = { exportedAt: new Date().toISOString(), privateState, myPrayers: getMyPrayers() };
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-      a.download = "altar-backup.json";
-      a.click();
-      showToast("Backup exported");
-    };
-
-    document.documentElement.setAttribute("data-theme", localStorage.getItem(THEME_KEY) || "dark");
-    paintThemeColor();
-    render();
-    initFirebase();
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+    applyLook();
+    // Count in-app steps so Back never leaves the app.
+    history.scrollRestoration = 'manual';
+    depth = history.state?.depth || 0;
+    if (history.state?.depth === undefined) history.replaceState({ depth: 0 }, '');
+    window.addEventListener('hashchange', () => {
+      const back = history.state?.depth !== undefined;
+      if (!back) history.replaceState({ depth: replacing ? depth : depth + 1 }, '');
+      replacing = false;
+      depth = history.state.depth;
+      navigate(back);
+    });
+    if (inviteBy && !location.hash) location.replace('#/friends');
+    route = parse();
+    render(false);
+    loadFirebase();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   </script>
 </body>
 </html>
