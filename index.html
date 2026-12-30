@@ -393,6 +393,9 @@
 
     let privateState = normalizePrivate(loadPrivate());
     let currentUser = null;
+    let pendingUser = null; // signed in, email not verified yet
+    let authMode = "login";
+    let authError = "", authNotice = "", authBusy = false;
     let authLoading = true;
     let syncError = "";
     let inviteEmailCandidate = "";
@@ -565,7 +568,7 @@
     async function initFirebase() {
       if (location.protocol === "file:") {
         authLoading = false;
-        syncError = "Serve over http:// or https:// for Google Sign-In.";
+        syncError = "Serve over http:// or https:// to sign in.";
         render();
         return;
       }
@@ -582,36 +585,140 @@
 
         try { await authLib.setPersistence(fbAuth, authLib.browserLocalPersistence); } catch (_) {}
 
-        authLib.onAuthStateChanged(fbAuth, async (user) => {
-          currentUser = user;
-          authLoading = false;
-          syncError = "";
-          clearListeners();
-          if (!user) {
-            friendshipDocs = []; friendProfilesMap.clear(); incomingRequests = []; outgoingRequests = []; myPrayers = []; friendPrayers = [];
-            render();
-            return;
-          }
-          if (privateState.ownerUid && privateState.ownerUid !== user.uid) privateState = normalizePrivate(null);
-          privateState.ownerUid = user.uid;
-          try {
-            const email = (user.email || "").trim().toLowerCase();
-            await dbLib.setDoc(
-              dbLib.doc(fbDb, "users_public", user.uid),
-              { uid: user.uid, email, displayName: user.displayName || email, photoURL: user.photoURL || "", updatedAt: Date.now() },
-              { merge: true }
-            );
-            await attachRealtimeListeners(user);
-          } catch (e) {
-            syncError = explainError(e);
-            render();
-          }
-        });
+        authLib.onAuthStateChanged(fbAuth, handleUser);
       } catch (e) {
         authLoading = false;
         syncError = explainError(e);
         render();
       }
+    }
+
+    async function handleUser(user) {
+      // Unverified accounts stay in preview mode: nothing is written or read until the email is proven.
+      pendingUser = user && !user.emailVerified ? user : null;
+      currentUser = user && user.emailVerified ? user : null;
+      authLoading = false;
+      syncError = "";
+      clearListeners();
+      if (!currentUser) {
+        friendshipDocs = []; friendProfilesMap.clear(); incomingRequests = []; outgoingRequests = []; myPrayers = []; friendPrayers = [];
+        if (pendingUser) { authMode = "verify"; modal = { type: "auth" }; }
+        render();
+        return;
+      }
+      if (modal?.type === "auth") modal = null;
+      if (privateState.ownerUid && privateState.ownerUid !== currentUser.uid) privateState = normalizePrivate(null);
+      privateState.ownerUid = currentUser.uid;
+      render();
+      try {
+        const email = (currentUser.email || "").trim().toLowerCase();
+        await dbMod.setDoc(
+          dbMod.doc(fbDb, "users_public", currentUser.uid),
+          { uid: currentUser.uid, email, displayName: currentUser.displayName || email, photoURL: currentUser.photoURL || "", updatedAt: Date.now() },
+          { merge: true }
+        );
+        await attachRealtimeListeners(currentUser);
+      } catch (e) {
+        syncError = explainError(e);
+        render();
+      }
+    }
+
+    function authMessage(e) {
+      const messages = {
+        "auth/email-already-in-use": "That email already has an account. Log in, or use “Forgot password?”.",
+        "auth/invalid-credential": "Wrong email or password.",
+        "auth/wrong-password": "Wrong email or password.",
+        "auth/user-not-found": "Wrong email or password.",
+        "auth/invalid-email": "Enter a valid email address.",
+        "auth/weak-password": "Use at least 8 characters.",
+        "auth/password-does-not-meet-requirements": "That password is too weak. Make it longer and mix letters and numbers.",
+        "auth/too-many-requests": "Too many tries. Wait a few minutes and try again.",
+        "auth/network-request-failed": "No connection. Check your internet.",
+        "auth/operation-not-allowed": "Email sign-in isn't turned on yet in Firebase."
+      };
+      return messages[e?.code] || explainError(e);
+    }
+
+    async function runAuth(task) {
+      if (!firebaseReady) return showToast("Still connecting — try again");
+      if (authBusy) return;
+      authBusy = true; authError = ""; authNotice = ""; render();
+      try { await task(); }
+      catch (e) { authError = authMessage(e); }
+      authBusy = false; render();
+    }
+
+    window.openAuth = (mode = "login") => { authMode = pendingUser ? "verify" : mode; authError = ""; authNotice = ""; modal = { type: "auth" }; render(); };
+    window.setAuthMode = (mode) => { authMode = mode; authError = ""; authNotice = ""; render(); };
+
+    window.submitAuth = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const email = (fd.get("email") || "").trim().toLowerCase();
+      const password = fd.get("password") || "";
+      const name = (fd.get("fullName") || "").trim();
+      runAuth(async () => {
+        if (authMode === "reset") {
+          await authMod.sendPasswordResetEmail(fbAuth, email);
+          authNotice = "If that email has an account, a reset link is on its way. Check spam too.";
+          return;
+        }
+        if (authMode === "signup") {
+          if (!name) { authError = "Enter your name."; return; }
+          if (password.length < 8) { authError = "Use at least 8 characters."; return; }
+          const { user } = await authMod.createUserWithEmailAndPassword(fbAuth, email, password);
+          await authMod.updateProfile(user, { displayName: name });
+          await authMod.sendEmailVerification(user);
+          authMode = "verify";
+          authNotice = "Verification email sent.";
+          return;
+        }
+        await authMod.signInWithEmailAndPassword(fbAuth, email, password);
+      });
+    };
+
+    window.checkVerified = () => runAuth(async () => {
+      if (!pendingUser) return;
+      await pendingUser.reload();
+      if (!fbAuth.currentUser?.emailVerified) { authError = "Not verified yet. Open the link in the email first."; return; }
+      await fbAuth.currentUser.getIdToken(true); // refresh so database rules see the verified email
+      await handleUser(fbAuth.currentUser);
+      showToast("Email verified — welcome");
+    });
+
+    window.resendVerification = () => runAuth(async () => {
+      if (!pendingUser) return;
+      await authMod.sendEmailVerification(pendingUser);
+      authNotice = "Sent again. Check spam too.";
+    });
+
+    function renderAuthSheet() {
+      const close = `onclick="closeModal()"`;
+      const titles = { login: "Log In", signup: "Create Account", reset: "Reset Password", verify: "Check Your Email" };
+      const msg = `${authError ? `<div class="error-banner" role="alert" style="margin-bottom:12px">${esc(authError)}</div>` : ""}${authNotice ? `<div class="demo-banner" role="status" style="margin-bottom:12px">${esc(authNotice)}</div>` : ""}`;
+      const busy = authBusy ? "disabled" : "";
+      const link = (mode, text) => `<button class="link-btn" type="button" onclick="setAuthMode('${mode}')">${text}</button>`;
+      const body = authMode === "verify" ? `
+          <p class="focus-body" style="margin-bottom:14px">Open the link we sent to <strong>${esc(pendingUser?.email || "your email")}</strong>, then come back here.</p>
+          ${msg}
+          <div class="stack">
+            <button class="btn btn-primary" type="button" onclick="checkVerified()" ${busy}>I've verified my email</button>
+            <button class="btn btn-secondary" type="button" onclick="resendVerification()" ${busy}>Resend email</button>
+            <button class="btn btn-ghost" type="button" onclick="signOutUser()">Use a different account</button>
+          </div>` : `
+          ${msg}
+          <form onsubmit="submitAuth(event)">
+            ${authMode === "signup" ? `<div class="field"><label class="label" for="au-name">Name</label><input class="input" id="au-name" name="fullName" autocomplete="name" required /></div>` : ""}
+            <div class="field"><label class="label" for="au-email">Email</label><input class="input" id="au-email" name="email" type="email" autocomplete="email" autocapitalize="none" required /></div>
+            ${authMode !== "reset" ? `<div class="field"><label class="label" for="au-pass">Password${authMode === "signup" ? " (8+ characters)" : ""}</label><input class="input" id="au-pass" name="password" type="password" autocomplete="${authMode === "signup" ? "new-password" : "current-password"}" ${authMode === "signup" ? `minlength="8"` : ""} required /></div>` : ""}
+            <button class="btn btn-primary" style="width:100%" type="submit" ${busy}>${authBusy ? "Please wait…" : authMode === "signup" ? "Create Account" : authMode === "reset" ? "Send Reset Link" : "Log In"}</button>
+          </form>
+          <div style="display:flex;justify-content:space-between;margin:8px 0 12px">
+            ${authMode === "login" ? link("signup", "Create account") + link("reset", "Forgot password?") : link("login", "Back to log in")}
+          </div>
+          ${authMode !== "reset" ? `<button class="btn btn-secondary" style="width:100%" type="button" onclick="signInWithGoogle()">Continue with Google</button>` : ""}`;
+      return `<div class="overlay" ${close}><div class="sheet" onclick="event.stopPropagation()"><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">${titles[authMode]}</h2><button class="icon-btn" type="button" aria-label="Close" ${close}>✕</button></div>${body}</div></div>`;
     }
 
     function inviteLink() {
@@ -623,7 +730,7 @@
     function mailtoInviteHref(email) {
       const subject = encodeURIComponent(`Join me on ${APP_NAME} — Let's pray together`);
       const body = encodeURIComponent(
-        `${currentUser?.displayName || "A friend"} invited you to connect on ${APP_NAME}.\n\nSign in with Google using ${email}:\n${inviteLink()}`
+        `${currentUser?.displayName || "A friend"} invited you to connect on ${APP_NAME}.\n\nSign up with ${email}:\n${inviteLink()}`
       );
       return `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
     }
@@ -637,16 +744,17 @@
       } catch (e) { showToast(explainError(e)); }
     };
 
-    window.signOutGoogle = async () => {
+    window.signOutUser = async () => {
       if (!firebaseReady) return;
       clearListeners();
+      modal = null;
       await authMod.signOut(fbAuth);
       showToast("Signed out — viewing preview");
     };
 
     window.sendFriendRequestByEmail = async (e) => {
       e.preventDefault();
-      if (isDemo()) return showToast("Sign in with Google to connect with real friends");
+      if (isDemo()) return showToast("Log in to connect with real friends");
       const email = new FormData(e.target).get("email").trim().toLowerCase();
       if (!email) return;
       if (email === (currentUser.email || "").toLowerCase()) return showToast("That is your own email");
@@ -677,24 +785,15 @@
           sentRequest = true;
         }
 
-        try {
-          await dbMod.addDoc(dbMod.collection(fbDb, "mail"), {
-            to: [email],
-            message: {
-              subject: `${currentUser.displayName || currentUser.email} invited you on ${APP_NAME}`,
-              text: `Join me on ${APP_NAME} to pray together: ${inviteLink()}`,
-              html: `<p><strong>${esc(currentUser.displayName || currentUser.email)}</strong> invited you to pray together on <strong>${APP_NAME}</strong>.</p><p><a href="${esc(inviteLink())}">Open ${APP_NAME} &amp; Sign In</a></p>`
-            },
-            invitedByUid: currentUser.uid,
-            invitedByEmail: (currentUser.email || "").toLowerCase(),
-            createdAt: Date.now()
-          });
-        } catch (_) {}
-
         if (!sentRequest) {
+          // The server writes and sends the email; the app only says who to invite.
+          let queued = true;
+          try {
+            await dbMod.addDoc(dbMod.collection(fbDb, "invites"), { to: email, fromUid: currentUser.uid, createdAt: Date.now() });
+          } catch (_) { queued = false; }
           inviteEmailCandidate = email;
           render();
-          return showToast(`No ${APP_NAME} account yet — use Mail App Fallback`);
+          return showToast(queued ? `Inviting ${email}. No email? Use your mail app.` : "Couldn't send — use your mail app");
         }
 
         modal = null;
@@ -728,7 +827,7 @@
     window.removeFriendship = async (friendUid) => {
       openMenuId = null;
       if (!confirm("Disconnect from this friend?")) return render();
-      if (isDemo()) return showToast("Preview mode — sign in to manage friends");
+      if (isDemo()) return showToast("Preview mode — log in to manage friends");
       try {
         await dbMod.deleteDoc(dbMod.doc(fbDb, "friendships", pairIdFor(currentUser.uid, friendUid)));
         showToast("Disconnected");
@@ -794,7 +893,7 @@
       return `
         <div class="demo-banner">
           <span>Preview mode · demo prayers &amp; friends</span>
-          <button class="btn btn-primary btn-sm" type="button" onclick="signInWithGoogle()">Sign in</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="openAuth()">${pendingUser ? "Verify email" : "Sign in"}</button>
         </div>
       `;
     }
@@ -1028,6 +1127,7 @@
       if (!modal) return "";
       const close = `onclick="closeModal()"`;
       const stop = `onclick="event.stopPropagation()"`;
+      if (modal.type === "auth") return renderAuthSheet();
       if (modal.type === "quickAdd") {
         return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">Create</h2><button class="icon-btn" type="button" ${close}>✕</button></div><div class="stack"><button class="btn btn-primary" type="button" onclick="openModal('prayer')">Share Prayer Request</button><button class="btn btn-secondary" type="button" onclick="openModal('note')">Personal Note</button><button class="btn btn-secondary" type="button" onclick="openModal('habit')">Daily Habit</button><button class="btn btn-secondary" type="button" onclick="openModal('friend')">Invite Friend by Email</button></div></div></div>`;
       }
@@ -1042,8 +1142,8 @@
                 <button class="icon-btn" type="button" ${close}>✕</button>
               </div>
               ${currentUser
-                ? `<div class="setting-row"><span style="overflow:hidden;text-overflow:ellipsis">${esc(currentUser.email)}</span><button class="btn btn-secondary btn-sm" type="button" onclick="signOutGoogle()">Sign out</button></div>`
-                : `<button class="btn btn-primary" style="width:100%;margin-bottom:10px" type="button" onclick="signInWithGoogle()">Sign in with Google</button>`}
+                ? `<div class="setting-row"><span style="overflow:hidden;text-overflow:ellipsis">${esc(currentUser.email)}</span><button class="btn btn-secondary btn-sm" type="button" onclick="signOutUser()">Sign out</button></div>`
+                : `<button class="btn btn-primary" style="width:100%;margin-bottom:10px" type="button" onclick="openAuth()">${pendingUser ? "Verify your email" : "Log in or sign up"}</button>`}
               <div class="setting-row">
                 <span>Theme</span>
                 <button class="btn btn-secondary btn-sm" type="button" onclick="toggleTheme()">${isDark ? "Light" : "Dark"}</button>
@@ -1066,7 +1166,7 @@
         return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">New Habit</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="saveHabit(event)"><div class="field"><label class="label">Habit</label><input class="input" name="name" placeholder="e.g., Pray for friends" required /></div><button class="btn btn-primary" style="width:100%" type="submit">Add</button></form></div></div>`;
       }
       if (modal.type === "friend") {
-        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">Invite &amp; Connect</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="sendFriendRequestByEmail(event)"><div class="field"><label class="label">Friend's Email</label><input class="input" name="email" type="email" value="${esc(inviteEmailCandidate)}" placeholder="friend@gmail.com" required /></div><button class="btn btn-primary" style="width:100%" type="submit">Send Request</button></form>${inviteEmailCandidate ? `<div style="margin-top:12px"><a class="btn btn-secondary" style="width:100%" href="${mailtoInviteHref(inviteEmailCandidate)}">Open Mail App Fallback</a></div>` : ""}</div></div>`;
+        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">Invite &amp; Connect</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="sendFriendRequestByEmail(event)"><div class="field"><label class="label">Friend's Email</label><input class="input" name="email" type="email" value="${esc(inviteEmailCandidate)}" placeholder="friend@gmail.com" required /></div><button class="btn btn-primary" style="width:100%" type="submit">Send Request</button></form>${inviteEmailCandidate ? `<div style="margin-top:12px"><a class="btn btn-secondary" style="width:100%" href="${mailtoInviteHref(inviteEmailCandidate)}">Send From My Mail App</a></div>` : ""}</div></div>`;
       }
       if (modal.type === "friendDetail") {
         const f = getConnectedFriends().find((x) => x.uid === modal.uid);
@@ -1191,7 +1291,7 @@
           demoMyPrayers.unshift({ id, authorUid: "demo_me", authorName: "You (Demo)", title, details, category, urgent, status: "active", amenCount: 0, comments: [], createdAt: Date.now() });
         }
         modal = null; activeTab = "mine"; render();
-        return showToast("Saved locally (sign in to sync)");
+        return showToast("Saved locally (log in to sync)");
       }
 
       try {
