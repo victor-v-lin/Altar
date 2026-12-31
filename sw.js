@@ -1,5 +1,5 @@
 // Raise this whenever a file in ASSETS changes.
-const CACHE = 'altar-v5';
+const CACHE = 'altar-v6';
 const SDK_CACHE = 'altar-sdk-13.5.1';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/'; // Same version as in index.html.
 const ASSETS = ['./', 'manifest.webmanifest?v=2', 'icons/icon.svg?v=2', 'icons/apple-touch-icon.png?v=2', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2'];
