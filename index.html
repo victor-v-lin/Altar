@@ -370,7 +370,7 @@ body.outside .rail { display: none; }
   </style>
   <script src="bible.js?v=1"></script>
   <script src="notify.js?v=1" data-app="altar"></script>
-  <script src="lock.js?v=1" data-app="altar"></script>
+  <script src="lock.js?v=2" data-app="altar"></script>
 </head>
 <body>
   <main id="app"></main>
@@ -679,6 +679,9 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
 
     /* ---------- locked prayers ----------
+       Used for prayers only you see, and for everything from someone who keeps their own recovery code (VLock.strict).
+       Other shared prayers are stored as they are, so friends see them at once.
+
        A prayer's words are locked with a key of its own (e). That key is handed to its author and to each friend it is
        shared with, locked so only that person can open it (k: { uid: key }, by: the author's public key). Encouragements
        are locked with the same key. What stays readable: who wrote it and when, who may see it, whether it is answered,
@@ -697,7 +700,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
     const shutSay = async (key, id, { text, verse, ...rest }) => ({ ...rest, text: await VLock.shut(key, placeOf(id) + '/say', { t: text, ...(verse ? { v: verse } : {}) }) });
     async function openPrayer(raw) {
-      if (!raw.e) return { ...raw, bare: true }; // From before the lock. Its author's Altar locks it.
+      if (!raw.e) return { ...raw, bare: true }; // Shared as it is.
       const mine = raw.k?.[user?.uid], key = mine ? await VLock.take(raw.by, mine, placeOf(raw.id)) : null, inside = key && await openText(key, placeOf(raw.id), raw.e);
       if (!inside) return { ...raw, title: 'Locked with an old recovery code', details: '', comments: [], shut: true };
       return { ...raw, ...inside, comments: await Promise.all((raw.comments || []).map(c => openSay(key, raw.id, c))), [KEY]: key };
@@ -709,6 +712,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       return k;
     }
     async function packPrayer(id, p, circle, to) {
+      if (circle !== 'me' && !VLock.strict) return { ...pickFrom(p, OPEN_FIELDS), ...pickFrom(p, SECRET), ...(circle ? { circle, to } : {}), comments: (p.comments || []).map(c => ({ ...c })) };
       const key = VLock.newKey();
       return { ...pickFrom(p, OPEN_FIELDS), ...HIDDEN, ...(circle ? { circle } : {}), ...(circle && circle !== 'me' ? { to } : {}), by: VLock.pub, k: await keysFor(key, id, audienceOf(circle, to)),
         e: await VLock.shut(key, placeOf(id), pickFrom(p, SECRET), 128), comments: await Promise.all((p.comments || []).map(c => shutSay(key, id, c))) };
@@ -716,8 +720,9 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     // Changes your own prayer. "to" is given when who sees it changes within a group.
     async function changePrayer(p, change, to) {
       if (p.shut) return;
-      if (!p[KEY]) { await lockOld(p); p = { ...p, [KEY]: null }; }
       const ref = refIn(p.few ? 'few' : p.circle, p.id);
+      if (!p[KEY] && p.circle !== 'me' && !VLock.strict) { await fb.updateDoc(ref, { ...change, ...(to ? { to } : {}) }); return; }
+      if (!p[KEY]) { await lockOld(p); p = { ...p, [KEY]: null }; }
       let key = p[KEY];
       if (!key) { const now = await openPrayer({ ...(await fb.getDoc(ref)).data(), id: p.id }); key = now[KEY]; if (!key) throw { code: 'not-found' }; }
       const patch = { ...pickFrom(change, ['status', 'answeredAt', 'circle']) };
@@ -750,7 +755,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         for (const p of [...d.mine.map(p => ({ ...p, circle: '' })), ...d.circled, ...d.solo.map(p => ({ ...p, circle: 'me' }))]) {
           if (d !== data) break;
           if (p.shut) continue;
-          if (p.bare) { await lockOld(p); continue; }
+          if (p.bare) { if (p.circle === 'me' || VLock.strict) await lockOld(p); continue; }
           const patch = {};
           for (const uid of audienceOf(p.circle, p.to)) { const pub = await VLock.pubOf(uid); if (pub && !(p.k[uid] && await VLock.fits(pub, p.k[uid]))) patch['k.' + uid] = await VLock.give(pub, p[KEY], placeOf(p.id)); }
           if (Object.keys(patch).length) await fb.updateDoc(refIn(p.circle, p.id), patch);
@@ -806,7 +811,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (!user) { const p = findPrayer(pid); p.comments = change(p.comments || []); return; }
       await fb.runTransaction(db, async tx => {
         const snap = await tx.get(prayerRef(pid)), key = findPrayer(pid)?.[KEY];
-        if (!snap.exists() || !key) return;
+        if (!snap.exists()) return;
+        if (!key) { tx.update(prayerRef(pid), { comments: change(snap.data().comments || []) }); return; }
         // Ones that didn't change go back exactly as they were, which the rules check.
         const next = change(await Promise.all((snap.data().comments || []).map(c => openSay(key, pid, c))));
         tx.update(prayerRef(pid), { comments: await Promise.all(next.map(c => rawSay.get(c) || shutSay(key, pid, c))) });
@@ -1510,7 +1516,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (data.error) return `<p class="error">Some things couldn’t sync (${esc(data.error)}).</p>`;
       if (!navigator.onLine || data.loaded.priv && data.cached) return '<p class="sub">Offline. Changes sync when you’re back online.</p>';
       if (!data.loaded.priv || Object.values(data.pending).includes(true)) return '<p class="sub">Syncing…</p>';
-      return `<p class="ready">${icon('check')} Synced and locked</p>`;
+      return `<p class="ready">${icon('check')} Synced to your account</p>`;
     }
     function accountCard() {
       if (user) return `<div class="author">${avatar(myName(), user.photoURL)}<span style="min-width:0"><b class="clip">${esc(myName())}</b>${user.displayName ? `<span class="sub clip">${esc(user.email)}</span>` : ''}</span></div>
@@ -1547,10 +1553,10 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     <h2>More from vLin Labs</h2>
     <a class="row" target="_blank" rel="noopener" href="${VLIN_LABS.url}">${appIcon(VLIN_LABS)}<span class="grow"><b>vLin Labs</b><span class="sub">See all our apps</span></span>${icon('out')}</a>
         <h2>Your data</h2>
-        <section class="card stack"><p class="sub">${user ? 'Your prayers, notes and habits are locked on this device before they’re saved. Only you can read your private ones, and only the friends you choose can read what you share. vLin Labs can’t read any of them.' : 'You’re looking at a preview, so nothing is saved yet. Sign in to keep your prayers, notes and habits.'}</p>
+        <section class="card stack"><p class="sub">${user ? 'Your prayers, notes and habits are saved to your account and follow you to any device where you sign in. Private ones are encrypted on this device first. Friends only see what you share with them.' : 'You’re looking at a preview, so nothing is saved yet. Sign in to keep your prayers, notes and habits.'}</p>
           ${user && VLock.isOpen ? '<button type="button" class="btn wide" data-action="export">Save a backup</button>' : ''}${VLock.privacyHtml()}</section>
         <details class="card about"><summary>About Altar ${icon('chev')}</summary><div class="more stack">
-          <p class="sub">Requests are visible to the friends you choose when you write them. A prayer link can be opened by anyone who has it until it ends. Only me prayers, notes, habits and private details are visible only to you.</p>
+          <p class="sub">Requests are visible to the friends you choose when you write them. A prayer link can be opened by anyone who has it until it ends. Your friends never see Only me prayers, notes, habits or private details.</p>
           <p class="sub">Altar is designed to support your personal prayer and reflection time. It is not a substitute for professional medical, mental health, or pastoral counseling.</p></div></details>
         <section class="card support"><h2>Support Altar</h2><p>Altar is free to use. If it has helped you, a gift of any size helps us keep making it better.</p>
           <a class="btn primary" href="${VLIN_SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> Support on Venmo</a><a class="btn" href="${VLIN_SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
@@ -1728,7 +1734,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       drawPane();
     }
     const shutOut = () => user && !VLock.isOpen && route.name !== 'signin';
-    const gateScreen = () => `<header class="head"><div><h1>${greeting()}</h1><p class="sub">One prayer at a time.</p></div></header>${VLock.gate('Save a recovery code, and your prayers and notes are locked. Only you and the friends you choose can read them. Not even vLin Labs can.')}`;
+    const gateScreen = () => `<header class="head"><div><h1>${greeting()}</h1><p class="sub">One prayer at a time.</p></div></header>${VLock.gate()}`;
     const screenHtml = () => route.name === 'link' ? visitor() : shutOut() ? route.name === 'me' ? me() : gateScreen() : stranded() && !['me', 'signin'].includes(route.name) ? offlineScreen() : booting() && route.name !== 'signin' ? skeleton() : SCREENS[route.name]();
 
     // Deeper can hand over a line to pray about. It opens as a new prayer with the line in the
@@ -2212,7 +2218,6 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         const input = $('#say'), text = input.value.trim(), pid = route.arg, verse = sayVerses[pid];
         if (!text && !verse) return;
         const lockKey = findPrayer(pid)?.[KEY];
-        if (user && !lockKey) { toast(`You can write here once ${firstName(author(findPrayer(pid) || {}))} opens Altar again`); return; }
         const entry = { id: 'c' + uid6(), author: myName(), text, ...(verse ? { verse } : {}), createdAt: Date.now() };
         delete sayVerses[pid];
         $('#sayVerse').innerHTML = '';
@@ -2220,7 +2225,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         delete drafts[pid];
         if (user) {
           entry.authorUid = user.uid;
-          send(shutSay(lockKey, pid, entry).then(c => fb.updateDoc(prayerRef(pid), { comments: fb.arrayUnion(c) })).then(() => tellFriends('comment', pid)), () => { drafts[pid] = text; if (verse) sayVerses[pid] = verse; const el = $('#say'); if (el && route.arg === pid && !el.value) el.value = text; });
+          send(Promise.resolve(lockKey ? shutSay(lockKey, pid, entry) : entry).then(c => fb.updateDoc(prayerRef(pid), { comments: fb.arrayUnion(c) })).then(() => tellFriends('comment', pid)), () => { drafts[pid] = text; if (verse) sayVerses[pid] = verse; const el = $('#say'); if (el && route.arg === pid && !el.value) el.value = text; });
         } else { const p = findPrayer(pid); p.comments = [...(p.comments || []), entry]; refresh(); }
         toast('Encouragement sent');
       },

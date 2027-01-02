@@ -1,10 +1,10 @@
 // Raise this whenever a file in ASSETS changes.
-const CACHE = 'altar-v12';
+const CACHE = 'altar-v13';
 const SDK_CACHE = 'altar-sdk-13.5.1';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/'; // Same version as in index.html.
 const BIBLE_CACHE = 'altar-bible-1'; // Raise when Cedar's Bible text changes.
 const BIBLE = new URL('../Cedar/data/', registration.scope).href;
-const ASSETS = ['./', 'lock.js?v=1', 'notify.js?v=1', 'bible.js?v=1', 'manifest.webmanifest?v=2', 'icons/icon.svg?v=2', 'icons/apple-touch-icon.png?v=2', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2'];
+const ASSETS = ['./', 'lock.js?v=2', 'notify.js?v=1', 'bible.js?v=1', 'manifest.webmanifest?v=2', 'icons/icon.svg?v=2', 'icons/apple-touch-icon.png?v=2', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
