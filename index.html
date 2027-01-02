@@ -327,6 +327,7 @@ legend { padding: 0; font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
 /* ===== end of vLin Labs wide screens ===== */
   </style>
   <script src="bible.js?v=1"></script>
+  <script src="notify.js?v=1" data-app="altar"></script>
 </head>
 <body>
   <main id="app"></main>
@@ -695,6 +696,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       skipped.clear();
       user = next;
       authStatus = 'ready';
+      VNotify.user(next && { uid: next.uid, token: () => next.getIdToken() });
       write('altar_signed_in', next ? '1' : null);
       if (next) listen();
       if (next && route.name === 'signin') { form.mode = 'in'; form.email = ''; toast('You’re signed in'); for (const k in scrollMemory) if (k.startsWith('me')) delete scrollMemory[k]; actions.back(); }
@@ -797,6 +799,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         await setDoc(doc(db, 'friend_requests', pairId(user.uid, target.uid)), {
           fromUid: user.uid, fromEmail: myEmail(), fromName: myName(), toUid: target.uid, toEmail: target.email, toName: target.displayName || target.email, status: 'pending', createdAt: Date.now()
         });
+        tellFriends('request', pairId(user.uid, target.uid));
       }
       // Sent by the Firebase email extension when it is installed. The invite still works without it.
       addDoc(collection(db, 'mail'), {
@@ -1142,6 +1145,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <div class="setting"><span>Text size</span>${seg('size', look.size, [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')}</div>
           <div class="setting"><span>Bible</span>${seg('bible', look.bible, [['bsb', 'Berean'], ['cuv', '和合本']], 'Bible version')}</div>
         </section>
+        <div id="notify">${VNotify.html()}</div>
         ${iphone ? '<h2>Add to your Home Screen</h2><section class="card"><p class="sub">In Safari, tap Share, then Add to Home Screen. Altar opens full screen like an app.</p></section>' : ''}
         </div><div>
         <h2>Help us improve</h2>
@@ -1580,11 +1584,15 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       }
     });
 
+    // A slip for the notification sender, which checks it against the real prayer before telling anyone.
+    const tellFriends = (kind, id) => { if (user) fb.setDoc(fb.doc(db, 'users', user.uid, 'notify_outbox', `altar_${kind}_${id}`), { app: 'altar', kind, id }).catch(() => {}); };
+
     const submits = {
       updateForm: el => {
         const p = findPrayer(el.dataset.key), text = el.elements.text.value.trim();
         if (!p || !text) return;
         updatePrayer(p.id, { updates: [...updatesOf(p), { id: 'u' + uid6(), text, at: Date.now() }] });
+        tellFriends('update', p.id);
         closeSheet(); toast('Update shared');
       },
       updateEdit: el => {
@@ -1597,6 +1605,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         const p = findPrayer(el.dataset.key), text = el.elements.text.value.trim();
         if (!p) return;
         updatePrayer(p.id, { status: 'answered', ...(text ? { updates: [...updatesOf(p), { id: 'u' + uid6(), kind: 'answer', text, at: Date.now() }] } : {}) });
+        tellFriends('update', p.id);
         closeSheet(); toast('Marked answered. Thank God!');
       },
       sayVerseForm: () => {
@@ -1622,7 +1631,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         } else {
           const ref = user ? fb.doc(fb.collection(db, 'prayers')) : { id: 'mine' + uid6() };
           if (!user) demoPrayers.push({ ...v, id: ref.id, authorUid: 'demo_me', authorName: 'You', status: 'active', amenCount: 0, comments: [], createdAt: Date.now() });
-          else send(fb.setDoc(ref, { ...v, authorUid: user.uid, authorEmail: myEmail(), authorName: myName(), status: 'active', amenCount: 0, comments: [], createdAt: Date.now() }), () => { if (about && user) savePriv({ about: { [ref.id]: DELETE } }); retry(); });
+          else send(fb.setDoc(ref, { ...v, authorUid: user.uid, authorEmail: myEmail(), authorName: myName(), status: 'active', amenCount: 0, comments: [], createdAt: Date.now() }).then(() => tellFriends('prayer', ref.id)), () => { if (about && user) savePriv({ about: { [ref.id]: DELETE } }); retry(); });
           if (about) savePriv({ about: { [ref.id]: about } });
           delete drafts.new;
           shelf = 'prayers';
@@ -1642,7 +1651,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         delete drafts[pid];
         if (user) {
           entry.authorUid = user.uid;
-          send(fb.updateDoc(prayerRef(pid), { comments: fb.arrayUnion(entry) }), () => { drafts[pid] = text; if (verse) sayVerses[pid] = verse; const el = $('#say'); if (el && route.arg === pid && !el.value) el.value = text; });
+          send(fb.updateDoc(prayerRef(pid), { comments: fb.arrayUnion(entry) }).then(() => tellFriends('comment', pid)), () => { drafts[pid] = text; if (verse) sayVerses[pid] = verse; const el = $('#say'); if (el && route.arg === pid && !el.value) el.value = text; });
         } else { const p = findPrayer(pid); p.comments = [...(p.comments || []), entry]; refresh(); }
         toast('Encouragement sent');
       },
