@@ -285,6 +285,48 @@ legend { padding: 0; font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
 .guide .btn.round2 { width: 54px; min-height: 54px; padding: 0; flex: none; }
 .guide .pair .btn { min-height: 54px; }
 
+/* New prayer: one box, and what you add to it */
+.ask { min-height: 132px; padding: 2px; background: none; font-size: 1.25rem; resize: none; field-sizing: content; max-height: 40dvh; }
+.ask:focus-visible { outline: 0; }
+.adds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.adds button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--soft); color: var(--muted); font-weight: 600; font-size: .92rem; }
+.adds svg { width: 17px; height: 17px; }
+.adds button[aria-expanded="true"] { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--muted) 45%, transparent); }
+.adds button.on { background: var(--gold-soft); color: var(--gold); }
+.extra { margin-top: 14px; }
+.sheetbody .extra .field + .field { margin-top: 14px; }
+.sheetbody .extra .when .field + .field { margin-top: 0; }
+.extra .when { margin-top: 0; }
+.list { background: var(--card); border-radius: 24px; padding: 2px 18px; box-shadow: var(--shadow); }
+.list > * { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; text-align: left; cursor: pointer; }
+.list > * + * { border-top: 1px solid var(--line); }
+.list input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.list b { font-weight: 600; }
+.list .sub { margin-left: 8px; font-size: .88rem; }
+.list .tickmark { color: var(--accent); visibility: hidden; display: grid; }
+.list .tickmark svg { stroke-width: 2.4; }
+.list input:checked ~ .tickmark { visibility: visible; }
+.list label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+.list .new { color: var(--accent); font-weight: 600; }
+
+/* Remembering an answer, and the page a prayer link opens */
+.story { margin-top: 30px; }
+.story > div { position: relative; padding: 0 0 26px 30px; }
+.story > div::before { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--muted); }
+.story > div:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 23px; bottom: -1px; width: 2px; background: color-mix(in srgb, var(--muted) 30%, transparent); }
+.story > div.done { padding-bottom: 0; }
+.story > div.done::before { background: var(--sage); box-shadow: none; }
+.story .done .sub { color: var(--sage); font-weight: 600; }
+.story p + p { font-size: 1.08rem; margin-top: 2px; white-space: pre-wrap; }
+.kicker { font-weight: 600; color: var(--sage); margin-bottom: 10px; }
+.btn.thanks { background: var(--sage); color: var(--card); min-height: 54px; }
+.visitor .step h1 { font-size: 2.2rem; }
+.visitor .field input { background: var(--card); box-shadow: var(--shadow); min-height: 54px; }
+.visitor .btn.primary { min-height: 54px; }
+.linkbox { display: block; padding: 14px 16px; border-radius: 16px; background: var(--card); font-size: .95rem; overflow-wrap: anywhere; }
+body.outside { padding-left: 0; }
+body.outside .rail { display: none; }
+
 /* ===== vLin Labs wide screens: on a computer the tabs become a side menu and pages use the extra width. The same block is in Cedar, Altar, Deeper, FirstIndex, Brief and Lambfold. Phones and small windows never use it. ===== */
 .rail, .pane { display: none; }
 @media (min-width: 960px) and (min-height: 501px) {
@@ -415,6 +457,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       pause: '<path d="M8 5v14M16 5v14"/>',
       play: '<path d="M8 5l11 7-11 7z"/>',
       date: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>',
+      link: '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700L12 7"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700L12 17"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
     };
     const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
@@ -433,14 +476,16 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     function emptyData() {
       return {
-        mine: [], priv: emptyPriv(), friends: [], profiles: new Map(), subs: new Map(), incoming: [], outgoing: [],
-        loaded: { priv: false, mine: false, friends: false }, pending: { priv: false, mine: false }, cached: false, error: ''
+        mine: [], solo: [], circled: [], given: [], people: new Map(), groups: read('altar_groups') === '1', sure: false, priv: emptyPriv(), friends: [], profiles: new Map(), subs: new Map(), incoming: [], outgoing: [],
+        loaded: { priv: false, mine: false, solo: false, circled: false, given: false, friends: false }, pending: { priv: false, mine: false }, cached: false, error: ''
       };
     }
     // Private to one person. Every entry has its own key, so two devices never overwrite each other's work.
     //   notes: { id: { title, body, at } }   habits: { id: { name, at, history: { day: true } } }
     //   about: { prayerId: text }            prayed: { day: { prayerId: time } }   asked: { prayerId: true }
-    function emptyPriv() { return { notes: {}, habits: {}, about: {}, prayed: {}, asked: {} }; }
+    //   circles: { id: { name, at, members: { uid: true } } }   thanked: { prayerId: day }
+    //   links: { prayerId: { id, ends } }
+    function emptyPriv() { return { notes: {}, habits: {}, about: {}, prayed: {}, asked: {}, circles: {}, thanked: {}, links: {} }; }
     const isMap = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
     const DELETE = Symbol('delete');
     function mergeInto(target, patch) {
@@ -470,6 +515,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     /* ---------- the preview people see before signing in ---------- */
     const hours = n => Date.now() - n * 3600000;
+    const yearAgo = days => { const d = new Date(); d.setFullYear(d.getFullYear() - 1); d.setDate(d.getDate() - days); return d.getTime(); };
     const DEMO_FRIENDS = [
       { uid: 'demo_f1', displayName: 'Hannah Brooks', email: 'hannah@example.com' },
       { uid: 'demo_f2', displayName: 'Daniel Kim', email: 'daniel@example.com' },
@@ -480,7 +526,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       { id: 'demo_p2', authorUid: 'demo_f2', authorName: 'Daniel Kim', title: 'Clarity on the job transition', details: 'Final interview coming up. Weighing staying local versus moving closer to family.', category: 'Guidance', status: 'active', urgent: false, amenCount: 3, createdAt: hours(5), date: dayKey(-3), time: '14:00', verse: '59.1.5', comments: [] },
       { id: 'demo_p3', authorUid: 'demo_f3', authorName: 'Miriam Alvarez', title: 'Clean follow-up scans', details: 'Grateful for everyone who prayed over the last few months.', category: 'Gratitude', status: 'answered', urgent: false, amenCount: 9, createdAt: hours(72), updates: [{ id: 'u2', kind: 'answer', text: 'Every scan came back clear. Thank you for praying with me.', at: hours(49) }], comments: [{ id: 'd2', author: 'Hannah Brooks', text: 'Praise God! So glad to hear this.', createdAt: hours(48) }] },
       { id: 'demo_m1', authorUid: 'demo_me', authorName: 'You', title: 'Patience during a busy season', details: 'Staying present instead of rushing through conversations.', category: 'Peace', status: 'active', urgent: false, amenCount: 2, createdAt: hours(6), verse: '50.4.6-7', comments: [{ id: 'd3', author: 'Miriam Alvarez', text: 'Lifting you up today!', verse: '40.11.28', createdAt: hours(4) }] },
-      { id: 'demo_m2', authorUid: 'demo_me', authorName: 'You', title: 'Presenting to the new team', details: 'For clear words and a calm heart.', category: 'Work', status: 'active', urgent: false, amenCount: 3, createdAt: hours(75), date: dayKey(1), comments: [] }
+      { id: 'demo_m2', authorUid: 'demo_me', authorName: 'You', title: 'Presenting to the new team', details: 'For clear words and a calm heart.', category: 'Work', status: 'active', urgent: false, amenCount: 3, createdAt: hours(75), date: dayKey(1), circle: 'dc2', comments: [] },
+      { id: 'demo_m3', authorUid: 'demo_me', authorName: 'You', title: 'A job for my brother', details: 'Four months of looking. He’s getting discouraged.', category: 'Work', status: 'answered', urgent: false, amenCount: 7, createdAt: yearAgo(68), answeredAt: yearAgo(0), updates: [{ id: 'u3', kind: 'answer', text: 'He starts Monday, ten minutes from home.', at: yearAgo(0) }], comments: [] }
     ];
     const demoPriv = {
       notes: { dn1: { title: 'Unrushed mornings', body: 'Ten quiet minutes before checking email resets the pace of the day.', at: hours(20) } },
@@ -488,7 +535,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         dh1: { name: 'Pray for a friend', at: 1, history: { [dayKey()]: true, [dayKey(1)]: true, [dayKey(3)]: true } },
         dh2: { name: 'Read Scripture', at: 2, history: { [dayKey(1)]: true, [dayKey(2)]: true } }
       },
-      about: {}, prayed: {}, asked: {}
+      about: {}, prayed: {}, asked: {}, thanked: {}, links: {},
+      circles: {
+        dc1: { name: 'Family', at: 1, members: { demo_f3: true } },
+        dc2: { name: 'Small group', at: 2, members: { demo_f1: true, demo_f2: true } }
+      }
     };
 
     const priv = () => user ? data.priv : demoPriv;
@@ -496,9 +547,13 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     const myName = () => user ? user.displayName || user.email || 'Friend' : 'You';
     const myEmail = () => (user?.email || '').trim().toLowerCase();
     const friends = () => user ? data.friends.map(id => data.profiles.get(id) || { uid: id, email: '', displayName: data.subs.get(id)?.list?.[0]?.authorName || 'Friend' }) : DEMO_FRIENDS;
-    const friendPrayers = () => (user ? [...data.subs.values()].flatMap(s => s.list || []) : demoPrayers.filter(p => p.authorUid !== 'demo_me'))
+    const once = list => [...new Map(list.map(p => [p.id, p])).values()]; // A prayer on its way from one place to another is briefly in both.
+    const friendPrayers = () => (user ? once([...data.subs.values()].flatMap(s => s.list || []).map(p => ({ ...p, circle: '' })).concat(data.given.filter(p => data.friends.includes(p.authorUid)).map(p => ({ ...p, circle: '', few: true })))) : demoPrayers.filter(p => p.authorUid !== 'demo_me'))
       .sort((a, b) => isToday(b) - isToday(a) || Boolean(b.urgent) - Boolean(a.urgent) || (b.createdAt || 0) - (a.createdAt || 0));
-    const myPrayers = () => (user ? [...data.mine] : demoPrayers.filter(p => p.authorUid === 'demo_me')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const myPrayers = () => (user ? once([...data.mine.map(p => ({ ...p, circle: '' })), ...data.circled, ...data.solo.map(p => ({ ...p, circle: 'me' }))]) : demoPrayers.filter(p => p.authorUid === 'demo_me')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    // What to pray for today: friends' requests, and your own that nobody else sees.
+    const byNeed = (a, b) => isToday(b) - isToday(a) || Boolean(b.urgent) - Boolean(a.urgent) || (b.createdAt || 0) - (a.createdAt || 0);
+    const prayList = () => [...friendPrayers(), ...myPrayers().filter(p => isPrivate(p) && p.status !== 'answered')].sort(byNeed);
     const findPrayer = id => friendPrayers().find(p => p.id === id) || myPrayers().find(p => p.id === id);
     const isMine = p => p.authorUid === myUid();
     const updatesOf = p => (Array.isArray(p?.updates) ? p.updates : []).filter(u => u?.text).sort((a, b) => a.at - b.at);
@@ -519,13 +574,56 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
     // The day after something dated, ask its owner how it went. Once, and only for a week.
     const toAsk = () => myPrayers().find(p => p.status !== 'answered' && isDate(p.date) && p.date < dayKey() && p.date >= dayKey(7) && !priv().asked[p.id] && lastUpdate(p) < dayOf(p.date).getTime());
+    // A prayer goes to every friend, to one group (circle: its id), or to nobody (circle: 'me').
+    const circlesList = () => Object.entries(priv().circles).map(([id, c]) => ({ id, name: c.name || 'Group', at: c.at, members: Object.keys(c.members || {}).filter(uid => friends().some(f => f.uid === uid)) })).sort((a, b) => (a.at || 0) - (b.at || 0));
+    const circleOf = id => circlesList().find(c => c.id === id);
+    const isPrivate = p => p.circle === 'me';
+    const audience = p => isPrivate(p) ? 'Only me' : p.circle ? circleOf(p.circle)?.name || 'A few friends' : 'All friends';
+    // One box holds the whole prayer. Its first line or sentence becomes the title people see in lists.
+    function splitPrayer(text) {
+      const t = text.trim(), stops = /\n|[.!?](?=\s)|[。！？]/g;
+      let end = -1, skip = 1;
+      for (let m; (m = stops.exec(t));) {
+        const head = t.slice(0, m.index), word = head.split(/\s/).pop();
+        if (m[0] === '.' && (/^(Dr|Mr|Mrs|Ms|St|Jr|Sr|vs|No|Rev)$/i.test(word) || /^[a-z]$/i.test(word) || word.includes('.'))) continue;
+        if (!head.trim()) continue;
+        end = m.index; skip = m[0] === '\n' || m[0] === '.' || m[0] === '。' ? 0 : 1;
+        break;
+      }
+      const title = (end < 0 ? t : t.slice(0, end + skip)).trim(), rest = end < 0 ? '' : t.slice(end + 1).trim();
+      if (title.length <= 140) return { title: end < 0 ? title.replace(/[.。]$/, '') : title, details: rest };
+      return { title: title.slice(0, 120).replace(/\s+\S*$/, '') + '…', details: t };
+    }
+    const joinPrayer = p => p.text ?? (/…$/.test(p.title || '') && (p.details || '').startsWith(p.title.slice(0, -1)) ? p.details : [p.title, p.details].filter(Boolean).join('\n'));
+    // A year after an answer, and for the week that follows, bring it back once.
+    const answerOf = p => updatesOf(p).filter(u => u.kind === 'answer').at(-1);
+    const answeredOn = p => p.status === 'answered' ? p.answeredAt || answerOf(p)?.at || 0 : 0;
+    function yearsSince(ts) {
+      const then = new Date(ts), now = dayOf(dayKey()), years = now.getFullYear() - then.getFullYear();
+      for (const n of [years, years - 1]) {
+        const days = Math.round((now - new Date(then.getFullYear() + n, then.getMonth(), then.getDate())) / 86400000);
+        if (n > 0 && days >= 0 && days < 7) return { n, days };
+      }
+      return null;
+    }
+    const thankedLately = p => { const day = priv().thanked[p.id]; return isDate(day) && day > dayKey(30); };
+    const toRemember = () => myPrayers().find(p => answeredOn(p) && yearsSince(answeredOn(p)) && !thankedLately(p));
+    const yearsText = p => { const y = yearsSince(answeredOn(p)); return y ? `${y.n === 1 ? 'One year' : `${y.n} years`} ago ${y.days ? 'this week' : 'today'}` : 'Answered'; };
+    // A prayer link shows one request to anyone who has it, until it ends or is turned off.
+    const LINK_DAYS = 7;
+    const linkOf = p => priv().links[p?.id];
+    const linkOn = p => linkOf(p)?.ends > Date.now() && p.status !== 'answered' && !isPrivate(p);
+    const linkUrl = p => `${location.origin}${location.pathname}#/link/${linkOf(p).id}`;
+    // Groups and links need the newest Firestore rules. Until those are published, Altar doesn't offer them.
+    const groupsOn = () => !user || data.groups;
+    const shortDay = ts => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     const skipped = new Map();
-    const queue = () => friendPrayers().filter(p => p.status !== 'answered' && !prayedToday(p.id)).sort((a, b) => (skipped.get(a.id) || 0) - (skipped.get(b.id) || 0));
+    const queue = () => prayList().filter(p => p.status !== 'answered' && !prayedToday(p.id)).sort((a, b) => (skipped.get(a.id) || 0) - (skipped.get(b.id) || 0));
     const notesList = () => Object.entries(priv().notes).map(([id, n]) => ({ id, ...n })).sort((a, b) => (b.at || 0) - (a.at || 0));
     const habitsList = () => Object.entries(priv().habits).map(([id, h]) => ({ id, ...h, history: h.history || {} })).sort((a, b) => (a.at || 0) - (b.at || 0));
     // Someone who was signed in last time should never see the preview flash by.
     const expected = () => { if (read('altar_signed_in')) return true; try { return Boolean(JSON.parse(read('altar_live_v1', 'null'))?.ownerUid); } catch (_) { return false; } };
-    const booting = () => user ? !data.loaded.priv || !data.loaded.mine || !data.loaded.friends || [...data.subs.values()].some(s => !s.list) : authStatus === 'loading' && expected();
+    const booting = () => user ? !data.loaded.priv || Object.values(data.loaded).includes(false) || [...data.subs.values()].some(s => !s.list) : authStatus === 'loading' && expected();
     const stranded = () => !user && authStatus === 'offline' && expected();
 
     /* ---------- saving ---------- */
@@ -543,7 +641,26 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (user) send(fb.setDoc(fb.doc(db, 'users', user.uid), { privateState: { v2: withDeletes(patch) }, updatedAt: Date.now() }, { merge: true }));
       else { mergeInto(demoPriv, patch); refresh(); }
     }
-    const prayerRef = id => fb.doc(db, 'prayers', id);
+    // All friends: prayers. One group: circle_prayers, where "to" lists who may read it. Only me: inside your own account.
+    const refIn = (circle, id) => circle === 'me' ? fb.doc(db, 'users', user.uid, 'private_prayers', id) : fb.doc(db, circle ? 'circle_prayers' : 'prayers', id);
+    const prayerRef = id => { const p = findPrayer(id); return refIn(p?.few ? 'few' : p?.circle, id); };
+    const membersOf = (circle, p) => circleOf(circle)?.members || (p?.circle === circle && p.to) || [];
+    // Changing who sees a prayer moves it. Both halves happen together or not at all.
+    function movePrayer(p, v) {
+      const { id, few, circle: from, to, text, ...kept } = p, circle = v.circle || '';
+      const doc = { ...kept, ...v, ...(from === 'me' ? { amenCount: 0, comments: [] } : {}) };
+      delete doc.circle;
+      if (circle && circle !== 'me') Object.assign(doc, { circle, to: membersOf(circle, p) });
+      const batch = fb.writeBatch(db);
+      batch.set(refIn(circle, id), Object.fromEntries(Object.entries(doc).filter(([, x]) => x !== undefined)));
+      batch.delete(refIn(from, id));
+      return batch.commit();
+    }
+    // Someone who is no longer a friend stops being able to read what was shared with a group.
+    function pruneShares() {
+      if (!data.sure || !data.loaded.circled) return;
+      for (const p of data.circled) if (p.to?.some(uid => !data.friends.includes(uid))) fb.updateDoc(refIn(p.circle || 'few', p.id), { to: p.to.filter(uid => data.friends.includes(uid)) }).catch(() => {});
+    }
     function updatePrayer(id, change) {
       if (user) return send(fb.updateDoc(prayerRef(id), change));
       Object.assign(demoPrayers.find(p => p.id === id) || {}, change);
@@ -618,7 +735,34 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         refresh();
       }, failed('mine')));
 
-      if (!user.emailVerified) { d.loaded.friends = true; return; }
+      stops.push(onSnapshot(collection(db, 'users', uid, 'private_prayers'), watch, snap => {
+        if (!current()) return;
+        d.solo = rows(snap);
+        d.pending.solo = snap.metadata.hasPendingWrites;
+        d.loaded.solo = true;
+        refresh();
+      }, failed('solo')));
+
+      // Refused only when the rules for groups aren't published yet. Everything else works without them.
+      const groups = (part, field, op) => stops.push(onSnapshot(query(collection(db, 'circle_prayers'), where(field, op, uid)), watch, snap => {
+        if (!current()) return;
+        d[part] = rows(snap);
+        d.pending[part] = snap.metadata.hasPendingWrites;
+        d.loaded[part] = true;
+        if (!snap.metadata.fromCache && !d.groups) { d.groups = true; write('altar_groups', '1'); }
+        if (part === 'circled') pruneShares();
+        refresh();
+      }, e => {
+        if (e?.code !== 'permission-denied') { failed(part)(e); return; }
+        if (!current()) return;
+        d.loaded[part] = true; d[part] = [];
+        if (part === 'circled') { d.groups = false; write('altar_groups', null); }
+        refresh();
+      }));
+      groups('circled', 'authorUid', '==');
+
+      if (!user.emailVerified) { d.loaded.friends = d.loaded.given = true; return; }
+      groups('given', 'to', 'array-contains');
 
       send(setDoc(doc(db, 'users_public', uid), { uid, email: myEmail(), displayName: myName(), photoURL: user.photoURL || '', updatedAt: Date.now() }, { merge: true }));
       if (!myEmail().includes('/')) setDoc(doc(db, 'emails_public', myEmail()), { uid }).catch(() => {}); // how friends find you
@@ -639,6 +783,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           }, e => { sub.list ||= []; failed()(e); });
         }
         d.loaded.friends = true;
+        if (!snap.metadata.fromCache) { d.sure = true; pruneShares(); }
         refresh();
       }, failed('friends')));
 
@@ -700,6 +845,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       write('altar_signed_in', next ? '1' : null);
       if (next) listen();
       if (next && route.name === 'signin') { form.mode = 'in'; form.email = ''; toast('You’re signed in'); for (const k in scrollMemory) if (k.startsWith('me')) delete scrollMemory[k]; actions.back(); }
+      else if (route.name === 'link') refresh(); // Never under someone who is typing.
       else render();
     }
 
@@ -737,7 +883,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
 
     async function signOut() {
-      if (data.pending.priv || data.pending.mine) {
+      if (Object.values(data.pending).includes(true)) {
         const sent = await Promise.race([fb.waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(r, 2500, false))]);
         if (!sent && !await sure('Some changes haven’t synced yet and will be lost. Sign out anyway?', 'Sign out')) return;
       }
@@ -842,17 +988,18 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     };
     const photoOf = uid => data.profiles.get(uid)?.photoURL;
     const badge = category => { const [name, color] = CATEGORIES[category] || ['flame', '']; return `<span class="badge ${color}">${icon(name)}</span>`; };
-    const author = p => p.authorName || p.authorEmail || 'Friend';
-    const prayedCount = p => p.amenCount > 0 ? `${p.amenCount} prayed` : '';
+    const author = p => isPrivate(p) ? 'Only me' : p.authorName || p.authorEmail || 'Friend';
+    const prayedCount = p => !(p.amenCount > 0) ? '' : !isPrivate(p) ? `${p.amenCount} prayed` : p.amenCount === 1 ? 'Prayed once' : `Prayed ${p.amenCount} times`;
+    const face = p => isPrivate(p) ? `<span class="badge">${icon('lock')}</span>` : avatar(author(p), photoOf(p.authorUid));
     const dotted = parts => parts.filter(Boolean).join(' · ');
 
     const friendRow = p => `<a class="row" href="#/prayer/${encodeURIComponent(p.id)}">
-      ${avatar(author(p), photoOf(p.authorUid))}
+      ${face(p)}
       <span class="grow"><b class="clip">${esc(p.title)}</b><span class="sub clip">${p.status !== 'answered' && p.date >= dayKey() ? `<span class="soon">${esc(dueLabel(p))}</span> · ` : ''}${isFresh(p) ? '<span class="fresh">Updated</span> · ' : ''}${p.urgent && p.status !== 'answered' ? '<span class="urgent">Urgent</span> · ' : ''}${esc(dotted([author(p), ago(p.createdAt)]))}</span></span>
       ${p.status !== 'answered' && prayedToday(p.id) ? `<span class="tick" role="img" aria-label="Prayed today">${icon('check')}</span>` : icon('next')}</a>`;
     const myRow = p => `<a class="row" href="#/prayer/${encodeURIComponent(p.id)}">
       ${p.status === 'answered' ? `<span class="badge sage">${icon('check')}</span>` : badge(p.category)}
-      <span class="grow"><b class="clip">${esc(p.title)}</b><span class="sub clip">${p.status !== 'answered' && p.date >= dayKey() ? `<span class="soon">${esc(dueLabel(p))}</span> · ` : ''}${dotted([ago(p.createdAt), prayedCount(p), p.comments?.length ? plural(p.comments.length, 'encouragement') : ''])}</span></span>
+      <span class="grow"><b class="clip">${esc(p.title)}</b><span class="sub clip">${p.status !== 'answered' && p.date >= dayKey() ? `<span class="soon">${esc(dueLabel(p))}</span> · ` : ''}${dotted([p.circle ? esc(audience(p)) : '', ago(p.createdAt), prayedCount(p), p.comments?.length ? plural(p.comments.length, 'encouragement') : ''])}</span></span>
       ${icon('next')}</a>`;
 
     const skeleton = () => `<div role="status" aria-label="Loading"><div class="bone" style="width:62%;height:44px"></div><div class="bone big"></div><div class="bone"></div><div class="bone"></div></div>`;
@@ -952,7 +1099,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         <textarea id="afterNote" style="margin-top:18px;background:var(--card);box-shadow:var(--shadow)" placeholder="A thought, a name, a next step…" aria-label="Note" maxlength="8000"></textarea><p class="hint">Saved to your Journal. Only you can see it.</p></div>
         <button type="button" class="btn primary wide" data-action="finishGuide">Done</button></div>`;
       const s = steps[at], p = s.prayer && findPrayer(s.prayer);
-      const body = s.prayer ? p ? `<div class="author" style="margin-bottom:16px">${avatar(author(p), photoOf(p.authorUid))}<span><b>${esc(author(p))}</b><span class="sub">${esc(dueLabel(p) || ago(p.createdAt))}</span></span></div><h1>${esc(p.title)}</h1>${p.details ? `<p class="teach">${esc(p.details)}</p>` : ''}${updatesOf(p).length ? `<p class="teach"><span class="fresh">Update:</span> ${esc(updatesOf(p).at(-1).text)}</p>` : ''}${p.verse ? verseCard(p.verse) : ''}` : '<h1>This prayer is no longer shared</h1>'
+      const body = s.prayer ? p ? `<div class="author" style="margin-bottom:16px">${face(p)}<span><b>${esc(author(p))}</b><span class="sub">${esc(dueLabel(p) || ago(p.createdAt))}</span></span></div><h1>${esc(p.title)}</h1>${p.details ? `<p class="teach">${esc(p.details)}</p>` : ''}${updatesOf(p).length ? `<p class="teach"><span class="fresh">Update:</span> ${esc(updatesOf(p).at(-1).text)}</p>` : ''}${p.verse ? verseCard(p.verse) : ''}` : '<h1>This prayer is no longer shared</h1>'
         : `<h1>${s.title}</h1><p class="teach">${s.teach}</p>${verseCard(s.verse)}<p class="try">${s.say}</p>`;
       return `<div class="guide">${top}<div class="step">${body}</div>
         <div class="pair">${at ? `<button type="button" class="btn round2" data-action="guideBack" aria-label="Previous step">${icon('back')}</button>` : ''}<button type="button" class="btn round2" data-action="guidePause" aria-label="${walk.paused ? 'Resume timer' : 'Pause timer'}">${icon(walk.paused ? 'play' : 'pause')}</button><button type="button" class="btn primary" data-action="guideNext">${s.prayer ? 'Amen' : 'Next'}</button></div></div>`;
@@ -969,8 +1116,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     /* ---------- pray ---------- */
     function pray() {
-      const all = friendPrayers(), waiting = queue(), next = waiting[0];
-      const active = all.filter(p => p.status !== 'answered'), answered = all.filter(p => p.status === 'answered').slice(0, 3);
+      const all = prayList(), waiting = queue(), next = waiting[0];
+      const active = all.filter(p => p.status !== 'answered'), answered = friendPrayers().filter(p => p.status === 'answered').slice(0, 3);
       const done = active.length - waiting.length;
       const list = [...waiting.slice(1), ...active.filter(p => prayedToday(p.id))];
       const hero = next ? `
@@ -983,7 +1130,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         <section class="hero"><small>ALL PRAYED FOR</small><strong>You’ve prayed for everyone today</strong><span>Your list starts fresh tomorrow.</span><span class="bar"><i style="width:100%"></i></span></section>` : friends().length ? `
         <button type="button" class="hero" data-action="newPrayer"><small>NOTHING WAITING</small><strong>Share a prayer request</strong><span>Your friends have nothing open right now. Let them pray for you.</span></button>` : `
         <a class="hero" href="#/friends"><small>START HERE</small><strong>Invite someone to pray with</strong><span>See each other’s requests and pray every day.</span></a>`;
-      const ask = toAsk();
+      const ask = toAsk(), back = toRemember();
       const habits = habitsList(), days = lastWeek(), today = dayKey();
       return `
         <header class="head">
@@ -996,6 +1143,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         ${data.incoming.length ? `<a class="row" href="#/friends" style="margin-bottom:14px"><span class="badge blue">${icon('group')}</span><span class="grow"><b>${esc(data.incoming[0].fromName || data.incoming[0].fromEmail)}${data.incoming.length > 1 ? ` and ${data.incoming.length - 1} more` : ''}</b><span class="sub">Wants to pray with you</span></span>${icon('next')}</a>` : ''}
         ${hero}
         <a class="row" href="#/guides" style="margin-top:12px"><span class="badge gold">${icon('sun')}</span><span class="grow"><b>Guided prayer</b><span class="sub">Learn to pray, one step at a time</span></span>${icon('next')}</a>
+        ${back ? `<a class="row" href="#/remember/${encodeURIComponent(back.id)}" style="margin-top:12px"><span class="badge sage">${icon('leaf')}</span><span class="grow"><b class="clip">${esc(back.title)}</b><span class="sub">Answered ${yearsText(back).toLowerCase()}</span></span>${icon('next')}</a>` : ''}
         ${ask ? `<section class="card stack" style="margin-top:12px"><p><b>How did it go?</b></p><p class="sub">${esc(ask.title)}</p><div class="pair"><button type="button" class="btn small" data-action="dontAsk" data-value="${esc(ask.id)}">Not now</button><button type="button" class="btn small primary" data-action="tellHow" data-value="${esc(ask.id)}">Share an update</button></div></section>` : ''}
         <div class="headline"><h2>Daily habits</h2>${habits.length ? '<button type="button" class="link" data-action="habits">Edit</button>' : ''}</div>
         ${habits.map(x => `
@@ -1024,21 +1172,116 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       return `
         <header class="head">${backButton()}${mine ? `<button type="button" class="btn small" data-action="editPrayer">${icon('note')} Edit</button>` : ''}</header>
         <article class="card request" id="request" data-live>
-          ${mine ? `<div class="author">${badge(p.category)}<span><b>Your prayer</b><span class="sub">Shared ${ago(p.createdAt).toLowerCase().replace(/^(\D)(?=\w+ \d)/, m => m.toUpperCase())}</span></span></div>`
+          ${mine ? `<div class="author">${badge(p.category)}<span><b>Your prayer</b><span class="sub">${isPrivate(p) ? 'Only you can see this' : `Shared with ${esc(audience(p).replace(/^A(?=ll | few)/, 'a'))}`}</span></span></div>`
             : `<a class="author" href="#/friend/${encodeURIComponent(p.authorUid)}">${avatar(author(p), photoOf(p.authorUid))}<span><b>${esc(author(p))}</b><span class="sub">${ago(p.createdAt)}</span></span></a>`}
           <h1>${esc(p.title)}</h1>
           ${p.details ? `<p class="details">${esc(p.details)}</p>` : ''}
           ${p.verse ? verseCard(p.verse) : ''}
-          <div class="pills">${p.status === 'answered' ? '<span class="pill sage">Answered</span>' : ''}${p.status !== 'answered' && dueLabel(p) ? `<span class="pill gold">${esc(dueLabel(p))}</span>` : ''}<span class="pill">${esc(p.category || 'Prayer')}</span>${p.urgent && p.status !== 'answered' ? '<span class="pill">Urgent</span>' : ''}${prayedCount(p) ? `<span class="pill plain">${prayedCount(p)}</span>` : ''}</div>
+          <div class="pills">${p.status === 'answered' ? '<span class="pill sage">Answered</span>' : ''}${p.status !== 'answered' && dueLabel(p) ? `<span class="pill gold">${esc(dueLabel(p))}</span>` : ''}<span class="pill">${esc(p.category || 'Prayer')}</span>${p.urgent && p.status !== 'answered' ? '<span class="pill">Urgent</span>' : ''}${prayedCount(p) ? `<span class="pill plain">${prayedCount(p)}</span>` : ''}${p.few ? '<span class="pill plain">Shared with a few friends</span>' : ''}</div>
         </article>
         ${about ? `<section class="card private"><p class="label">${icon('lock')} Only you can see this</p><p>${esc(about)}</p></section>` : ''}
         ${updatesOf(p).length || mine ? `<div class="headline"><h2>Updates</h2>${mine && updatesOf(p).length ? '<button type="button" class="link" data-action="addUpdate">Add</button>' : ''}</div>` : ''}
         <div id="news" data-live>${updateList(p)}</div>
         ${mine && !updatesOf(p).length ? `<button type="button" class="btn wide" data-action="addUpdate">${icon('plus')} Add update</button>` : ''}
-        <h2>Encouragement</h2>
+        ${mine && !isPrivate(p) && p.status !== 'answered' && groupsOn() ? `<button type="button" class="row" style="margin-top:26px" data-action="linkSheet"><span class="badge${linkOn(p) ? '' : ' blue'}">${icon('link')}</span><span class="grow"><b>Prayer link</b><span class="sub">${linkOn(p) ? esc(dotted([`On until ${shortDay(linkOf(p).ends)}`, linkPeople(p)])) : 'For people who don’t use Altar'}</span></span>${icon('next')}</button>` : ''}
+        ${mine && isPrivate(p) ? '' : `<h2>Encouragement</h2>
         <div id="says" data-live>${sayList(p)}</div>
         <div id="sayVerse" data-live>${sayVerses[p.id] ? `<div class="chosen">${verseCard(sayVerses[p.id])}<button type="button" data-action="sayVerseClear" aria-label="Remove verse">${icon('close')}</button></div>` : ''}</div>
-        <form id="sayForm" class="write"><button type="button" class="round" style="background:var(--card);color:var(--accent)" data-action="sayVerse" aria-label="Add a verse">${icon('bible')}</button><input id="say" autocomplete="off" enterkeyhint="send" maxlength="1000" placeholder="${mine ? 'Reply…' : 'Write an encouragement…'}" aria-label="Write an encouragement" value="${esc(drafts[p.id] || '')}" /><button type="submit" class="round" aria-label="Send">${icon('up')}</button></form>`;
+        <form id="sayForm" class="write"><button type="button" class="round" style="background:var(--card);color:var(--accent)" data-action="sayVerse" aria-label="Add a verse">${icon('bible')}</button><input id="say" autocomplete="off" enterkeyhint="send" maxlength="1000" placeholder="${mine ? 'Reply…' : 'Write an encouragement…'}" aria-label="Write an encouragement" value="${esc(drafts[p.id] || '')}" /><button type="submit" class="round" aria-label="Send">${icon('up')}</button></form>`}`;
+    }
+
+    /* ---------- remembering an answer ---------- */
+    function remember() {
+      const p = myPrayers().find(x => x.id === route.arg), a = p && answerOf(p);
+      if (!p) return `<header class="head">${backButton()}</header><div class="empty">${icon('leaf')}<p>This prayer is no longer here.</p></div>`;
+      const day = ts => new Date(ts).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+      return `<div class="guide"><header class="head"><span></span><button type="button" class="round" data-action="back" aria-label="Close">${icon('close')}</button></header>
+        <div class="step"><p class="kicker">${yearsText(p)}</p><h1>${esc(p.title)}</h1>
+          <div class="story">
+            <div><p class="sub">You asked on ${day(p.createdAt)}</p>${p.details ? `<p>${esc(p.details)}</p>` : ''}</div>
+            ${p.amenCount > 0 ? `<div><p class="sub">Along the way</p><p>Prayed for ${p.amenCount === 1 ? 'once' : `${p.amenCount} times`}</p></div>` : ''}
+            <div class="done"><p class="sub">Answered on ${day(answeredOn(p))}</p>${a ? `<p>${esc(a.text)}</p>` : ''}</div>
+          </div></div>
+        <button type="button" class="btn thanks wide" data-action="thank">Give thanks</button>
+        <button type="button" class="link" style="margin-top:6px" data-action="seeAnswered">See all answered prayers</button></div>`;
+    }
+
+    /* ---------- prayer link ---------- */
+    // Who prayed through a link. Followed from the moment you look at that prayer.
+    function peopleOf(p) {
+      const id = linkOf(p)?.id;
+      if (!id || !user) return [];
+      if (!data.people.has(id)) {
+        const d = data;
+        d.people.set(id, []);
+        stops.push(fb.onSnapshot(fb.collection(db, 'prayer_links', id, 'prayed'), snap => {
+          if (d !== data) return;
+          d.people.set(id, snap.docs.map(x => ({ slot: x.id, name: x.data().name, at: x.data().at?.toMillis?.() || Date.now() })).sort((a, b) => b.at - a.at));
+          refresh();
+        }, () => {}));
+      }
+      return data.people.get(id);
+    }
+    const linkPeople = p => { const n = peopleOf(p).length; return n ? `${n === 1 ? '1 person' : `${n} people`} prayed` : ''; };
+    const firstName = n => String(n).trim().split(/\s+/)[0].slice(0, 40);
+    const linkName = () => firstName(user?.displayName || '') || 'A friend'; // Never an email address.
+    // Takes the page down. Their prayers stay in the count.
+    function endLink(p, count = true) {
+      const l = linkOf(p);
+      if (!l) return;
+      const people = data.people.get(l.id) || [];
+      savePriv({ links: { [p.id]: DELETE } });
+      if (!user) return;
+      const batch = fb.writeBatch(db), ref = fb.doc(db, 'prayer_links', l.id);
+      people.forEach(x => batch.delete(fb.doc(ref, 'prayed', x.slot)));
+      batch.delete(ref);
+      batch.commit().catch(() => {});
+      if (count && people.length) fb.updateDoc(prayerRef(p.id), { amenCount: fb.increment(people.length) }).catch(() => {});
+    }
+    function linkSheet() {
+      const p = findPrayer(route.arg);
+      if (!p) return;
+      if (!linkOn(p)) {
+        openSheet('Prayer link', `<p>Anyone with the link can read this prayer, even if it’s passed on. They don’t need an account.</p>
+          <section class="card" style="margin-top:16px"><p class="sub">They’ll see</p><p style="margin-top:4px"><b>${esc(p.title)}</b></p>${p.details ? `<p>${esc(p.details)}</p>` : ''}<p class="sub" style="margin-top:8px">And ${linkName() === 'A friend' ? 'that a friend asked' : `your first name, ${esc(linkName())}`}. Not your updates, encouragements or friends.</p></section>
+          <button type="button" class="btn primary wide" style="margin-top:16px" data-action="makeLink">Create link</button>
+          <p class="hint" style="text-align:center">It stops working after ${LINK_DAYS} days.</p>`);
+        return;
+      }
+      const people = peopleOf(p);
+      openSheet('Prayer link', `<span class="linkbox">${esc(linkUrl(p).replace('https://', ''))}</span>
+        <p class="hint">Works until ${shortDay(linkOf(p).ends)}, or until you turn it off.</p>
+        <div class="stack" style="margin-top:14px"><button type="button" class="btn primary wide" data-action="shareLink">${icon('share')} Share link</button>
+        <a class="btn wide" href="#/link/${esc(linkOf(p).id)}">See what they’ll see</a>
+        <button type="button" class="btn danger wide" data-action="endLink">Turn off link</button></div>
+        ${people.length ? `<h2>Prayed through this link</h2><div class="list">${people.map(x => `<div style="cursor:auto"><span class="grow"><b>${esc(x.name || 'Someone')}</b><span class="sub">${ago(x.at)}</span></span></div>`).join('')}</div>` : ''}`);
+    }
+    // The page a link opens. It reads one small copy of the prayer, and never the prayer itself.
+    let visit = { id: '', status: '', doc: null, name: '' };
+    async function loadVisit(id) {
+      const v = visit = { id, status: 'loading', doc: null, name: '' };
+      await loadFirebase();
+      if (visit !== v) return;
+      try {
+        if (!fb || !/^[a-z0-9]{20,40}$/.test(id)) throw { code: fb ? 'not-found' : 'unavailable' };
+        const snap = await fb.getDocFromServer(fb.doc(db, 'prayer_links', id));
+        v.doc = snap.exists() ? snap.data() : null;
+        v.status = v.doc && v.doc.ends.toMillis() > Date.now() ? 'ready' : 'ended';
+      } catch (e) { v.status = ['permission-denied', 'not-found'].includes(e?.code) ? 'ended' : 'offline'; }
+      if (visit === v) refresh();
+    }
+    function visitor() {
+      const top = `<header class="head"><span class="author" style="gap:9px;color:var(--accent)">${icon('flame')}<b>Altar</b></span>${user ? '<button type="button" class="btn small" data-action="back">Back to Altar</button>' : ''}</header>`;
+      const say = (title, text, extra = '') => `<div class="guide visitor">${top}<div class="step"><h1>${title}</h1><p class="teach">${text}</p></div>${extra}</div>`;
+      if (visit.status === 'offline') return say('Can’t open this right now', 'Check your connection, then try again.', '<button type="button" class="btn primary wide" data-action="retryVisit">Try again</button>');
+      if (visit.status === 'ended') return say('This link has ended', 'Ask the person who sent it for a new one.');
+      if (!visit.doc) return `<div class="guide visitor">${top}${skeleton()}</div>`;
+      const d = visit.doc, who = esc(d.name);
+      if (visit.status === 'done') return say('Thank you for praying', `${who} will see that ${visit.name ? 'you' : 'someone'} prayed.`, user ? '' : '<a class="btn wide" href="#/pray" style="min-height:54px">See what Altar is</a>');
+      return `<div class="guide visitor">${top}<div class="step"><p class="sub" style="font-size:1.05rem;margin-bottom:10px">${who} asked you to pray</p><h1>${esc(d.title)}</h1>${d.details ? `<p class="try" style="white-space:pre-wrap">${esc(d.details)}</p>` : ''}</div>
+        <form id="visitForm"><label class="field">Your name, so ${who === 'A friend' ? 'they know' : `${who} knows`}<input name="name" maxlength="60" autocomplete="given-name" placeholder="Optional" /></label>
+        <button type="submit" class="btn primary wide" style="margin-top:14px">I prayed</button></form>
+        <p class="hint" style="text-align:center">No account needed. This link works until ${shortDay(d.ends.toMillis())}.</p></div>`;
     }
 
     /* ---------- journal ---------- */
@@ -1048,7 +1291,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       const isNotes = shelf === 'notes';
       return `
         <header class="head">
-          <div><h1>Journal</h1><p class="sub">${isNotes ? 'Private, only for you' : 'Shared with your friends'}</p></div>
+          <div><h1>Journal</h1><p class="sub">${isNotes ? 'Private, only for you' : 'What you’re praying for'}</p></div>
           <button type="button" class="round" data-action="${isNotes ? 'newNote' : 'newPrayer'}" aria-label="${isNotes ? 'New note' : 'New prayer'}">${icon('plus')}</button>
         </header>
         <div style="margin-bottom:14px">${seg('shelf', shelf, [['prayers', 'My prayers'], ['notes', 'Notes']], 'Journal')}</div>
@@ -1056,7 +1299,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
             <span class="grow"><b class="clip">${esc(n.title || n.body.trim().split('\n')[0] || 'Note')}</b><span class="sub clip">${esc(dotted([ago(n.at), n.title ? n.body : '']))}</span></span>${icon('next')}</a>`).join('')
             || `<div class="empty">${icon('note')}<p>Write a reflection, a verse or something you’re thankful for.</p></div><button type="button" class="btn primary wide" data-action="newNote">${icon('plus')} New note</button>`
           : `${active.map(myRow).join('') || `<div class="empty">${icon('flame')}<p>What can your friends pray for?</p></div><button type="button" class="btn primary wide" data-action="newPrayer">${icon('plus')} New prayer</button>`}
-            ${answered.length ? `<h2>Answered</h2>${answered.map(myRow).join('')}` : ''}`}</div>`;
+            ${answered.length ? `<h2 id="answeredHead">Answered</h2>${answered.map(myRow).join('')}` : ''}`}</div>`;
     }
 
     let editing = null, noteTimer = 0;
@@ -1096,6 +1339,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           return `<a class="row" href="#/friend/${encodeURIComponent(f.uid)}">${avatar(f.displayName || f.email, f.photoURL)}<span class="grow"><b class="clip">${esc(f.displayName || f.email)}</b><span class="sub">${open ? plural(open, 'open request') : 'No open requests'}</span></span>${icon('next')}</a>`;
         }).join('') || (locked ? '' : `<div class="empty">${icon('group')}<p>Add someone by email, or send them your invite link.</p></div>`)}
         ${data.outgoing.length ? `<h2>Waiting for a reply</h2>${data.outgoing.map(r => `<div class="row">${avatar(r.toName || r.toEmail)}<span class="grow"><b class="clip">${esc(r.toName || r.toEmail)}</b><span class="sub clip">${esc(r.toEmail)}</span></span><button type="button" class="link" data-action="cancelRequest" data-value="${esc(r.id)}">Cancel</button></div>`).join('')}` : ''}</div>
+        ${!locked && list.length && groupsOn() ? `<div class="headline"><h2>Groups</h2>${circlesList().length ? '<button type="button" class="link" data-action="newCircle">New group</button>' : ''}</div>
+          ${circlesList().length ? `<div class="list">${circlesList().map(c => `<button type="button" data-action="editCircle" data-value="${esc(c.id)}"><span class="grow"><b>${esc(c.name)}</b><span class="sub">${c.members.length ? plural(c.members.length, 'friend') : 'No one yet'}</span></span><span class="sub" style="display:grid">${icon('next')}</span></button>`).join('')}</div>` : `<button type="button" class="btn wide" data-action="newCircle">${icon('plus')} New group</button><p class="hint">Share some prayers with just a few people.</p>`}` : ''}
         ${locked ? '' : `<button type="button" class="btn wide" style="margin-top:16px" data-action="shareInvite">${icon('share')} Share invite link</button>`}`;
     }
     function friend() {
@@ -1115,7 +1360,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     function syncLine() {
       if (data.error) return `<p class="error">Some things couldn’t sync (${esc(data.error)}).</p>`;
       if (!navigator.onLine || data.loaded.priv && data.cached) return '<p class="sub">Offline. Changes sync when you’re back online.</p>';
-      if (!data.loaded.priv || data.pending.priv || data.pending.mine) return '<p class="sub">Syncing…</p>';
+      if (!data.loaded.priv || Object.values(data.pending).includes(true)) return '<p class="sub">Syncing…</p>';
       return `<p class="ready">${icon('check')} Synced to your account</p>`;
     }
     function accountCard() {
@@ -1156,7 +1401,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         <section class="card stack"><p class="sub">${user ? 'Your prayers, notes and habits are saved to your account and follow you to any device where you sign in.' : 'You’re looking at a preview, so nothing is saved yet. Sign in to keep your prayers, notes and habits.'}</p>
           ${user ? '<button type="button" class="btn wide" data-action="export">Save a backup</button>' : ''}</section>
         <details class="card about"><summary>About Altar ${icon('chev')}</summary><div class="more stack">
-          <p class="sub">Requests you share are visible to your Altar friends. Notes, habits and private details are visible only to you in the app.</p>
+          <p class="sub">Requests are visible to the friends you choose when you write them. A prayer link can be opened by anyone who has it until it ends. Only me prayers, notes, habits and private details are visible only to you in the app.</p>
           <p class="sub">Altar is designed to support your personal prayer and reflection time. It is not a substitute for professional medical, mental health, or pastoral counseling.</p></div></details>
         <section class="card support"><h2>Support Altar</h2><p>Altar is free to use. If it has helped you, a gift of any size helps us keep making it better.</p>
           <a class="btn primary" href="${VLIN_SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> Support on Venmo</a><a class="btn" href="${VLIN_SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
@@ -1192,27 +1437,57 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     sheet.addEventListener('close', () => { document.body.append($('#toast')); if (!sheet.open) sheet.innerHTML = ''; });
 
     let composer = null;
+    const shareLabel = c => composer.id ? 'Save' : c === 'me' ? 'Keep private' : c ? `Share with ${esc(circleOf(c)?.name || 'group')}` : friends().length ? 'Share with all friends' : 'Save prayer';
     function prayerSheet(p, values) {
-      composer = { id: p?.id || null };
       const today = dayKey();
-      const v = values || (p ? { ...p, about: priv().about[p.id] || '' } : drafts.new) || { title: '', details: '', category: 'Peace', urgent: false, about: '', verse: '', date: '', time: '' };
+      const v = { title: '', details: '', category: '', urgent: false, about: '', verse: '', date: '', time: '', circle: '', ...(values || (p ? { ...p, about: priv().about[p.id] || '' } : drafts.new)) };
+      composer = { id: p?.id || null, open: '' };
+      if (v.circle && v.circle !== 'me' && !circleOf(v.circle) && !p) v.circle = '';
       vp = { ...vp, key: v.verse || '', topic: v.category in SUGGESTED ? v.category : 'Peace', typed: '', browse: false };
-      openSheet(p ? 'Edit prayer' : 'New prayer', `
+      const who = [['', 'All friends', friends().length ? plural(friends().length, 'friend') : 'No friends yet'], ...(groupsOn() ? circlesList() : []).map(c => [c.id, c.name, plural(c.members.length, 'friend')]), ...(v.circle && v.circle !== 'me' && !circleOf(v.circle) ? [[v.circle, 'A few friends', 'As before']] : []), ['me', 'Only me', 'Kept private']];
+      openSheet(p ? 'Edit prayer' : 'What can we pray for?', `
         <form id="prayerForm">
-          <label class="field">What can we pray for?<input name="title" required maxlength="140" autocomplete="off" value="${esc(v.title)}" /></label>
-          <label class="field">Details (optional)<textarea name="details" maxlength="4000" placeholder="Your friends will see this">${esc(v.details)}</textarea></label>
-          <fieldset><legend>Topic</legend><div class="picks">${Object.keys(CATEGORIES).map(c => `<label><input type="radio" name="category" value="${c}"${c === v.category ? ' checked' : ''} /><span>${c}</span></label>`).join('')}</div></fieldset>
-          <div class="when"><label class="field">Date (optional)<input type="date" name="date" value="${esc(v.date)}"${v.date && v.date < today ? '' : ` min="${today}"`} /></label><label class="field">Time<input type="time" name="time" value="${esc(v.time)}" /></label></div>
-          <div class="field" style="margin-top:14px">Bible verse (optional)${versePicker()}</div>
-          <label class="toggle"><span><b>Urgent</b><span class="sub">Moves to the top for friends</span></span><input type="checkbox" name="urgent"${v.urgent ? ' checked' : ''} /></label>
-          <label class="field">Private note (only you)<textarea name="about" style="min-height:76px" maxlength="4000">${esc(v.about)}</textarea></label>
-          <button type="submit" class="btn primary wide" style="margin-top:16px">${p ? 'Save' : 'Share with friends'}</button>
+          <textarea class="ask" name="text" required maxlength="4000" placeholder="Start writing…" aria-label="What can we pray for?">${esc(joinPrayer(v))}</textarea>
+          <div class="adds" id="adds"></div>
+          <div class="extra" data-extra="date" hidden><div class="when"><label class="field">Date<input type="date" name="date" value="${esc(v.date)}"${v.date && v.date < today ? '' : ` min="${today}"`} /></label><label class="field">Time (optional)<input type="time" name="time" value="${esc(v.time)}" /></label></div><button type="button" class="link" data-action="clearDate">Remove date</button></div>
+          <div class="extra" data-extra="verse" hidden><div class="field">${versePicker()}</div></div>
+          <input type="hidden" name="urgent" value="${v.urgent ? 'on' : ''}" />
+          <div class="extra" data-extra="more" hidden>
+            <fieldset style="margin:0"><legend>Topic</legend><div class="picks">${Object.keys(CATEGORIES).map(c => `<label><input type="radio" name="category" value="${c}"${c === v.category ? ' checked' : ''} /><span>${c}</span></label>`).join('')}</div></fieldset>
+            <label class="field" style="margin-top:14px">Private note (only you)<textarea name="about" style="min-height:76px" maxlength="4000">${esc(v.about)}</textarea></label></div>
+          <h2>Who sees this</h2>
+          <div class="list" role="radiogroup" aria-label="Who sees this">${who.map(([id, name, sub]) => `<label><input type="radio" name="circle" value="${esc(id)}"${id === (v.circle || '') ? ' checked' : ''} /><span class="grow"><b>${esc(name)}</b><span class="sub">${esc(sub)}</span></span><span class="tickmark">${icon('check')}</span></label>`).join('')}
+            ${friends().length && groupsOn() ? '<button type="button" class="new" data-action="composeCircle">New group</button>' : ''}</div>
+          <button type="submit" id="shareButton" class="btn primary wide" style="margin-top:16px;min-height:54px">${shareLabel(v.circle)}</button>
         </form>`);
+      drawAdds();
+    }
+    // The small buttons under the box. Each one opens its own fields, and shows when something is set.
+    function drawAdds() {
+      const f = $('#prayerForm');
+      if (!f) return;
+      const v = formValues(f), chip = (id, ic, label, on, toggle) => `<button type="button" data-action="${toggle ? 'urgent' : 'extra'}" data-value="${id}" class="${on ? 'on' : ''}" ${toggle ? `aria-pressed="${on}"` : `aria-expanded="${composer.open === id}"`}>${ic ? icon(ic) : ''}${esc(label)}</button>`;
+      $('#adds').innerHTML = chip('date', 'date', v.date ? dueLabel(v) : 'Date', Boolean(v.date)) + chip('verse', 'bible', v.verse ? verseLabel(v.verse) : 'Verse', Boolean(v.verse)) + chip('urgent', '', 'Urgent', v.urgent, true) + chip('more', '', 'More', Boolean(v.category || v.about));
+      f.querySelectorAll('[data-extra]').forEach(el => { el.hidden = el.dataset.extra !== composer.open; });
+      $('#shareButton').innerHTML = shareLabel(v.circle);
     }
     const formValues = el => {
       const f = new FormData(el);
-      return { title: String(f.get('title')).trim(), details: String(f.get('details')).trim(), category: f.get('category') || 'Peace', urgent: f.get('urgent') === 'on', about: String(f.get('about')).trim(), verse: vp.key, date: f.get('date') || '', time: f.get('date') ? f.get('time') || '' : '' };
+      return { ...splitPrayer(String(f.get('text'))), category: f.get('category') || '', urgent: f.get('urgent') === 'on', about: String(f.get('about')).trim(), verse: vp.key, date: f.get('date') || '', time: f.get('date') ? f.get('time') || '' : '', circle: f.get('circle') || '' };
     };
+
+    // Groups. Only you see their names.
+    let circleBack = null; // The prayer to return to after making a group from inside it.
+    function circleSheet(id = '') {
+      const c = id ? circleOf(id) : null;
+      openSheet(c ? 'Edit group' : 'New group', `<form id="circleForm" data-key="${esc(id)}">
+        <label class="field">Name<input name="name" required maxlength="40" autocomplete="off" placeholder="Like Family or Small group" value="${esc(c?.name || '')}" /></label>
+        <h2>Friends</h2><div class="list">${friends().map(f => `<label><input type="checkbox" name="who" value="${esc(f.uid)}"${c?.members.includes(f.uid) ? ' checked' : ''} /><span class="grow"><b>${esc(f.displayName || f.email)}</b></span><span class="tickmark">${icon('check')}</span></label>`).join('')}</div>
+        <p class="error" role="alert" style="margin-top:10px"></p>
+        <button type="submit" class="btn primary wide" style="margin-top:6px">${c ? 'Save' : 'Create group'}</button>
+        ${c ? `<button type="button" class="btn danger wide" style="margin-top:10px" data-action="deleteCircle" data-value="${esc(id)}">Delete group</button>` : ''}
+        <p class="hint" style="text-align:center">${c ? 'Changes also apply to prayers you already shared with this group.' : 'Only you can see your groups.'}</p></form>`);
+    }
 
     function habitsSheet() {
       openSheet('Daily habits', `
@@ -1233,7 +1508,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     /* ---------- router ---------- */
     const TABS = [['pray', 'Pray', 'flame'], ['journal', 'Journal', 'book'], ['friends', 'Friends', 'group'], ['me', 'Me', 'user']];
-    const SCREENS = { pray, journal, friends: friendsScreen, me, signin, prayer, note, friend, guides, guide };
+    const SCREENS = { pray, journal, friends: friendsScreen, me, signin, prayer, note, friend, guides, guide, remember, link: visitor };
     let route = { name: 'pray', arg: '' };
     let depth = 0, replacing = false;
     const scrollMemory = {};
@@ -1247,6 +1522,12 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     function dockHtml() {
       const p = route.name === 'prayer' && !booting() && findPrayer(route.arg);
+      if (p && isPrivate(p) && p.status !== 'answered') {
+        const done = prayedToday(p.id);
+        return `<button type="button" class="side" data-action="deletePrayer">${icon('trash')}<span>Delete</span></button>
+          <button type="button" class="main" data-action="amen" aria-pressed="${done}">${icon(done ? 'check' : 'flame')} ${done ? 'Prayed today' : 'Amen'}</button>
+          <button type="button" class="side" data-action="answered">${icon('check')}<span>Answered</span></button>`;
+      }
       if (p && isMine(p)) {
         const answered = p.status === 'answered';
         return `<button type="button" class="side" data-action="deletePrayer">${icon('trash')}<span>Delete</span></button>
@@ -1262,11 +1543,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
     function tabLinks() {
       const p = route.name === 'prayer' && !booting() && findPrayer(route.arg);
-      const current = { note: 'journal', signin: 'me', friend: 'friends', guides: 'pray', guide: 'pray', prayer: p && isMine(p) ? 'journal' : 'pray' }[route.name] || route.name;
+      const current = { note: 'journal', signin: 'me', friend: 'friends', guides: 'pray', guide: 'pray', remember: 'pray', prayer: p && isMine(p) ? 'journal' : 'pray' }[route.name] || route.name;
       return TABS.map(([id, label, i]) => `<a href="#/${id}"${id === current ? ' aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'friends' && data.incoming.length ? `<span class="count" aria-label="${plural(data.incoming.length, 'request')}">${data.incoming.length}</span>` : ''}</a>`).join('');
     }
     function requests() {
-      const waiting = queue(), rest = friendPrayers().filter(p => !waiting.includes(p));
+      const waiting = queue(), seen = new Set(waiting.map(p => p.id)), rest = [...prayList(), ...friendPrayers().filter(p => p.status === 'answered')].filter((p, i, a) => !seen.has(p.id) && a.findIndex(x => x.id === p.id) === i);
       return `<header class="head"><div><h1>Requests</h1><p class="sub">${waiting.length ? `${waiting.length} waiting today` : 'You’ve prayed for everyone today'}</p></div></header>${waiting.map(friendRow).join('')}${rest.length ? `<h2>Already prayed for</h2>${rest.map(friendRow).join('')}` : ''}`;
     }
 
@@ -1295,7 +1576,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (rail.innerHTML !== html) rail.innerHTML = html;
       drawPane();
     }
-    const screenHtml = () => stranded() && !['me', 'signin'].includes(route.name) ? offlineScreen() : booting() && route.name !== 'signin' ? skeleton() : SCREENS[route.name]();
+    const screenHtml = () => route.name === 'link' ? visitor() : stranded() && !['me', 'signin'].includes(route.name) ? offlineScreen() : booting() && route.name !== 'signin' ? skeleton() : SCREENS[route.name]();
 
     // Deeper can hand over a line to pray about: #/new/<note>/<who>. It opens as a new prayer with the line in the
     // private note, so friends see nothing until the person writes a title and shares it.
@@ -1307,12 +1588,12 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       const note = read(m[1]).slice(0, 500), who = read(m[2]).slice(0, 60);
       history.replaceState(history.state, '', location.pathname + location.search + '#/journal');
       if (!note) return;
-      drafts.new = { title: '', details: '', category: 'Peace', urgent: false, about: who ? `${who}: ${note}` : note, verse: '', date: '', time: '' };
+      drafts.new = { title: '', details: '', category: '', urgent: false, about: who ? `${who}: ${note}` : note, verse: '', date: '', time: '' };
       handed = 'new';
     }
     function openHanded() {
       if (!handed || booting() || route.name === 'signin') return;
-      if (user) { handed = ''; prayerSheet(); return; }
+      if (user) { handed = ''; prayerSheet(); composer.open = 'more'; drawAdds(); return; }
       if (authStatus !== 'ready' || handed === 'asked') return;
       handed = 'asked'; // The prayer waits here and opens after signing in.
       needsAccount('Sign in to add this prayer');
@@ -1323,12 +1604,13 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       const y = window.scrollY, open = keepScroll && $('details', app)?.open;
       painted = screenHtml();
       app.innerHTML = painted;
-      dock.hidden = route.name === 'guide';
-      app.classList.toggle('still', route.name === 'guide');
+      dock.hidden = ['guide', 'remember', 'link'].includes(route.name);
+      document.body.classList.toggle('outside', route.name === 'link');
+      app.classList.toggle('still', dock.hidden);
       if (open && $('details', app)) $('details', app).open = true;
       paintedDock = dockHtml();
       dock.innerHTML = paintedDock;
-      app.classList.toggle('read', ['prayer', 'note', 'friend', 'guides', 'guide', 'signin'].includes(route.name));
+      app.classList.toggle('read', ['prayer', 'note', 'friend', 'guides', 'guide', 'signin', 'remember', 'link'].includes(route.name));
       drawRail();
       if (keepScroll) window.scrollTo(0, y);
       openHanded();
@@ -1360,6 +1642,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       route = parse();
       if (route.name === 'guide' && !walk) { if (Object.hasOwn(GUIDES, route.arg) && (route.arg !== 'friends' || queue().length)) startWalk(route.arg); else route = { name: 'guides', arg: '' }; }
       if (route.name !== 'guide') walk = null;
+      if (route.name === 'link') loadVisit(route.arg);
       if (route.name === 'note' && newNote === route.arg) editing = { id: newNote, title: '', body: '', dirty: false };
       newNote = '';
       if (['note', 'prayer'].includes(route.name)) shelf = route.name === 'note' ? 'notes' : 'prayers'; // The list beside it, and the one Back returns to.
@@ -1395,7 +1678,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (user) fb.updateDoc(prayerRef(p.id), { amenCount: fb.increment(1) }).catch(() => {});
       else p.amenCount = (p.amenCount || 0) + 1;
     }
-    const keepDraft = () => { const f = $('#prayerForm'); if (f && !composer.id) drafts.new = formValues(f); };
+    const keepDraft = () => { const f = $('#prayerForm'); if (f && !composer.id) drafts.new = { ...formValues(f), text: f.elements.text.value }; };
     // Asks inside the app, in the same style as everything else.
     function sure(question, yes = 'Delete') {
       return new Promise(done => {
@@ -1434,8 +1717,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       },
 
       // Verses
-      vpPick: key => { vp.key = key; drawPicker(); keepDraft(); },
-      vpClear: () => { vp.key = ''; vp.typed = ''; drawPicker(); keepDraft(); },
+      vpPick: key => { vp.key = key; drawPicker(); drawAdds(); keepDraft(); },
+      vpClear: () => { vp.key = ''; vp.typed = ''; drawPicker(); drawAdds(); keepDraft(); },
       vpBrowse: () => { vp.browse = !vp.browse; drawPicker(); },
       sayVerse: () => {
         const p = findPrayer(route.arg);
@@ -1458,7 +1741,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         updatePrayer(p.id, { updates: updatesOf(p).filter(u => u.id !== id) });
         closeSheet(); toast('Deleted');
       },
-      answerSheet: id => openSheet('Answered', wordsForm('answerForm', 'What happened? (optional)', '', 'Mark answered', id, false)),
+      answerSheet: id => openSheet('Answered', wordsForm('answerForm', 'What happened? (optional)', '', 'Mark answered', id, false) + '<p class="hint" style="text-align:center">Altar will bring this back in a year, so you can give thanks again.</p>'),
 
       // Praying
       amen: () => {
@@ -1493,6 +1776,58 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         catch (e) { toast(problem(e)); }
       },
 
+      // Writing a prayer
+      extra: id => { composer.open = composer.open === id ? '' : id; drawAdds(); if (composer.open) $(`[data-extra="${id}"]`).scrollIntoView({ block: 'nearest' }); $(`#adds [data-value="${id}"]`)?.focus(); },
+      urgent: () => { const el = $('#prayerForm').elements.urgent; el.value = el.value ? '' : 'on'; drawAdds(); keepDraft(); $('#adds [data-value="urgent"]')?.focus(); },
+      clearDate: () => { const f = $('#prayerForm').elements; f.date.value = f.time.value = ''; composer.open = ''; drawAdds(); keepDraft(); },
+
+      // Groups
+      newCircle: () => { if (PREVIEW || !needsAccount('Sign in to make groups')) { circleBack = null; circleSheet(); } },
+      editCircle: id => { if (PREVIEW || !needsAccount('Sign in to make groups')) { circleBack = null; circleSheet(id); } },
+      composeCircle: () => { const f = $('#prayerForm'); const keep = { id: composer.id, values: { ...formValues(f), text: f.elements.text.value } }; circleSheet(); circleBack = keep; },
+      deleteCircle: async id => {
+        if (!await sure('Delete this group? Prayers already shared stay with the same friends.')) return;
+        savePriv({ circles: { [id]: DELETE } });
+        closeSheet(); toast('Deleted');
+      },
+
+      // Remembering
+      thank: () => { savePriv({ thanked: { [route.arg]: dayKey() } }); go('#/pray'); toast('Thanks be to God'); },
+      seeAnswered: () => { shelf = 'prayers'; go('#/journal'); setTimeout(() => $('#answeredHead')?.scrollIntoView({ block: 'start' }), 60); },
+
+      // Prayer link
+      linkSheet,
+      makeLink: async () => {
+        if (needsAccount('Sign in to make a link')) return;
+        const p = findPrayer(route.arg), button = $('[data-action="makeLink"]');
+        if (!p || isPrivate(p)) return;
+        if (!navigator.onLine) { toast('You seem to be offline. Please try again.'); return; }
+        button.disabled = true;
+        const id = [...crypto.getRandomValues(new Uint8Array(24))].map(n => (n % 36).toString(36)).join(''), ends = Date.now() + LINK_DAYS * 86400000;
+        try {
+          await fb.setDoc(fb.doc(db, 'prayer_links', id), { owner: user.uid, name: linkName(), title: p.title, details: p.details || '', ends: fb.Timestamp.fromMillis(ends) });
+          endLink(p); // One link at a time.
+          savePriv({ links: { [p.id]: { id, ends } } });
+          mergeInto(data.priv, { links: { [p.id]: { id, ends } } }); // Show it now, before the save comes back around.
+          if (sheet.open && route.arg === p.id) linkSheet();
+          refresh();
+          toast('Link created');
+        } catch (e) { toast(problem(e)); button.disabled = false; }
+      },
+      endLink: async () => {
+        if (!await sure('Turn off this link? Anyone who opens it will see that it has ended.', 'Turn off')) return;
+        endLink(findPrayer(route.arg));
+        closeSheet(); toast('Link is off');
+      },
+      retryVisit: () => { loadVisit(route.arg); render(); },
+      shareLink: async () => {
+        const p = findPrayer(route.arg);
+        try {
+          if (navigator.share) await navigator.share({ title: 'Altar', text: `${linkName()} asked you to pray.`, url: linkUrl(p) });
+          else { await navigator.clipboard.writeText(linkUrl(p)); toast('Link copied'); }
+        } catch (e) { if (e?.name !== 'AbortError') toast('Could not share the link'); }
+      },
+
       // My prayers
       newPrayer: () => { if (PREVIEW || !needsAccount('Sign in to share a prayer')) prayerSheet(); },
       editPrayer: () => { const p = findPrayer(route.arg); if (p) prayerSheet(p); },
@@ -1501,12 +1836,13 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         if (!p) return;
         const done = p.status !== 'answered';
         if (done) { actions.answerSheet(p.id); return; }
-        updatePrayer(p.id, { status: 'active' });
+        updatePrayer(p.id, { status: 'active', answeredAt: 0 });
         toast('Open again');
       },
       deletePrayer: async () => {
         const id = route.arg;
         if (!await sure('Delete this prayer and its encouragements?')) return;
+        endLink(findPrayer(id), false);
         if (user) {
           send(fb.deleteDoc(prayerRef(id)));
           if (priv().about[id]) savePriv({ about: { [id]: DELETE } });
@@ -1553,6 +1889,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       removeFriend: async () => {
         const id = route.arg;
         if (!await sure('Remove this friend? You won’t see each other’s prayers anymore.', 'Remove')) return;
+        for (const p of data.circled) if (p.to?.includes(id)) send(fb.updateDoc(refIn(p.circle || 'few', p.id), { to: p.to.filter(x => x !== id) }));
+        for (const [cid, c] of Object.entries(priv().circles)) if (c.members?.[id]) savePriv({ circles: { [cid]: { members: { [id]: DELETE } } } });
         send(fb.deleteDoc(fb.doc(db, 'friendships', pairId(user.uid, id))));
         actions.back();
       },
@@ -1567,9 +1905,9 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       signOut,
       export: () => {
         const { notes, habits, about } = data.priv;
-        const mine = data.mine.map(({ title, details, category, status, urgent, createdAt, comments, verse, date, time, updates }) => ({ title, details, category, status, urgent, createdAt, verse: verse || '', date: date || '', time: time || '', updates: updates || [], encouragements: comments || [] }));
+        const { circles } = data.priv, mine = myPrayers().map(p => ({ ...p, sharedWith: audience(p) })).map(({ title, details, category, status, urgent, createdAt, comments, verse, date, time, updates, sharedWith }) => ({ sharedWith, title, details, category, status, urgent, createdAt, verse: verse || '', date: date || '', time: time || '', updates: updates || [], encouragements: comments || [] }));
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'altar', prayers: mine, notes, habits, privateNotes: about }, null, 2)], { type: 'application/json' }));
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'altar', prayers: mine, notes, habits, groups: circles, privateNotes: about }, null, 2)], { type: 'application/json' }));
         a.download = 'altar-backup.json';
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -1602,6 +1940,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         const id = el.id; drawPicker(); $('#' + id)?.focus();
       } else if (el.form?.id === 'prayerForm') {
         if (el.name === 'category') { vp.topic = el.value; if (!vp.key) drawPicker(); }
+        if (el.name !== 'text') drawAdds();
         keepDraft();
       }
     });
@@ -1610,11 +1949,46 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     const tellFriends = (kind, id) => { if (user) fb.setDoc(fb.doc(db, 'users', user.uid, 'notify_outbox', `altar_${kind}_${id}`), { app: 'altar', kind, id }).catch(() => {}); };
 
     const submits = {
+      circleForm: el => {
+        const name = el.elements.name.value.trim(), who = new FormData(el).getAll('who'), id = el.dataset.key || 'g' + uid6();
+        if (!name) return;
+        if (!who.length) { $('.error', el).textContent = 'Choose at least one friend.'; return; }
+        const before = circleOf(id);
+        savePriv({ circles: { [id]: { name, at: priv().circles[id]?.at || Date.now(), members: Object.fromEntries([...(before?.members || []).filter(m => !who.includes(m)).map(m => [m, DELETE]), ...who.map(m => [m, true])]) } } });
+        // Everyone now in the group can read what it was given, and anyone taken out no longer can.
+        if (user && before) for (const p of data.circled) if (p.circle === id) send(fb.updateDoc(refIn(id, p.id), { to: who }));
+        const back = circleBack;
+        circleBack = null;
+        if (back) prayerSheet(back.id ? findPrayer(back.id) : null, { ...back.values, circle: id });
+        else closeSheet();
+        keepDraft();
+        toast(before ? 'Saved' : 'Group created');
+      },
+      visitForm: async el => {
+        const v = visit, name = el.elements.name.value.trim(), button = $('[type=submit]', el);
+        button.disabled = true;
+        for (let tries = 0; ; tries++) {
+          try {
+            // A link holds 500 names. Taking a free numbered place keeps it from being flooded.
+            await fb.setDoc(fb.doc(db, 'prayer_links', v.id, 'prayed', String(Math.floor(Math.random() * 500))), { name, at: fb.serverTimestamp() });
+            break;
+          } catch (e) {
+            if (e?.code === 'permission-denied' && tries < 4) continue;
+            button.disabled = false;
+            if (e?.code === 'permission-denied') loadVisit(v.id); else toast(problem(e));
+            return;
+          }
+        }
+        if (visit !== v) return;
+        Object.assign(v, { status: 'done', name });
+        document.activeElement?.blur();
+        render(false); window.scrollTo(0, 0);
+      },
       updateForm: el => {
         const p = findPrayer(el.dataset.key), text = el.elements.text.value.trim();
         if (!p || !text) return;
         updatePrayer(p.id, { updates: [...updatesOf(p), { id: 'u' + uid6(), text, at: Date.now() }] });
-        tellFriends('update', p.id);
+        if (!isPrivate(p)) tellFriends('update', p.id);
         closeSheet(); toast('Update shared');
       },
       updateEdit: el => {
@@ -1626,8 +2000,9 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       answerForm: el => {
         const p = findPrayer(el.dataset.key), text = el.elements.text.value.trim();
         if (!p) return;
-        updatePrayer(p.id, { status: 'answered', ...(text ? { updates: [...updatesOf(p), { id: 'u' + uid6(), kind: 'answer', text, at: Date.now() }] } : {}) });
-        tellFriends('update', p.id);
+        endLink(p);
+        updatePrayer(p.id, { status: 'answered', answeredAt: Date.now(), ...(text ? { updates: [...updatesOf(p), { id: 'u' + uid6(), kind: 'answer', text, at: Date.now() }] } : {}) });
+        if (!isPrivate(p)) tellFriends('update', p.id);
         closeSheet(); toast('Marked answered. Thank God!');
       },
       sayVerseForm: () => {
@@ -1641,19 +2016,26 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         const editId = composer.id;
         const p = editId && findPrayer(editId);
         // Leave out what was never filled in, so a simple prayer is saved just as before.
-        for (const k of ['verse', 'date', 'time']) if (!v[k] && !p?.[k]) delete v[k];
+        for (const k of ['verse', 'date', 'time', 'circle']) if (!v[k] && !p?.[k]) delete v[k];
         // If saving is refused, bring the words back instead of losing them.
         const retry = () => setTimeout(() => {
           if (!editId) drafts.new = { ...v, about };
           if (user && !sheet.open) prayerSheet(p || null, { ...v, about });
         }, 300);
         if (editId) {
-          if (user) send(fb.updateDoc(prayerRef(editId), v), retry); else updatePrayer(editId, v);
+          const to = v.circle || '', from = p?.circle || '';
+          if (to === 'me') endLink(p, false);
+          else if (user && linkOn(p)) fb.updateDoc(fb.doc(db, 'prayer_links', linkOf(p).id), { title: v.title, details: v.details }).catch(() => {});
+          if (!user) updatePrayer(editId, v);
+          else if (!p) return;
+          else if (to === from) send(fb.updateDoc(prayerRef(editId), to && to !== 'me' ? { ...v, to: membersOf(to, p) } : v), retry);
+          else if (to && from && to !== 'me' && from !== 'me') send(fb.updateDoc(prayerRef(editId), { ...v, to: membersOf(to, p) }), retry);
+          else send(movePrayer(p, v).then(() => { if (from === 'me') tellFriends('prayer', editId); }), retry);
           if (about !== (priv().about[editId] || '')) savePriv({ about: { [editId]: about || DELETE } });
         } else {
-          const ref = user ? fb.doc(fb.collection(db, 'prayers')) : { id: 'mine' + uid6() };
+          const ref = user ? refIn(v.circle, fb.doc(fb.collection(db, 'prayers')).id) : { id: 'mine' + uid6() };
           if (!user) demoPrayers.push({ ...v, id: ref.id, authorUid: 'demo_me', authorName: 'You', status: 'active', amenCount: 0, comments: [], createdAt: Date.now() });
-          else send(fb.setDoc(ref, { ...v, authorUid: user.uid, authorEmail: myEmail(), authorName: myName(), status: 'active', amenCount: 0, comments: [], createdAt: Date.now() }).then(() => tellFriends('prayer', ref.id)), () => { if (about && user) savePriv({ about: { [ref.id]: DELETE } }); retry(); });
+          else send(fb.setDoc(ref, { ...v, ...(v.circle && v.circle !== 'me' ? { to: membersOf(v.circle) } : {}), authorUid: user.uid, authorEmail: myEmail(), authorName: myName(), status: 'active', amenCount: 0, comments: [], createdAt: Date.now() }).then(() => { if (v.circle !== 'me') tellFriends('prayer', ref.id); }), () => { if (about && user) savePriv({ about: { [ref.id]: DELETE } }); retry(); });
           if (about) savePriv({ about: { [ref.id]: about } });
           delete drafts.new;
           shelf = 'prayers';
@@ -1661,7 +2043,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         closeSheet();
         if (!editId) go('#/journal');
         refresh();
-        toast(editId ? 'Saved' : friends().length ? 'Shared with your friends' : 'Saved. Friends will see it once you connect.');
+        toast(editId ? 'Saved' : v.circle === 'me' ? 'Saved just for you' : v.circle ? `Shared with ${circleOf(v.circle)?.name || 'your group'}` : friends().length ? 'Shared with your friends' : 'Saved. Friends will see it once you connect.');
       },
       sayForm: () => {
         const input = $('#say'), text = input.value.trim(), pid = route.arg, verse = sayVerses[pid];
@@ -1752,8 +2134,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     takeHanded();
     route = parse();
     if (route.name === 'guide') route = { name: 'guides', arg: '' };
+    if (route.name === 'link') loadVisit(route.arg); else loadFirebase();
     render(false);
-    loadFirebase();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   </script>
 </body>
