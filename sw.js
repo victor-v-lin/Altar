@@ -1,5 +1,5 @@
 // Raise this whenever a file in ASSETS changes.
-const CACHE = 'altar-v8';
+const CACHE = 'altar-v9';
 const SDK_CACHE = 'altar-sdk-13.5.1';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/'; // Same version as in index.html.
 const BIBLE_CACHE = 'altar-bible-1'; // Raise when Cedar's Bible text changes.

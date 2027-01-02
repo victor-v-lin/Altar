@@ -284,12 +284,55 @@ legend { padding: 0; font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
 .step .try { margin-top: 20px; font-size: 1.12rem; }
 .guide .btn.round2 { width: 54px; min-height: 54px; padding: 0; flex: none; }
 .guide .pair .btn { min-height: 54px; }
+
+/* ===== vLin Labs wide screens: on a computer the tabs become a side menu and pages use the extra width. The same block is in Cedar, Altar, Deeper, FirstIndex, Brief and Lambfold. Phones and small windows never use it. ===== */
+.rail, .pane { display: none; }
+@media (min-width: 960px) and (min-height: 501px) {
+  body { --rail: 224px; --left: var(--rail); padding-left: var(--left); }
+  .rail { position: fixed; z-index: 20; inset: 0 auto 0 0; width: var(--rail); padding: 26px 14px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; background: var(--bg); border-right: 1px solid var(--line); }
+  .rail .who { display: flex; align-items: center; gap: 12px; padding: 0 8px 22px; font: 700 1.25rem/1.2 var(--serif); letter-spacing: -.01em; }
+  .rail .logo { width: 40px; height: 40px; border-radius: 12px; }
+  .rail a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 16px; border-radius: 99px; text-decoration: none; color: var(--muted); font-size: 1rem; font-weight: 600; transition: background-color .2s ease; }
+  .rail a[aria-current] { background: var(--accent-soft); color: var(--accent); }
+  .rail .count { position: static; margin-left: auto; }
+  .dock.tabs, .head .brand { display: none; }
+  .dock, .toast { left: calc(50% + var(--left) / 2); }
+  #app { max-width: 1060px; padding: 42px 40px 64px; }
+  #app.read { max-width: 760px; padding-bottom: 130px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+  .cols > div > h2:first-child, .cols > div > .headline:first-child, .cols > div > .two:first-child { margin-top: 0; }
+  .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px 16px; }
+  .rows > * { grid-column: 1 / -1; }
+  .rows > :is(.row, .item) { grid-column: auto; margin-top: 0; }
+  .rows > h2 { margin: 14px 2px 0; }
+  .rows > h2:first-child { margin-top: 0; }
+  .rows > .btn.wide { justify-self: center; width: auto; min-width: 280px; }
+  .chips + .rows { margin-top: 12px; }
+  dialog { inset: 0; margin: auto; width: calc(100% - 80px); max-width: 560px; height: fit-content; max-height: min(760px, 86dvh); border-radius: 28px; }
+  dialog .toast { left: 50%; }
+}
+@media (min-width: 960px) and (min-height: 501px) and (hover: hover) {
+  .rail a:not([aria-current]):hover { background: var(--soft); color: var(--text); }
+  a.row:hover, button.row:hover { background: color-mix(in srgb, var(--card), var(--accent) 5%); }
+}
+/* With more room still, the list stays open beside what you picked from it. */
+@media (min-width: 1200px) and (min-height: 501px) {
+  body.split { --left: calc(var(--rail) + 372px); }
+  .split .pane { display: block; position: fixed; z-index: 15; inset: 0 auto 0 var(--rail); width: 372px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 42px 18px 40px; border-right: 1px solid var(--line); }
+  .pane .rows { display: block; }
+  .pane .rows > .row + .row { margin-top: 10px; }
+  .pane .rows > h2 { margin: 26px 2px 10px; }
+  .pane .row[aria-current] { box-shadow: inset 0 0 0 2px var(--accent); }
+}
+/* ===== end of vLin Labs wide screens ===== */
   </style>
   <script src="bible.js?v=1"></script>
 </head>
 <body>
   <main id="app"></main>
   <nav id="dock" class="dock" aria-label="Main"></nav>
+  <nav id="rail" class="rail" aria-label="Main"></nav>
+  <aside id="pane" class="pane"></aside>
   <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <noscript><p style="padding:24px">Altar needs JavaScript to run.</p></noscript>
@@ -315,7 +358,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     const CATEGORIES = { Health: ['heart', ''], Family: ['home', 'sage'], Guidance: ['compass', 'blue'], Work: ['work', 'blue'], Gratitude: ['sun', 'gold'], Peace: ['leaf', 'sage'] };
 
     const $ = (sel, el = document) => el.querySelector(sel);
-    const app = $('#app'), dock = $('#dock'), sheet = $('#sheet');
+    const app = $('#app'), dock = $('#dock'), rail = $('#rail'), sheet = $('#sheet');
     const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const read = (key, fallback = '') => { try { return localStorage.getItem(key) ?? fallback; } catch (_) { return fallback; } };
     const write = (key, value) => { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch (_) {} };
@@ -945,6 +988,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <div class="brand"><img class="logo" src="icons/icon.svg?v=2" alt="" width="46" height="46" />Altar</div>
         </header>
         ${errorNotice()}
+        <div class="cols"><div>
         ${user ? '' : `<a class="row" href="#/signin" style="margin-bottom:14px"><span class="badge">${icon('user')}</span><span class="grow"><b>This is a preview</b><span class="sub">Sign in to pray with your own friends</span></span>${icon('next')}</a>`}
         ${data.incoming.length ? `<a class="row" href="#/friends" style="margin-bottom:14px"><span class="badge blue">${icon('group')}</span><span class="grow"><b>${esc(data.incoming[0].fromName || data.incoming[0].fromEmail)}${data.incoming.length > 1 ? ` and ${data.incoming.length - 1} more` : ''}</b><span class="sub">Wants to pray with you</span></span>${icon('next')}</a>` : ''}
         ${hero}
@@ -956,8 +1000,10 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
             <span class="check">${icon('check')}</span><span class="grow"><b>${esc(x.name)}</b></span>
             <span class="week" role="img" aria-label="${days.filter(d => x.history[d]).length} of the last 7 days">${days.map(d => `<i class="${x.history[d] ? 'on' : ''}"></i>`).join('')}</span>
           </button>`).join('') || `<button type="button" class="btn wide" data-action="habits">${icon('plus')} Add a habit</button>`}
+        </div><div>
         ${list.length ? `<h2>${waiting.length ? 'Also today' : 'Prayed today'}</h2>${list.map(friendRow).join('')}` : ''}
-        ${answered.length ? `<h2>Answered prayers</h2>${answered.map(friendRow).join('')}` : ''}`;
+        ${answered.length ? `<h2>Answered prayers</h2>${answered.map(friendRow).join('')}` : ''}
+        </div></div>`;
     }
 
     /* ---------- one prayer ---------- */
@@ -1003,11 +1049,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <button type="button" class="round" data-action="${isNotes ? 'newNote' : 'newPrayer'}" aria-label="${isNotes ? 'New note' : 'New prayer'}">${icon('plus')}</button>
         </header>
         <div style="margin-bottom:14px">${seg('shelf', shelf, [['prayers', 'My prayers'], ['notes', 'Notes']], 'Journal')}</div>
-        ${isNotes ? notes.map(n => `<a class="row" href="#/note/${encodeURIComponent(n.id)}"><span class="badge blue">${icon('note')}</span>
+        <div class="rows">${isNotes ? notes.map(n => `<a class="row" href="#/note/${encodeURIComponent(n.id)}"><span class="badge blue">${icon('note')}</span>
             <span class="grow"><b class="clip">${esc(n.title || n.body.trim().split('\n')[0] || 'Note')}</b><span class="sub clip">${esc(dotted([ago(n.at), n.title ? n.body : '']))}</span></span>${icon('next')}</a>`).join('')
             || `<div class="empty">${icon('note')}<p>Write a reflection, a verse or something you’re thankful for.</p></div><button type="button" class="btn primary wide" data-action="newNote">${icon('plus')} New note</button>`
           : `${active.map(myRow).join('') || `<div class="empty">${icon('flame')}<p>What can your friends pray for?</p></div><button type="button" class="btn primary wide" data-action="newPrayer">${icon('plus')} New prayer</button>`}
-            ${answered.length ? `<h2>Answered</h2>${answered.map(myRow).join('')}` : ''}`}`;
+            ${answered.length ? `<h2>Answered</h2>${answered.map(myRow).join('')}` : ''}`}</div>`;
     }
 
     let editing = null, noteTimer = 0;
@@ -1042,11 +1088,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <div class="pair"><button type="button" class="btn small" data-action="endInvite">Not now</button><button type="button" class="btn small primary" data-action="takeInvite">Connect</button></div></section>` : ''}
         ${data.incoming.map(r => `<section class="card stack" style="margin-bottom:14px"><div class="author">${avatar(r.fromName || r.fromEmail)}<span style="min-width:0"><b class="clip">${esc(r.fromName || r.fromEmail)}</b><span class="sub clip">${esc(r.fromEmail)}</span></span></div>
           <div class="pair"><button type="button" class="btn small" data-action="decline" data-value="${esc(r.id)}">Decline</button><button type="button" class="btn small primary" data-action="accept" data-value="${esc(r.id)}">Accept</button></div></section>`).join('')}
-        ${list.map(f => {
+        <div class="rows">${list.map(f => {
           const open = friendPrayers().filter(p => p.authorUid === f.uid && p.status !== 'answered').length;
           return `<a class="row" href="#/friend/${encodeURIComponent(f.uid)}">${avatar(f.displayName || f.email, f.photoURL)}<span class="grow"><b class="clip">${esc(f.displayName || f.email)}</b><span class="sub">${open ? plural(open, 'open request') : 'No open requests'}</span></span>${icon('next')}</a>`;
         }).join('') || (locked ? '' : `<div class="empty">${icon('group')}<p>Add someone by email, or send them your invite link.</p></div>`)}
-        ${data.outgoing.length ? `<h2>Waiting for a reply</h2>${data.outgoing.map(r => `<div class="row">${avatar(r.toName || r.toEmail)}<span class="grow"><b class="clip">${esc(r.toName || r.toEmail)}</b><span class="sub clip">${esc(r.toEmail)}</span></span><button type="button" class="link" data-action="cancelRequest" data-value="${esc(r.id)}">Cancel</button></div>`).join('')}` : ''}
+        ${data.outgoing.length ? `<h2>Waiting for a reply</h2>${data.outgoing.map(r => `<div class="row">${avatar(r.toName || r.toEmail)}<span class="grow"><b class="clip">${esc(r.toName || r.toEmail)}</b><span class="sub clip">${esc(r.toEmail)}</span></span><button type="button" class="link" data-action="cancelRequest" data-value="${esc(r.id)}">Cancel</button></div>`).join('')}` : ''}</div>
         ${locked ? '' : `<button type="button" class="btn wide" style="margin-top:16px" data-action="shareInvite">${icon('share')} Share invite link</button>`}`;
     }
     function friend() {
@@ -1081,6 +1127,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       const iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
       return `
         <header class="head"><div><h1>Me</h1><p class="sub">Progress and settings</p></div></header>
+        <div class="cols"><div>
         <div class="stats">
           <div><b>${week}</b><span>This week</span></div>
           <div><b>${myPrayers().filter(p => p.status === 'answered').length}</b><span>Answered</span></div>
@@ -1096,6 +1143,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <div class="setting"><span>Bible</span>${seg('bible', look.bible, [['bsb', 'Berean'], ['cuv', '和合本']], 'Bible version')}</div>
         </section>
         ${iphone ? '<h2>Add to your Home Screen</h2><section class="card"><p class="sub">In Safari, tap Share, then Add to Home Screen. Altar opens full screen like an app.</p></section>' : ''}
+        </div><div>
         <h2>Help us improve</h2>
     <section class="card stack"><p class="sub">Have ideas to make the app better? Share your feedback and contact us at <a href="mailto:${VLIN_LABS.email}?subject=Altar%20feedback">${VLIN_LABS.email}</a></p><a class="btn wide" href="mailto:${VLIN_LABS.email}?subject=Altar%20feedback">Share feedback</a></section>
     <h2>More from vLin Labs</h2>
@@ -1108,6 +1156,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <p class="sub">Altar is designed to support your personal prayer and reflection time. It is not a substitute for professional medical, mental health, or pastoral counseling.</p></div></details>
         <section class="card support"><h2>Support Altar</h2><p>Altar is free to use. If it has helped you, a gift of any size helps us keep making it better.</p>
           <a class="btn primary" href="${VLIN_SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> Support on Venmo</a><a class="btn" href="${VLIN_SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
+        </div></div>
         <p class="foot"><img class="logo" src="icons/icon.svg?v=2" alt="" width="26" height="26" />Altar by vLin Labs, © 2026</p>`;
     }
 
@@ -1205,8 +1254,42 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <button type="button" class="main" data-action="amen" aria-pressed="${done}">${icon(done ? 'check' : 'flame')} ${done ? 'Prayed today' : 'Amen'}</button>
           <button type="button" class="side" data-action="encourage">${icon('chat')}<span>Encourage</span></button>`;
       }
-      const current = { note: 'journal', signin: 'me', friend: 'friends', guides: 'pray', prayer: p && isMine(p) ? 'journal' : 'pray' }[route.name] || route.name;
+      return tabLinks();
+    }
+    function tabLinks() {
+      const p = route.name === 'prayer' && !booting() && findPrayer(route.arg);
+      const current = { note: 'journal', signin: 'me', friend: 'friends', guides: 'pray', guide: 'pray', prayer: p && isMine(p) ? 'journal' : 'pray' }[route.name] || route.name;
       return TABS.map(([id, label, i]) => `<a href="#/${id}"${id === current ? ' aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'friends' && data.incoming.length ? `<span class="count" aria-label="${plural(data.incoming.length, 'request')}">${data.incoming.length}</span>` : ''}</a>`).join('');
+    }
+    function requests() {
+      const waiting = queue(), rest = friendPrayers().filter(p => !waiting.includes(p));
+      return `<header class="head"><div><h1>Requests</h1><p class="sub">${waiting.length ? `${waiting.length} waiting today` : 'You’ve prayed for everyone today'}</p></div></header>${waiting.map(friendRow).join('')}${rest.length ? `<h2>Already prayed for</h2>${rest.map(friendRow).join('')}` : ''}`;
+    }
+
+    // On a wide screen, the list stays open beside what was picked from it.
+    const pane = $('#pane'), roomy = matchMedia('(min-width: 1200px) and (min-height: 501px)');
+    let paneHtml = '', paneAt = '';
+    function drawPane() {
+      const html = roomy.matches && !stranded() && !booting() && { note: journal, friend: friendsScreen, prayer: () => { const p = findPrayer(route.arg); return p && (isMine(p) ? journal : requests)(); } }[route.name]?.() || '';
+      document.body.classList.toggle('split', Boolean(html));
+      if (html !== paneHtml) { const y = pane.scrollTop; pane.innerHTML = paneHtml = html; pane.scrollTop = y; }
+      markPane();
+    }
+    function markPane() {
+      pane.querySelectorAll('.row').forEach(a => a.hash === location.hash ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+      if (paneAt === location.hash) return;
+      paneAt = location.hash;
+      const row = $('.row[aria-current]', pane);
+      if (!row) return;
+      const r = row.getBoundingClientRect();
+      if (r.top < 20 || r.bottom > innerHeight - 20) pane.scrollTop += r.top - innerHeight / 3;
+    }
+    roomy.addEventListener('change', () => drawPane());
+    function drawRail() {
+      dock.classList.toggle('tabs', Boolean($('a', dock)));
+      const html = `<div class="who"><img class="logo" src="icons/icon.svg?v=2" alt="" width="40" height="40" />Altar</div>${tabLinks()}`;
+      if (rail.innerHTML !== html) rail.innerHTML = html;
+      drawPane();
     }
     const screenHtml = () => stranded() && !['me', 'signin'].includes(route.name) ? offlineScreen() : booting() && route.name !== 'signin' ? skeleton() : SCREENS[route.name]();
 
@@ -1220,6 +1303,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (open && $('details', app)) $('details', app).open = true;
       paintedDock = dockHtml();
       dock.innerHTML = paintedDock;
+      app.classList.toggle('read', ['prayer', 'note', 'friend', 'guides', 'guide', 'signin'].includes(route.name));
+      drawRail();
       if (keepScroll) window.scrollTo(0, y);
     }
     // New data arrived. Never replace a field someone is using, and skip the work when nothing changed.
@@ -1237,6 +1322,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           const bar = dockHtml();
           if (bar !== paintedDock) { paintedDock = bar; dock.innerHTML = bar; }
         } else if (screenHtml() !== painted || dockHtml() !== paintedDock) render();
+        drawRail();
       });
     }
 
@@ -1250,6 +1336,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (route.name !== 'guide') walk = null;
       if (route.name === 'note' && newNote === route.arg) editing = { id: newNote, title: '', body: '', dirty: false };
       newNote = '';
+      if (['note', 'prayer'].includes(route.name)) shelf = route.name === 'note' ? 'notes' : 'prayers'; // The list beside it, and the one Back returns to.
       if (route.name !== 'signin') form.mode = 'in';
       render(false);
       app.classList.remove('enter');
@@ -1471,7 +1558,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       const el = e.target.closest('[data-action]');
       if (el) { actions[el.dataset.action]?.(el.dataset.value); return; }
       // Tapping the tab you are already on scrolls to the top.
-      const tab = e.target.closest('.dock a[aria-current]');
+      const tab = e.target.closest('.dock a[aria-current], .rail a[aria-current]');
       if (tab && tab.hash === location.hash) window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
