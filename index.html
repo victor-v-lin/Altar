@@ -1297,6 +1297,27 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
     const screenHtml = () => stranded() && !['me', 'signin'].includes(route.name) ? offlineScreen() : booting() && route.name !== 'signin' ? skeleton() : SCREENS[route.name]();
 
+    // Deeper can hand over a line to pray about: #/new/<note>/<who>. It opens as a new prayer with the line in the
+    // private note, so friends see nothing until the person writes a title and shares it.
+    let handed = '';
+    function takeHanded() {
+      const m = location.hash.match(/^#\/new\/([^/]*)\/?([^/]*)$/);
+      if (!m) return;
+      const read = v => { try { return decodeURIComponent(v).trim(); } catch (_) { return ''; } };
+      const note = read(m[1]).slice(0, 500), who = read(m[2]).slice(0, 60);
+      history.replaceState(history.state, '', location.pathname + location.search + '#/journal');
+      if (!note) return;
+      drafts.new = { title: '', details: '', category: 'Peace', urgent: false, about: who ? `${who}: ${note}` : note, verse: '', date: '', time: '' };
+      handed = 'new';
+    }
+    function openHanded() {
+      if (!handed || booting() || route.name === 'signin') return;
+      if (user) { handed = ''; prayerSheet(); return; }
+      if (authStatus !== 'ready' || handed === 'asked') return;
+      handed = 'asked'; // The prayer waits here and opens after signing in.
+      needsAccount('Sign in to add this prayer');
+    }
+
     let painted = '', paintedDock = '';
     function render(keepScroll = true) {
       const y = window.scrollY, open = keepScroll && $('details', app)?.open;
@@ -1310,6 +1331,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       app.classList.toggle('read', ['prayer', 'note', 'friend', 'guides', 'guide', 'signin'].includes(route.name));
       drawRail();
       if (keepScroll) window.scrollTo(0, y);
+      openHanded();
     }
     // New data arrived. Never replace a field someone is using, and skip the work when nothing changed.
     let queued = false;
@@ -1719,6 +1741,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     depth = history.state?.depth || 0;
     if (history.state?.depth === undefined) history.replaceState({ depth: 0 }, '');
     window.addEventListener('hashchange', () => {
+      takeHanded();
       const back = history.state?.depth !== undefined;
       if (!back) history.replaceState({ depth: replacing ? depth : depth + 1 }, '');
       replacing = false;
@@ -1726,6 +1749,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       navigate(back);
     });
     if (inviteBy && !location.hash) location.replace('#/friends');
+    takeHanded();
     route = parse();
     if (route.name === 'guide') route = { name: 'guides', arg: '' };
     render(false);
