@@ -370,6 +370,7 @@ body.outside .rail { display: none; }
   </style>
   <script src="bible.js?v=1"></script>
   <script src="notify.js?v=1" data-app="altar"></script>
+  <script src="lock.js?v=1" data-app="altar"></script>
 </head>
 <body>
   <main id="app"></main>
@@ -548,7 +549,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     const myEmail = () => (user?.email || '').trim().toLowerCase();
     const friends = () => user ? data.friends.map(id => data.profiles.get(id) || { uid: id, email: '', displayName: data.subs.get(id)?.list?.[0]?.authorName || 'Friend' }) : DEMO_FRIENDS;
     const once = list => [...new Map(list.map(p => [p.id, p])).values()]; // A prayer on its way from one place to another is briefly in both.
-    const friendPrayers = () => (user ? once([...data.subs.values()].flatMap(s => s.list || []).map(p => ({ ...p, circle: '' })).concat(data.given.filter(p => data.friends.includes(p.authorUid)).map(p => ({ ...p, circle: '', few: true })))) : demoPrayers.filter(p => p.authorUid !== 'demo_me'))
+    const friendPrayers = () => (user ? once([...data.subs.values()].flatMap(s => s.list || []).map(p => ({ ...p, circle: '' })).concat(data.given.filter(p => data.friends.includes(p.authorUid)).map(p => ({ ...p, circle: '', few: true })))).filter(p => !p.shut) : demoPrayers.filter(p => p.authorUid !== 'demo_me'))
       .sort((a, b) => isToday(b) - isToday(a) || Boolean(b.urgent) - Boolean(a.urgent) || (b.createdAt || 0) - (a.createdAt || 0));
     const myPrayers = () => (user ? once([...data.mine.map(p => ({ ...p, circle: '' })), ...data.circled, ...data.solo.map(p => ({ ...p, circle: 'me' }))]) : demoPrayers.filter(p => p.authorUid === 'demo_me')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     // What to pray for today: friends' requests, and your own that nobody else sees.
@@ -613,7 +614,9 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     const LINK_DAYS = 7;
     const linkOf = p => priv().links[p?.id];
     const linkOn = p => linkOf(p)?.ends > Date.now() && p.status !== 'answered' && !isPrivate(p);
-    const linkUrl = p => `${location.origin}${location.pathname}#/link/${linkOf(p).id}`;
+    // The key is the last part, after the #, which browsers never send to a server.
+    const linkUrl = p => `${location.origin}${location.pathname}#/link/${linkOf(p).id}${linkOf(p).key ? '/' + linkOf(p).key : ''}`;
+    const packLink = async (id, key, p) => ({ name: 'A friend', title: 'Locked', details: await VLock.shut(key, 'altar/link/' + id, { n: linkName(), t: p.title, d: p.details || '' }, 128) });
     // Groups and links need the newest Firestore rules. Until those are published, Altar doesn't offer them.
     const groupsOn = () => !user || data.groups;
     const shortDay = ts => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -637,23 +640,143 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
     // Firestore shows changes at once and sends them when it can, so nothing here waits for the network.
     const send = (work, undo) => work.catch(e => { toast(problem(e)); undo?.(); });
+    // Your own notes, habits, groups and marks. Each value is locked on this device, and stored under a name that only
+    // your key can make, so the account shows neither what it says nor what it is: privateState.v3 { hidden name: locked value }.
+    let privQueue = Promise.resolve();
+    const leaves = (v, path = [], out = []) => { if (isMap(v)) for (const [k, x] of Object.entries(v)) leaves(x, [...path, k], out); else if (v !== undefined) out.push([path, v]); return out; };
+    const lockLeaves = async list => Object.fromEntries(await Promise.all(list.map(async ([path, v]) => { const name = await VLock.hide(JSON.stringify(path)); return [name, fb.Bytes.fromUint8Array(await VLock.seal('altar/' + name, { p: path, v }, 64))]; })));
     function savePriv(patch) {
-      if (user) send(fb.setDoc(fb.doc(db, 'users', user.uid), { privateState: { v2: withDeletes(patch) }, updatedAt: Date.now() }, { merge: true }));
-      else { mergeInto(demoPriv, patch); refresh(); }
+      if (!user) { mergeInto(demoPriv, patch); refresh(); return; }
+      if (!VLock.isOpen) return;
+      const gone = [], kept = [];
+      (function walk(v, path, was) {
+        for (const [k, x] of Object.entries(v)) {
+          const at = [...path, k], old = isMap(was) ? was[k] : undefined;
+          if (x === DELETE) gone.push(...(isMap(old) ? leaves(old, at).map(l => l[0]) : [at]));
+          else if (isMap(x)) walk(x, at, old);
+          else kept.push([at, x]);
+        }
+      })(patch, [], data.priv);
+      mergeInto(data.priv, patch); // Shown at once; the locked copy follows.
+      const me = user.uid;
+      privQueue = privQueue.then(async () => {
+        const v3 = await lockLeaves(kept);
+        for (const path of gone) v3[await VLock.hide(JSON.stringify(path))] = fb.deleteField();
+        if (user?.uid === me) send(fb.setDoc(fb.doc(db, 'users', me), { privateState: { v3, kid: VLock.kid }, updatedAt: Date.now() }, { merge: true }));
+      }).catch(e => toast(problem(e)));
     }
+    const seenLeaves = new Map();
+    async function openLeaves(v3) {
+      const out = {};
+      await Promise.all(Object.entries(v3 || {}).map(async ([name, bytes]) => {
+        const key = name + bytes.toBase64();
+        if (!seenLeaves.has(key)) seenLeaves.set(key, VLock.unseal('altar/' + name, bytes.toUint8Array()).catch(() => null));
+        const leaf = await seenLeaves.get(key);
+        if (!leaf || !Array.isArray(leaf.p) || leaf.p.some(k => ['__proto__', 'constructor', 'prototype'].includes(k))) return;
+        mergeInto(out, leaf.p.reduceRight((v, k) => ({ [k]: v }), leaf.v));
+      }));
+      return out;
+    }
+
+    /* ---------- locked prayers ----------
+       A prayer's words are locked with a key of its own (e). That key is handed to its author and to each friend it is
+       shared with, locked so only that person can open it (k: { uid: key }, by: the author's public key). Encouragements
+       are locked with the same key. What stays readable: who wrote it and when, who may see it, whether it is answered,
+       how many people prayed, and who left encouragements and when. */
+    const KEY = Symbol('key'), SECRET = ['title', 'details', 'category', 'urgent', 'updates', 'verse', 'date', 'time'], HIDDEN = { title: 'Locked', details: '' };
+    const OPEN_FIELDS = ['authorUid', 'authorEmail', 'authorName', 'status', 'answeredAt', 'amenCount', 'createdAt', 'newsAt'];
+    const pickFrom = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
+    const placeOf = id => 'altar/prayer/' + id, isShut = v => String(v || '').startsWith('v1.');
+    const seenText = new Map(), rawSay = new WeakMap();
+    const openText = (key, where, v) => { const k = where + v; if (!seenText.has(k)) seenText.set(k, VLock.open(key, where, v)); return seenText.get(k); };
+    async function openSay(key, id, c) {
+      if (!isShut(c.text)) { rawSay.set(c, c); return c; }
+      const inside = await openText(key, placeOf(id) + '/say', c.text), out = { ...c, text: inside ? inside.t : 'This one can’t be opened.', ...(inside?.v ? { verse: inside.v } : {}) };
+      rawSay.set(out, c);
+      return out;
+    }
+    const shutSay = async (key, id, { text, verse, ...rest }) => ({ ...rest, text: await VLock.shut(key, placeOf(id) + '/say', { t: text, ...(verse ? { v: verse } : {}) }) });
+    async function openPrayer(raw) {
+      if (!raw.e) return { ...raw, bare: true }; // From before the lock. Its author's Altar locks it.
+      const mine = raw.k?.[user?.uid], key = mine ? await VLock.take(raw.by, mine, placeOf(raw.id)) : null, inside = key && await openText(key, placeOf(raw.id), raw.e);
+      if (!inside) return { ...raw, title: 'Locked with an old recovery code', details: '', comments: [], shut: true };
+      return { ...raw, ...inside, comments: await Promise.all((raw.comments || []).map(c => openSay(key, raw.id, c))), [KEY]: key };
+    }
+    const audienceOf = (circle, to) => circle === 'me' ? [] : circle ? to || [] : data.friends;
+    async function keysFor(key, id, uids) {
+      const k = { [user.uid]: await VLock.give(VLock.pub, key, placeOf(id)) };
+      await Promise.all(uids.map(async uid => { const pub = await VLock.pubOf(uid); if (pub) k[uid] = await VLock.give(pub, key, placeOf(id)); }));
+      return k;
+    }
+    async function packPrayer(id, p, circle, to) {
+      const key = VLock.newKey();
+      return { ...pickFrom(p, OPEN_FIELDS), ...HIDDEN, ...(circle ? { circle } : {}), ...(circle && circle !== 'me' ? { to } : {}), by: VLock.pub, k: await keysFor(key, id, audienceOf(circle, to)),
+        e: await VLock.shut(key, placeOf(id), pickFrom(p, SECRET), 128), comments: await Promise.all((p.comments || []).map(c => shutSay(key, id, c))) };
+    }
+    // Changes your own prayer. "to" is given when who sees it changes within a group.
+    async function changePrayer(p, change, to) {
+      if (p.shut) return;
+      if (!p[KEY]) { await lockOld(p); p = { ...p, [KEY]: null }; }
+      const ref = refIn(p.few ? 'few' : p.circle, p.id);
+      let key = p[KEY];
+      if (!key) { const now = await openPrayer({ ...(await fb.getDoc(ref)).data(), id: p.id }); key = now[KEY]; if (!key) throw { code: 'not-found' }; }
+      const patch = { ...pickFrom(change, ['status', 'answeredAt', 'circle']) };
+      if (SECRET.some(k => k in change)) patch.e = await VLock.shut(key, placeOf(p.id), pickFrom({ ...p, ...change }, SECRET), 128);
+      if (change.updates && change.updates.length >= (p.updates || []).length) patch.newsAt = Date.now(); // For notifications: that there is news, not what it says.
+      if (to) {
+        patch.to = to;
+        const k = await keysFor(key, p.id, to.filter(uid => !p.k?.[uid]));
+        for (const [uid, v] of Object.entries(k)) if (uid !== user.uid) patch['k.' + uid] = v;
+        for (const uid of Object.keys(p.k || {})) if (uid !== user.uid && !to.includes(uid)) patch['k.' + uid] = fb.deleteField();
+      }
+      await fb.updateDoc(ref, patch);
+    }
+    // Locks one of your own prayers from before the lock, with its encouragements.
+    async function lockOld(p) {
+      const ref = refIn(p.few ? 'few' : p.circle, p.id);
+      await fb.runTransaction(db, async tx => {
+        const raw = (await tx.get(ref)).data();
+        if (raw && !raw.e) tx.set(ref, await packPrayer(p.id, raw, p.circle || '', raw.to));
+      });
+    }
+    // Keeps your own prayers in order: locks old ones, and hands the key to friends who have set up their lock since.
+    let tending = false, tendAgain = false;
+    async function tend() {
+      if (!user || !VLock.isOpen || !navigator.onLine || Object.values(data.loaded).includes(false) || (user.emailVerified && !data.sure)) return;
+      if (tending) { tendAgain = true; return; }
+      tending = true;
+      const d = data;
+      try {
+        for (const p of [...d.mine.map(p => ({ ...p, circle: '' })), ...d.circled, ...d.solo.map(p => ({ ...p, circle: 'me' }))]) {
+          if (d !== data) break;
+          if (p.shut) continue;
+          if (p.bare) { await lockOld(p); continue; }
+          const patch = {};
+          for (const uid of audienceOf(p.circle, p.to)) { const pub = await VLock.pubOf(uid); if (pub && !(p.k[uid] && await VLock.fits(pub, p.k[uid]))) patch['k.' + uid] = await VLock.give(pub, p[KEY], placeOf(p.id)); }
+          if (Object.keys(patch).length) await fb.updateDoc(refIn(p.circle, p.id), patch);
+          if (p.comments.some(c => !isShut(rawSay.get(c)?.text))) await fb.runTransaction(db, async tx => {
+            const ref = refIn(p.circle, p.id), list = (await tx.get(ref)).data()?.comments || [];
+            tx.update(ref, { comments: await Promise.all(list.map(c => isShut(c.text) ? c : shutSay(p[KEY], p.id, c))) });
+          });
+        }
+      } catch (e) { console.warn('Altar lock:', e?.code || e?.name); }
+      tending = false;
+      if (tendAgain) { tendAgain = false; setTimeout(tend, 1000); }
+    }
+    let tendTimer = 0;
+    const tendSoon = () => { clearTimeout(tendTimer); tendTimer = setTimeout(tend, 1500); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tendSoon(); });
     // All friends: prayers. One group: circle_prayers, where "to" lists who may read it. Only me: inside your own account.
     const refIn = (circle, id) => circle === 'me' ? fb.doc(db, 'users', user.uid, 'private_prayers', id) : fb.doc(db, circle ? 'circle_prayers' : 'prayers', id);
     const prayerRef = id => { const p = findPrayer(id); return refIn(p?.few ? 'few' : p?.circle, id); };
     const membersOf = (circle, p) => circleOf(circle)?.members || (p?.circle === circle && p.to) || [];
     // Changing who sees a prayer moves it. Both halves happen together or not at all.
-    function movePrayer(p, v) {
-      const { id, few, circle: from, to, text, ...kept } = p, circle = v.circle || '';
-      const doc = { ...kept, ...v, ...(from === 'me' ? { amenCount: 0, comments: [] } : {}) };
-      delete doc.circle;
-      if (circle && circle !== 'me') Object.assign(doc, { circle, to: membersOf(circle, p) });
+    async function movePrayer(p, v) {
+      const { id, circle: from } = p, circle = v.circle || '', to = circle && circle !== 'me' ? membersOf(circle, p) : undefined;
+      const doc = await packPrayer(id, { ...p, ...v, ...(from === 'me' ? { amenCount: 0, comments: [] } : {}) }, circle, to);
       const batch = fb.writeBatch(db);
-      batch.set(refIn(circle, id), Object.fromEntries(Object.entries(doc).filter(([, x]) => x !== undefined)));
-      batch.delete(refIn(from, id));
+      batch.set(refIn(circle, id), doc);
+      batch.delete(refIn(p.few ? 'few' : from, id));
       return batch.commit();
     }
     // Someone who is no longer a friend stops being able to read what was shared with a group.
@@ -662,7 +785,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       for (const p of data.circled) if (p.to?.some(uid => !data.friends.includes(uid))) fb.updateDoc(refIn(p.circle || 'few', p.id), { to: p.to.filter(uid => data.friends.includes(uid)) }).catch(() => {});
     }
     function updatePrayer(id, change) {
-      if (user) return send(fb.updateDoc(prayerRef(id), change));
+      if (user) return send(changePrayer(findPrayer(id), change));
       Object.assign(demoPrayers.find(p => p.id === id) || {}, change);
       refresh();
     }
@@ -682,8 +805,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     async function changeSay(pid, change) {
       if (!user) { const p = findPrayer(pid); p.comments = change(p.comments || []); return; }
       await fb.runTransaction(db, async tx => {
-        const snap = await tx.get(prayerRef(pid));
-        if (snap.exists()) tx.update(prayerRef(pid), { comments: change(snap.data().comments || []) });
+        const snap = await tx.get(prayerRef(pid)), key = findPrayer(pid)?.[KEY];
+        if (!snap.exists() || !key) return;
+        // Ones that didn't change go back exactly as they were, which the rules check.
+        const next = change(await Promise.all((snap.data().comments || []).map(c => openSay(key, pid, c))));
+        tx.update(prayerRef(pid), { comments: await Promise.all(next.map(c => rawSay.get(c) || shutSay(key, pid, c))) });
       });
     }
 
@@ -701,58 +827,62 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       const failed = part => e => { if (!current()) return; if (part) d.loaded[part] = true; problem(e); d.error = e.code || 'error'; refresh(); };
       const rows = snap => snap.docs.map(x => ({ ...x.data(), id: x.id }));
       const watch = { includeMetadataChanges: true };
+      // Opens what arrived, and only ever shows the newest.
+      const opened = apply => { let turn = 0; return async snap => { const n = ++turn, list = await Promise.all(rows(snap).map(openPrayer)); if (n === turn && current()) { apply(list, snap); tendSoon(); } }; };
+      let privTurn = 0;
 
-      stops.push(onSnapshot(doc(db, 'users', uid), watch, snap => {
+      stops.push(onSnapshot(doc(db, 'users', uid), watch, async snap => {
         if (!current()) return;
-        const saved = snap.data()?.privateState;
-        const fresh = !snap.metadata.fromCache;
-        let old = saved;
+        const turn = ++privTurn, saved = snap.data()?.privateState, fresh = !snap.metadata.fromCache, orphan = saved?.v3 && saved.kid !== VLock.kid;
+        // Anything besides v3 is from before the lock and still readable.
+        const oldKeys = Object.keys(saved || {}).filter(k => !['v3', 'kid'].includes(k));
+        let old = oldKeys.length ? saved : null;
         if (!saved) { try { const local = JSON.parse(read('altar_live_v1', 'null')); if (local?.ownerUid === uid) old = local; } catch (_) {} }
-        if (saved?.v2?.moved || !old) d.priv = cleanPriv(saved?.v2);
-        else {
-          const merged = mergeInto(fromOldFormat(old), saved?.v2 || {});
-          d.priv = cleanPriv(merged);
-          // Move once, and only from what the server really has.
-          if (fresh && !snap.metadata.hasPendingWrites) send(setDoc(doc(db, 'users', uid), { privateState: { v2: { ...cleanPriv(merged), moved: true } }, updatedAt: Date.now() }, { merge: true }));
-        }
-        if (fresh && saved?.v2?.moved) {
-          write('altar_live_v1', null);
+        const before = old ? cleanPriv(old.v2?.moved ? old.v2 : mergeInto(fromOldFormat(old), old.v2 || {})) : null;
+        const now = orphan ? {} : await openLeaves(saved?.v3);
+        if (turn !== privTurn || !current()) return;
+        const all = mergeInto(before ? structuredClone(before) : {}, now);
+        d.priv = cleanPriv(all);
+        // Lock it once, and only from what the server really has.
+        if (fresh && !snap.metadata.hasPendingWrites && (old || orphan)) {
+          const v3 = await lockLeaves(leaves(before ? cleanPriv(all) : {}));
+          if (!current()) return;
+          const ref = doc(db, 'users', uid), gone = Object.fromEntries(oldKeys.map(k => ['privateState.' + k, fb.deleteField()]));
+          send((saved ? fb.updateDoc(ref, { ...gone, 'privateState.v3': orphan ? v3 : { ...saved.v3, ...v3 }, 'privateState.kid': VLock.kid, updatedAt: Date.now() }) : setDoc(ref, { privateState: { v3, kid: VLock.kid }, updatedAt: Date.now() }, { merge: true })).then(() => write('altar_live_v1', null)));
+        } else if (fresh && saved) {
           // Two months of daily prayers is plenty for the counts under Me.
           const limit = dayKey(60), stale = Object.keys(d.priv.prayed).filter(day => day < limit);
-          if (stale.length) savePriv({ prayed: Object.fromEntries(stale.map(day => [day, DELETE])) });
+          if (stale.length && !snap.metadata.hasPendingWrites) savePriv({ prayed: Object.fromEntries(stale.map(day => [day, DELETE])) });
         }
         d.cached = snap.metadata.fromCache;
         d.pending.priv = snap.metadata.hasPendingWrites;
         d.loaded.priv = true;
-        refresh();
+        refresh(); tendSoon();
       }, failed('priv')));
 
-      stops.push(onSnapshot(query(collection(db, 'prayers'), where('authorUid', '==', uid)), watch, snap => {
-        if (!current()) return;
-        d.mine = rows(snap);
+      stops.push(onSnapshot(query(collection(db, 'prayers'), where('authorUid', '==', uid)), watch, opened((list, snap) => {
+        d.mine = list;
         d.pending.mine = snap.metadata.hasPendingWrites;
         d.loaded.mine = true;
         refresh();
-      }, failed('mine')));
+      }), failed('mine')));
 
-      stops.push(onSnapshot(collection(db, 'users', uid, 'private_prayers'), watch, snap => {
-        if (!current()) return;
-        d.solo = rows(snap);
+      stops.push(onSnapshot(collection(db, 'users', uid, 'private_prayers'), watch, opened((list, snap) => {
+        d.solo = list;
         d.pending.solo = snap.metadata.hasPendingWrites;
         d.loaded.solo = true;
         refresh();
-      }, failed('solo')));
+      }), failed('solo')));
 
       // Refused only when the rules for groups aren't published yet. Everything else works without them.
-      const groups = (part, field, op) => stops.push(onSnapshot(query(collection(db, 'circle_prayers'), where(field, op, uid)), watch, snap => {
-        if (!current()) return;
-        d[part] = rows(snap);
+      const groups = (part, field, op) => stops.push(onSnapshot(query(collection(db, 'circle_prayers'), where(field, op, uid)), watch, opened((list, snap) => {
+        d[part] = list;
         d.pending[part] = snap.metadata.hasPendingWrites;
         d.loaded[part] = true;
         if (!snap.metadata.fromCache && !d.groups) { d.groups = true; write('altar_groups', '1'); }
         if (part === 'circled') pruneShares();
         refresh();
-      }, e => {
+      }), e => {
         if (e?.code !== 'permission-denied') { failed(part)(e); return; }
         if (!current()) return;
         d.loaded[part] = true; d[part] = [];
@@ -776,14 +906,13 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           if (d.subs.has(id)) continue;
           const sub = { list: null, stop: null };
           d.subs.set(id, sub);
-          sub.stop = onSnapshot(query(collection(db, 'prayers'), where('authorUid', '==', id)), list => {
-            if (!current()) return;
-            sub.list = rows(list);
+          sub.stop = onSnapshot(query(collection(db, 'prayers'), where('authorUid', '==', id)), opened(list => {
+            sub.list = list;
             refresh();
-          }, e => { sub.list ||= []; failed()(e); });
+          }), e => { sub.list ||= []; failed()(e); });
         }
         d.loaded.friends = true;
-        if (!snap.metadata.fromCache) { d.sure = true; pruneShares(); }
+        if (!snap.metadata.fromCache) { d.sure = true; pruneShares(); tendSoon(); }
         refresh();
       }, failed('friends')));
 
@@ -834,6 +963,13 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       })();
     }
 
+    VLock.onchange = s => {
+      if (!user) return;
+      if (s === 'open') { if (!stops.length) listen(); }
+      else { stopAll(); session += 1; data = emptyData(); seenLeaves.clear(); seenText.clear(); }
+      if (route.name !== 'signin' && route.name !== 'link') render(false);
+    };
+    VLock.onleave = () => { stopAll(); session += 1; };
     function onUser(next) {
       stopAll();
       session += 1;
@@ -843,7 +979,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       authStatus = 'ready';
       VNotify.user(next && { uid: next.uid, token: () => next.getIdToken() });
       write('altar_signed_in', next ? '1' : null);
-      if (next) listen();
+      VLock.user(next && { uid: next.uid, email: next.email || '', name: next.displayName || '', verified: next.emailVerified, token: () => next.getIdToken() });
+      if (next && VLock.isOpen) listen();
       if (next && route.name === 'signin') { form.mode = 'in'; form.email = ''; toast('You’re signed in'); for (const k in scrollMemory) if (k.startsWith('me')) delete scrollMemory[k]; actions.back(); }
       else if (route.name === 'link') refresh(); // Never under someone who is typing.
       else render();
@@ -883,6 +1020,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
 
     async function signOut() {
+      if (!await VLock.leave()) return;
       if (Object.values(data.pending).includes(true)) {
         const sent = await Promise.race([fb.waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(r, 2500, false))]);
         if (!sent && !await sure('Some changes haven’t synced yet and will be lost. Sign out anyway?', 'Sign out')) return;
@@ -1004,7 +1142,9 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     const skeleton = () => `<div role="status" aria-label="Loading"><div class="bone" style="width:62%;height:44px"></div><div class="bone big"></div><div class="bone"></div><div class="bone"></div></div>`;
     const offlineScreen = () => `<div class="empty">${icon('flame')}<p>Altar can’t reach your account right now. Check your connection.</p></div><button type="button" class="btn primary wide" data-action="retry">Try again</button>`;
-    const errorNotice = () => data.error ? `<p class="notice" role="alert">Altar couldn’t sync everything with your account. What you see may be out of date. (${esc(data.error)})</p>` : '';
+    const waitingFor = () => user ? data.friends.filter(id => [...(data.subs.get(id)?.list || []), ...data.given.filter(p => p.authorUid === id)].some(p => p.shut && p.status !== 'answered')).map(id => firstName(friends().find(f => f.uid === id)?.displayName || 'a friend')) : [];
+    const waitingNotice = () => { const w = waitingFor(); return w.length ? `<p class="notice">${esc(w.length === 1 ? w[0] : `${w.slice(0, -1).join(', ')} and ${w.at(-1)}`)} shared prayers that will show here the next time ${w.length === 1 ? 'they open' : 'they each open'} Altar.</p>` : ''; };
+    const errorNotice = () => waitingNotice() + (data.error ? `<p class="notice" role="alert">Altar couldn’t sync everything with your account. What you see may be out of date. (${esc(data.error)})</p>` : '');
 
     /* ---------- verses, read from Cedar's files ---------- */
     const B = window.AltarBible;
@@ -1214,9 +1354,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (!data.people.has(id)) {
         const d = data;
         d.people.set(id, []);
-        stops.push(fb.onSnapshot(fb.collection(db, 'prayer_links', id, 'prayed'), snap => {
+        const key = linkOf(p).key;
+        stops.push(fb.onSnapshot(fb.collection(db, 'prayer_links', id, 'prayed'), async snap => {
+          const names = new Map(await Promise.all(snap.docs.map(async x => [x.id, isShut(x.data().name) ? key && await openText(key, `altar/link/${id}/name`, x.data().name) || '' : x.data().name])));
           if (d !== data) return;
-          d.people.set(id, snap.docs.map(x => ({ slot: x.id, name: x.data().name, at: x.data().at?.toMillis?.() || Date.now() })).sort((a, b) => b.at - a.at));
+          d.people.set(id, snap.docs.map(x => ({ slot: x.id, name: names.get(x.id), at: x.data().at?.toMillis?.() || Date.now() })).sort((a, b) => b.at - a.at));
           refresh();
         }, () => {}));
       }
@@ -1252,7 +1394,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       openSheet('Prayer link', `<span class="linkbox">${esc(linkUrl(p).replace('https://', ''))}</span>
         <p class="hint">Works until ${shortDay(linkOf(p).ends)}, or until you turn it off.</p>
         <div class="stack" style="margin-top:14px"><button type="button" class="btn primary wide" data-action="shareLink">${icon('share')} Share link</button>
-        <a class="btn wide" href="#/link/${esc(linkOf(p).id)}">See what they’ll see</a>
+        <a class="btn wide" href="${esc(linkUrl(p).replace(/^[^#]*/, ''))}">See what they’ll see</a>
         <button type="button" class="btn danger wide" data-action="endLink">Turn off link</button></div>
         ${people.length ? `<h2>Prayed through this link</h2><div class="list">${people.map(x => `<div style="cursor:auto"><span class="grow"><b>${esc(x.name || 'Someone')}</b><span class="sub">${ago(x.at)}</span></span></div>`).join('')}</div>` : ''}`);
     }
@@ -1267,6 +1409,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         const snap = await fb.getDocFromServer(fb.doc(db, 'prayer_links', id));
         v.doc = snap.exists() ? snap.data() : null;
         v.status = v.doc && v.doc.ends.toMillis() > Date.now() ? 'ready' : 'ended';
+        if (v.status === 'ready' && isShut(v.doc.details)) {
+          v.key = location.hash.split('/')[3] || '';
+          const inside = await VLock.open(v.key, 'altar/link/' + id, v.doc.details);
+          if (inside) v.doc = { ...v.doc, name: inside.n, title: inside.t, details: inside.d }; else { v.status = 'partial'; v.doc = null; }
+        }
       } catch (e) { v.status = ['permission-denied', 'not-found'].includes(e?.code) ? 'ended' : 'offline'; }
       if (visit === v) refresh();
     }
@@ -1274,6 +1421,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       const top = `<header class="head"><span class="author" style="gap:9px;color:var(--accent)">${icon('flame')}<b>Altar</b></span>${user ? '<button type="button" class="btn small" data-action="back">Back to Altar</button>' : ''}</header>`;
       const say = (title, text, extra = '') => `<div class="guide visitor">${top}<div class="step"><h1>${title}</h1><p class="teach">${text}</p></div>${extra}</div>`;
       if (visit.status === 'offline') return say('Can’t open this right now', 'Check your connection, then try again.', '<button type="button" class="btn primary wide" data-action="retryVisit">Try again</button>');
+      if (visit.status === 'partial') return say('This link is incomplete', 'Part of it is missing. Ask the person who sent it to share it again.');
       if (visit.status === 'ended') return say('This link has ended', 'Ask the person who sent it for a new one.');
       if (!visit.doc) return `<div class="guide visitor">${top}${skeleton()}</div>`;
       const d = visit.doc, who = esc(d.name);
@@ -1358,14 +1506,15 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     /* ---------- me ---------- */
     function syncLine() {
+      if (!VLock.isOpen) return VLock.status() ? `<p class="sub">${VLock.status()}</p>` : '<p class="sub">Syncing…</p>';
       if (data.error) return `<p class="error">Some things couldn’t sync (${esc(data.error)}).</p>`;
       if (!navigator.onLine || data.loaded.priv && data.cached) return '<p class="sub">Offline. Changes sync when you’re back online.</p>';
       if (!data.loaded.priv || Object.values(data.pending).includes(true)) return '<p class="sub">Syncing…</p>';
-      return `<p class="ready">${icon('check')} Synced to your account</p>`;
+      return `<p class="ready">${icon('check')} Synced and locked</p>`;
     }
     function accountCard() {
       if (user) return `<div class="author">${avatar(myName(), user.photoURL)}<span style="min-width:0"><b class="clip">${esc(myName())}</b>${user.displayName ? `<span class="sub clip">${esc(user.email)}</span>` : ''}</span></div>
-        ${syncLine()}<button type="button" class="btn wide" data-action="signOut">Sign out</button>`;
+        ${syncLine()}${VLock.html()}<button type="button" class="btn wide" data-action="signOut">Sign out</button>${VLock.removeHtml()}`;
       if (authStatus === 'loading') return '<p class="sub">Checking your account…</p>';
       if (authStatus === 'offline') return '<p class="sub">Connect to the internet to sign in.</p><button type="button" class="btn wide" data-action="retry">Try again</button>';
       return '<p class="sub">Keeps your prayers, notes and habits on all your devices. The same account works in the other vLin Labs apps.</p><a class="btn primary wide" href="#/signin">Sign in or create account</a>';
@@ -1398,10 +1547,10 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     <h2>More from vLin Labs</h2>
     <a class="row" target="_blank" rel="noopener" href="${VLIN_LABS.url}">${appIcon(VLIN_LABS)}<span class="grow"><b>vLin Labs</b><span class="sub">See all our apps</span></span>${icon('out')}</a>
         <h2>Your data</h2>
-        <section class="card stack"><p class="sub">${user ? 'Your prayers, notes and habits are saved to your account and follow you to any device where you sign in.' : 'You’re looking at a preview, so nothing is saved yet. Sign in to keep your prayers, notes and habits.'}</p>
-          ${user ? '<button type="button" class="btn wide" data-action="export">Save a backup</button>' : ''}</section>
+        <section class="card stack"><p class="sub">${user ? 'Your prayers, notes and habits are locked on this device before they’re saved. Only you can read your private ones, and only the friends you choose can read what you share. vLin Labs can’t read any of them.' : 'You’re looking at a preview, so nothing is saved yet. Sign in to keep your prayers, notes and habits.'}</p>
+          ${user && VLock.isOpen ? '<button type="button" class="btn wide" data-action="export">Save a backup</button>' : ''}${VLock.privacyHtml()}</section>
         <details class="card about"><summary>About Altar ${icon('chev')}</summary><div class="more stack">
-          <p class="sub">Requests are visible to the friends you choose when you write them. A prayer link can be opened by anyone who has it until it ends. Only me prayers, notes, habits and private details are visible only to you in the app.</p>
+          <p class="sub">Requests are visible to the friends you choose when you write them. A prayer link can be opened by anyone who has it until it ends. Only me prayers, notes, habits and private details are visible only to you.</p>
           <p class="sub">Altar is designed to support your personal prayer and reflection time. It is not a substitute for professional medical, mental health, or pastoral counseling.</p></div></details>
         <section class="card support"><h2>Support Altar</h2><p>Altar is free to use. If it has helped you, a gift of any size helps us keep making it better.</p>
           <a class="btn primary" href="${VLIN_SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> Support on Venmo</a><a class="btn" href="${VLIN_SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
@@ -1424,6 +1573,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <p id="authError" class="error" role="alert"></p>
           <button type="submit" class="btn primary wide">${button}</button>
         </form>
+        <p class="sub" style="text-align:center;margin-top:14px"><a href="privacy.html">Privacy policy</a></p>
         <div class="swaps">${m === 'in' ? swap('up', 'New here? Create an account') + swap('reset', 'Forgot password?') : swap('in', 'Back to sign in')}</div>`;
     }
 
@@ -1521,6 +1671,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
 
     function dockHtml() {
+      if (shutOut()) return tabLinks();
       const p = route.name === 'prayer' && !booting() && findPrayer(route.arg);
       if (p && isPrivate(p) && p.status !== 'answered') {
         const done = prayedToday(p.id);
@@ -1576,23 +1727,35 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (rail.innerHTML !== html) rail.innerHTML = html;
       drawPane();
     }
-    const screenHtml = () => route.name === 'link' ? visitor() : stranded() && !['me', 'signin'].includes(route.name) ? offlineScreen() : booting() && route.name !== 'signin' ? skeleton() : SCREENS[route.name]();
+    const shutOut = () => user && !VLock.isOpen && route.name !== 'signin';
+    const gateScreen = () => `<header class="head"><div><h1>${greeting()}</h1><p class="sub">One prayer at a time.</p></div></header>${VLock.gate('Save a recovery code, and your prayers and notes are locked. Only you and the friends you choose can read them. Not even vLin Labs can.')}`;
+    const screenHtml = () => route.name === 'link' ? visitor() : shutOut() ? route.name === 'me' ? me() : gateScreen() : stranded() && !['me', 'signin'].includes(route.name) ? offlineScreen() : booting() && route.name !== 'signin' ? skeleton() : SCREENS[route.name]();
 
-    // Deeper can hand over a line to pray about: #/new/<note>/<who>. It opens as a new prayer with the line in the
+    // Deeper can hand over a line to pray about. It opens as a new prayer with the line in the
     // private note, so friends see nothing until the person writes a title and shares it.
-    let handed = '';
+    // The words arrive locked with the person's own key (~…), or wait on this device (here). Never readable in the address.
+    let handed = '', handedShut = '';
+    const handedDraft = (note, who) => { drafts.new = { title: '', details: '', category: '', urgent: false, about: who ? `${who}: ${note}` : note, verse: '', date: '', time: '' }; };
     function takeHanded() {
-      const m = location.hash.match(/^#\/new\/([^/]*)\/?([^/]*)$/);
+      const m = location.hash.match(/^#\/new\/([^/]*)/);
       if (!m) return;
-      const read = v => { try { return decodeURIComponent(v).trim(); } catch (_) { return ''; } };
-      const note = read(m[1]).slice(0, 500), who = read(m[2]).slice(0, 60);
       history.replaceState(history.state, '', location.pathname + location.search + '#/journal');
-      if (!note) return;
-      drafts.new = { title: '', details: '', category: '', urgent: false, about: who ? `${who}: ${note}` : note, verse: '', date: '', time: '' };
+      if (m[1].startsWith('~')) { handedShut = m[1].slice(1); handed = 'new'; return; }
+      let v = null;
+      try { v = JSON.parse(read('altar_handed', 'null')); } catch (_) {}
+      write('altar_handed', null);
+      if (m[1] !== 'here' || !v?.note || Date.now() - v.at > 600000) return;
+      handedDraft(String(v.note).slice(0, 500), String(v.who || '').slice(0, 60));
       handed = 'new';
     }
     function openHanded() {
-      if (!handed || booting() || route.name === 'signin') return;
+      if (!handed || shutOut() || booting() || route.name === 'signin') return;
+      if (user && handedShut) {
+        const bytes = Uint8Array.from(atob(handedShut.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        handed = handedShut = '';
+        VLock.unseal('hand', bytes).then(v => { handedDraft(String(v.note).slice(0, 500), String(v.who || '').slice(0, 60)); prayerSheet(); composer.open = 'more'; drawAdds(); }, () => toast('That line couldn’t be opened here'));
+        return;
+      }
       if (user) { handed = ''; prayerSheet(); composer.open = 'more'; drawAdds(); return; }
       if (authStatus !== 'ready' || handed === 'asked') return;
       handed = 'asked'; // The prayer waits here and opens after signing in.
@@ -1805,10 +1968,10 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         button.disabled = true;
         const id = [...crypto.getRandomValues(new Uint8Array(24))].map(n => (n % 36).toString(36)).join(''), ends = Date.now() + LINK_DAYS * 86400000;
         try {
-          await fb.setDoc(fb.doc(db, 'prayer_links', id), { owner: user.uid, name: linkName(), title: p.title, details: p.details || '', ends: fb.Timestamp.fromMillis(ends) });
+          const key = VLock.newKey();
+          await fb.setDoc(fb.doc(db, 'prayer_links', id), { owner: user.uid, ...await packLink(id, key, p), ends: fb.Timestamp.fromMillis(ends) });
           endLink(p); // One link at a time.
-          savePriv({ links: { [p.id]: { id, ends } } });
-          mergeInto(data.priv, { links: { [p.id]: { id, ends } } }); // Show it now, before the save comes back around.
+          savePriv({ links: { [p.id]: { id, ends, key } } });
           if (sheet.open && route.arg === p.id) linkSheet();
           refresh();
           toast('Link created');
@@ -1889,7 +2052,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       removeFriend: async () => {
         const id = route.arg;
         if (!await sure('Remove this friend? You won’t see each other’s prayers anymore.', 'Remove')) return;
-        for (const p of data.circled) if (p.to?.includes(id)) send(fb.updateDoc(refIn(p.circle || 'few', p.id), { to: p.to.filter(x => x !== id) }));
+        for (const p of data.circled) if (p.to?.includes(id)) send(changePrayer(p, {}, p.to.filter(x => x !== id)));
         for (const [cid, c] of Object.entries(priv().circles)) if (c.members?.[id]) savePriv({ circles: { [cid]: { members: { [id]: DELETE } } } });
         send(fb.deleteDoc(fb.doc(db, 'friendships', pairId(user.uid, id))));
         actions.back();
@@ -1956,7 +2119,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         const before = circleOf(id);
         savePriv({ circles: { [id]: { name, at: priv().circles[id]?.at || Date.now(), members: Object.fromEntries([...(before?.members || []).filter(m => !who.includes(m)).map(m => [m, DELETE]), ...who.map(m => [m, true])]) } } });
         // Everyone now in the group can read what it was given, and anyone taken out no longer can.
-        if (user && before) for (const p of data.circled) if (p.circle === id) send(fb.updateDoc(refIn(id, p.id), { to: who }));
+        if (user && before) for (const p of data.circled) if (p.circle === id) send(changePrayer(p, {}, who));
         const back = circleBack;
         circleBack = null;
         if (back) prayerSheet(back.id ? findPrayer(back.id) : null, { ...back.values, circle: id });
@@ -1970,7 +2133,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         for (let tries = 0; ; tries++) {
           try {
             // A link holds 500 names. Taking a free numbered place keeps it from being flooded.
-            await fb.setDoc(fb.doc(db, 'prayer_links', v.id, 'prayed', String(Math.floor(Math.random() * 500))), { name, at: fb.serverTimestamp() });
+            await fb.setDoc(fb.doc(db, 'prayer_links', v.id, 'prayed', String(Math.floor(Math.random() * 500))), { name: v.key ? await VLock.shut(v.key, `altar/link/${v.id}/name`, tries < 2 ? name : '', 1) : name, at: fb.serverTimestamp() });
             break;
           } catch (e) {
             if (e?.code === 'permission-denied' && tries < 4) continue;
@@ -2025,17 +2188,17 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         if (editId) {
           const to = v.circle || '', from = p?.circle || '';
           if (to === 'me') endLink(p, false);
-          else if (user && linkOn(p)) fb.updateDoc(fb.doc(db, 'prayer_links', linkOf(p).id), { title: v.title, details: v.details }).catch(() => {});
+          else if (user && linkOn(p)) (async l => fb.updateDoc(fb.doc(db, 'prayer_links', l.id), l.key ? await packLink(l.id, l.key, v) : { title: v.title, details: v.details }))(linkOf(p)).catch(() => {});
           if (!user) updatePrayer(editId, v);
           else if (!p) return;
-          else if (to === from) send(fb.updateDoc(prayerRef(editId), to && to !== 'me' ? { ...v, to: membersOf(to, p) } : v), retry);
-          else if (to && from && to !== 'me' && from !== 'me') send(fb.updateDoc(prayerRef(editId), { ...v, to: membersOf(to, p) }), retry);
+          else if (to === from) send(changePrayer(p, v, to && to !== 'me' ? membersOf(to, p) : undefined), retry);
+          else if (to && from && to !== 'me' && from !== 'me') send(changePrayer(p, v, membersOf(to, p)), retry);
           else send(movePrayer(p, v).then(() => { if (from === 'me') tellFriends('prayer', editId); }), retry);
           if (about !== (priv().about[editId] || '')) savePriv({ about: { [editId]: about || DELETE } });
         } else {
           const ref = user ? refIn(v.circle, fb.doc(fb.collection(db, 'prayers')).id) : { id: 'mine' + uid6() };
           if (!user) demoPrayers.push({ ...v, id: ref.id, authorUid: 'demo_me', authorName: 'You', status: 'active', amenCount: 0, comments: [], createdAt: Date.now() });
-          else send(fb.setDoc(ref, { ...v, ...(v.circle && v.circle !== 'me' ? { to: membersOf(v.circle) } : {}), authorUid: user.uid, authorEmail: myEmail(), authorName: myName(), status: 'active', amenCount: 0, comments: [], createdAt: Date.now() }).then(() => { if (v.circle !== 'me') tellFriends('prayer', ref.id); }), () => { if (about && user) savePriv({ about: { [ref.id]: DELETE } }); retry(); });
+          else send(packPrayer(ref.id, { ...v, authorUid: user.uid, authorEmail: myEmail(), authorName: myName(), status: 'active', amenCount: 0, comments: [], createdAt: Date.now() }, v.circle || '', v.circle && v.circle !== 'me' ? membersOf(v.circle) : undefined).then(doc => fb.setDoc(ref, doc)).then(() => { if (v.circle !== 'me') tellFriends('prayer', ref.id); }), () => { if (about && user) savePriv({ about: { [ref.id]: DELETE } }); retry(); });
           if (about) savePriv({ about: { [ref.id]: about } });
           delete drafts.new;
           shelf = 'prayers';
@@ -2048,6 +2211,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       sayForm: () => {
         const input = $('#say'), text = input.value.trim(), pid = route.arg, verse = sayVerses[pid];
         if (!text && !verse) return;
+        const lockKey = findPrayer(pid)?.[KEY];
+        if (user && !lockKey) { toast(`You can write here once ${firstName(author(findPrayer(pid) || {}))} opens Altar again`); return; }
         const entry = { id: 'c' + uid6(), author: myName(), text, ...(verse ? { verse } : {}), createdAt: Date.now() };
         delete sayVerses[pid];
         $('#sayVerse').innerHTML = '';
@@ -2055,7 +2220,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         delete drafts[pid];
         if (user) {
           entry.authorUid = user.uid;
-          send(fb.updateDoc(prayerRef(pid), { comments: fb.arrayUnion(entry) }).then(() => tellFriends('comment', pid)), () => { drafts[pid] = text; if (verse) sayVerses[pid] = verse; const el = $('#say'); if (el && route.arg === pid && !el.value) el.value = text; });
+          send(shutSay(lockKey, pid, entry).then(c => fb.updateDoc(prayerRef(pid), { comments: fb.arrayUnion(c) })).then(() => tellFriends('comment', pid)), () => { drafts[pid] = text; if (verse) sayVerses[pid] = verse; const el = $('#say'); if (el && route.arg === pid && !el.value) el.value = text; });
         } else { const p = findPrayer(pid); p.comments = [...(p.comments || []), entry]; refresh(); }
         toast('Encouragement sent');
       },
