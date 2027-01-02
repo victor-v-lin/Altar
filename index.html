@@ -243,7 +243,49 @@ legend { padding: 0; font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
 .bone { background: var(--soft); border-radius: 24px; height: 76px; margin-bottom: 12px; animation: pulse 1.4s ease infinite alternate; }
 .bone.big { height: 170px; border-radius: 28px; }
 @keyframes pulse { to { opacity: .5; } }
+
+/* Verses from Cedar */
+.verse { display: block; margin-top: 16px; padding: 16px 18px; border-radius: 20px; background: var(--sage-soft); color: var(--text); text-decoration: none; }
+.verse q { display: block; quotes: none; font-weight: 400; font-family: var(--serif); font-size: 1.08rem; line-height: 1.5; min-height: 1.5em; }
+.verse span { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; margin-top: 8px; font-size: .85rem; color: var(--sage); font-weight: 700; }
+.verse i { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-weight: 600; }
+.verse i svg { width: 15px; height: 15px; }
+.say .verse { margin-top: 8px; padding: 12px 14px; border-radius: 16px; }
+.say .verse q { font-size: 1rem; }
+.chosen { display: flex; align-items: flex-start; gap: 6px; }
+.chosen .verse { flex: 1; min-width: 0; margin-top: 8px; }
+.chosen button { width: 44px; height: 44px; margin: 8px -8px 0 0; display: grid; place-items: center; color: var(--muted); }
+.vp .picks { margin-top: 10px; }
+.vp .picks button { min-height: 44px; padding: 0 16px; border-radius: 99px; background: var(--soft); color: var(--muted); font-weight: 600; font-size: .9rem; }
+.trio { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 8px; margin-top: 10px; }
+.trio label { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.trio select { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 8px; border: 0; border-radius: 14px; background: var(--card); font-size: 16px; font-weight: 400; color: var(--text); }
+.when { display: grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: 10px; margin-top: 14px; }
+.when .field + .field { margin-top: 0; }
+.when input { -webkit-appearance: none; appearance: none; min-width: 0; }
+
+/* Updates */
+.say.answer b { color: var(--sage); }
+.pill.gold { background: var(--gold-soft); color: var(--gold); }
+.soon { color: var(--gold); font-weight: 600; }
+.fresh { color: var(--blue); font-weight: 600; }
+
+/* Guided prayer */
+.guide { min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 42px); display: flex; flex-direction: column; }
+#app.still { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.guide .head { margin-bottom: 8px; }
+.steps { flex: 1; display: flex; gap: 5px; }
+.steps i { flex: 1; height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--muted) 28%, transparent); overflow: hidden; }
+.steps i b { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; }
+.steps i.past b { width: 100%; }
+.step { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px 2px; }
+.step h1 { font-size: 2.3rem; }
+.step .teach { margin-top: 12px; font-size: 1.08rem; color: var(--muted); }
+.step .try { margin-top: 20px; font-size: 1.12rem; }
+.guide .btn.round2 { width: 54px; min-height: 54px; padding: 0; flex: none; }
+.guide .pair .btn { min-height: 54px; }
   </style>
+  <script src="bible.js?v=1"></script>
 </head>
 <body>
   <main id="app"></main>
@@ -325,13 +367,18 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       chev: '<path d="M6 9l6 6 6-6"/>',
       dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
       trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+      bible: '<path d="M6 3h13v18H6.5A2.500 2.500 0 0 1 4 18.500V5a2 2 0 0 1 2-2z"/><path d="M4 18.500A2.500 2.500 0 0 1 6.500 16H19M11.500 6v6M9 8.300h5"/>',
+      pause: '<path d="M8 5v14M16 5v14"/>',
+      play: '<path d="M8 5l11 7-11 7z"/>',
+      date: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
     };
     const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
     const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 
     /* ---------- state ---------- */
-    const look = { theme: pick(read('altar_theme'), ['light', 'dark'], 'auto'), size: pick(read('altar_size'), ['s', 'm', 'l'], 'm') };
+    const PREVIEW = false;
+    const look = { bible: pick(read('altar_bible'), ['bsb', 'cuv'], 'bsb'), theme: pick(read('altar_theme'), ['light', 'dark'], 'auto'), size: pick(read('altar_size'), ['s', 'm', 'l'], 'm') };
     let fb = null, authSession = null, db = null;
     let user = null;
     // loading, ready, or offline when the sign-in code could not be reached.
@@ -348,8 +395,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
     // Private to one person. Every entry has its own key, so two devices never overwrite each other's work.
     //   notes: { id: { title, body, at } }   habits: { id: { name, at, history: { day: true } } }
-    //   about: { prayerId: text }            prayed: { day: { prayerId: true } }
-    function emptyPriv() { return { notes: {}, habits: {}, about: {}, prayed: {} }; }
+    //   about: { prayerId: text }            prayed: { day: { prayerId: time } }   asked: { prayerId: true }
+    function emptyPriv() { return { notes: {}, habits: {}, about: {}, prayed: {}, asked: {} }; }
     const isMap = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
     const DELETE = Symbol('delete');
     function mergeInto(target, patch) {
@@ -385,10 +432,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       { uid: 'demo_f3', displayName: 'Miriam Alvarez', email: 'miriam@example.com' }
     ];
     const demoPrayers = [
-      { id: 'demo_p1', authorUid: 'demo_f1', authorName: 'Hannah Brooks', title: 'Peace ahead of mom’s surgery', details: 'Early Thursday morning. Praying for steady hands and calm hearts.', category: 'Health', status: 'active', urgent: true, amenCount: 4, createdAt: hours(2), comments: [{ id: 'd1', author: 'Daniel Kim', text: 'Praying with you both this week.', createdAt: hours(1) }] },
-      { id: 'demo_p2', authorUid: 'demo_f2', authorName: 'Daniel Kim', title: 'Clarity on the job transition', details: 'Weighing staying local versus moving closer to family.', category: 'Guidance', status: 'active', urgent: false, amenCount: 3, createdAt: hours(5), comments: [] },
-      { id: 'demo_p3', authorUid: 'demo_f3', authorName: 'Miriam Alvarez', title: 'Clean follow-up scans', details: 'Grateful for everyone who prayed over the last few months.', category: 'Gratitude', status: 'answered', urgent: false, amenCount: 9, createdAt: hours(72), comments: [{ id: 'd2', author: 'Hannah Brooks', text: 'Praise God! So glad to hear this.', createdAt: hours(48) }] },
-      { id: 'demo_m1', authorUid: 'demo_me', authorName: 'You', title: 'Patience during a busy season', details: 'Staying present instead of rushing through conversations.', category: 'Peace', status: 'active', urgent: false, amenCount: 2, createdAt: hours(6), comments: [{ id: 'd3', author: 'Miriam Alvarez', text: 'Lifting you up today!', createdAt: hours(4) }] }
+      { id: 'demo_p1', authorUid: 'demo_f1', authorName: 'Hannah Brooks', title: 'Peace ahead of mom’s surgery', details: 'Praying for steady hands and calm hearts.', category: 'Health', status: 'active', urgent: true, amenCount: 4, createdAt: hours(50), date: dayKey(), verse: '23.41.10', updates: [{ id: 'u1', text: 'They moved her surgery to today. Mom is in good spirits and the doctors are hopeful.', at: hours(1) }], comments: [{ id: 'd1', author: 'Daniel Kim', text: 'Praying with you both this week.', createdAt: hours(1) }] },
+      { id: 'demo_p2', authorUid: 'demo_f2', authorName: 'Daniel Kim', title: 'Clarity on the job transition', details: 'Final interview coming up. Weighing staying local versus moving closer to family.', category: 'Guidance', status: 'active', urgent: false, amenCount: 3, createdAt: hours(5), date: dayKey(-3), time: '14:00', verse: '59.1.5', comments: [] },
+      { id: 'demo_p3', authorUid: 'demo_f3', authorName: 'Miriam Alvarez', title: 'Clean follow-up scans', details: 'Grateful for everyone who prayed over the last few months.', category: 'Gratitude', status: 'answered', urgent: false, amenCount: 9, createdAt: hours(72), updates: [{ id: 'u2', kind: 'answer', text: 'Every scan came back clear. Thank you for praying with me.', at: hours(49) }], comments: [{ id: 'd2', author: 'Hannah Brooks', text: 'Praise God! So glad to hear this.', createdAt: hours(48) }] },
+      { id: 'demo_m1', authorUid: 'demo_me', authorName: 'You', title: 'Patience during a busy season', details: 'Staying present instead of rushing through conversations.', category: 'Peace', status: 'active', urgent: false, amenCount: 2, createdAt: hours(6), verse: '50.4.6-7', comments: [{ id: 'd3', author: 'Miriam Alvarez', text: 'Lifting you up today!', verse: '40.11.28', createdAt: hours(4) }] },
+      { id: 'demo_m2', authorUid: 'demo_me', authorName: 'You', title: 'Presenting to the new team', details: 'For clear words and a calm heart.', category: 'Work', status: 'active', urgent: false, amenCount: 3, createdAt: hours(75), date: dayKey(1), comments: [] }
     ];
     const demoPriv = {
       notes: { dn1: { title: 'Unrushed mornings', body: 'Ten quiet minutes before checking email resets the pace of the day.', at: hours(20) } },
@@ -396,7 +444,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         dh1: { name: 'Pray for a friend', at: 1, history: { [dayKey()]: true, [dayKey(1)]: true, [dayKey(3)]: true } },
         dh2: { name: 'Read Scripture', at: 2, history: { [dayKey(1)]: true, [dayKey(2)]: true } }
       },
-      about: {}, prayed: {}
+      about: {}, prayed: {}, asked: {}
     };
 
     const priv = () => user ? data.priv : demoPriv;
@@ -405,11 +453,28 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     const myEmail = () => (user?.email || '').trim().toLowerCase();
     const friends = () => user ? data.friends.map(id => data.profiles.get(id) || { uid: id, email: '', displayName: data.subs.get(id)?.list?.[0]?.authorName || 'Friend' }) : DEMO_FRIENDS;
     const friendPrayers = () => (user ? [...data.subs.values()].flatMap(s => s.list || []) : demoPrayers.filter(p => p.authorUid !== 'demo_me'))
-      .sort((a, b) => Boolean(b.urgent) - Boolean(a.urgent) || (b.createdAt || 0) - (a.createdAt || 0));
+      .sort((a, b) => isToday(b) - isToday(a) || Boolean(b.urgent) - Boolean(a.urgent) || (b.createdAt || 0) - (a.createdAt || 0));
     const myPrayers = () => (user ? [...data.mine] : demoPrayers.filter(p => p.authorUid === 'demo_me')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const findPrayer = id => friendPrayers().find(p => p.id === id) || myPrayers().find(p => p.id === id);
     const isMine = p => p.authorUid === myUid();
-    const prayedToday = id => Boolean(priv().prayed[dayKey()]?.[id]);
+    const updatesOf = p => (Array.isArray(p?.updates) ? p.updates : []).filter(u => u?.text).sort((a, b) => a.at - b.at);
+    const lastUpdate = p => updatesOf(p).at(-1)?.at || 0;
+    // News shared after someone prayed brings the request back to their list that day.
+    const prayedToday = id => { const at = priv().prayed[dayKey()]?.[id]; return Boolean(at) && !(typeof at === 'number' && lastUpdate(findPrayer(id)) > at); };
+    const isToday = p => p.status !== 'answered' && p.date === dayKey();
+    const isFresh = p => p.status !== 'answered' && Date.now() - lastUpdate(p) < 86400000;
+    const dayOf = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+    const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+    function dueLabel(p) {
+      if (!isDate(p.date)) return '';
+      const days = Math.round((dayOf(p.date) - dayOf(dayKey())) / 86400000);
+      const time = /^\d{2}:\d{2}$/.test(p.time || '') ? ', ' + new Date(2000, 0, 1, ...p.time.split(':').map(Number)).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
+      const day = dayOf(p.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      if (days < 0) return `Was ${day}`;
+      return (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days < 7 ? `In ${days} days` : day) + time;
+    }
+    // The day after something dated, ask its owner how it went. Once, and only for a week.
+    const toAsk = () => myPrayers().find(p => p.status !== 'answered' && isDate(p.date) && p.date < dayKey() && p.date >= dayKey(7) && !priv().asked[p.id] && lastUpdate(p) < dayOf(p.date).getTime());
     const skipped = new Map();
     const queue = () => friendPrayers().filter(p => p.status !== 'answered' && !prayedToday(p.id)).sort((a, b) => (skipped.get(a.id) || 0) - (skipped.get(b.id) || 0));
     const notesList = () => Object.entries(priv().notes).map(([id, n]) => ({ id, ...n })).sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -629,7 +694,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     async function signOut() {
       if (data.pending.priv || data.pending.mine) {
         const sent = await Promise.race([fb.waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(r, 2500, false))]);
-        if (!sent && !confirm('Some changes haven’t synced yet and will be lost. Sign out anyway?')) return;
+        if (!sent && !await sure('Some changes haven’t synced yet and will be lost. Sign out anyway?', 'Sign out')) return;
       }
       stopAll();
       try { await fb.signOut(authSession); } catch (e) { toast(problem(e)); return; }
@@ -737,16 +802,124 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     const friendRow = p => `<a class="row" href="#/prayer/${encodeURIComponent(p.id)}">
       ${avatar(author(p), photoOf(p.authorUid))}
-      <span class="grow"><b class="clip">${esc(p.title)}</b><span class="sub clip">${p.urgent && p.status !== 'answered' ? '<span class="urgent">Urgent</span> · ' : ''}${esc(dotted([author(p), ago(p.createdAt)]))}</span></span>
+      <span class="grow"><b class="clip">${esc(p.title)}</b><span class="sub clip">${p.status !== 'answered' && p.date >= dayKey() ? `<span class="soon">${esc(dueLabel(p))}</span> · ` : ''}${isFresh(p) ? '<span class="fresh">Updated</span> · ' : ''}${p.urgent && p.status !== 'answered' ? '<span class="urgent">Urgent</span> · ' : ''}${esc(dotted([author(p), ago(p.createdAt)]))}</span></span>
       ${p.status !== 'answered' && prayedToday(p.id) ? `<span class="tick" role="img" aria-label="Prayed today">${icon('check')}</span>` : icon('next')}</a>`;
     const myRow = p => `<a class="row" href="#/prayer/${encodeURIComponent(p.id)}">
       ${p.status === 'answered' ? `<span class="badge sage">${icon('check')}</span>` : badge(p.category)}
-      <span class="grow"><b class="clip">${esc(p.title)}</b><span class="sub clip">${dotted([ago(p.createdAt), prayedCount(p), p.comments?.length ? plural(p.comments.length, 'encouragement') : ''])}</span></span>
+      <span class="grow"><b class="clip">${esc(p.title)}</b><span class="sub clip">${p.status !== 'answered' && p.date >= dayKey() ? `<span class="soon">${esc(dueLabel(p))}</span> · ` : ''}${dotted([ago(p.createdAt), prayedCount(p), p.comments?.length ? plural(p.comments.length, 'encouragement') : ''])}</span></span>
       ${icon('next')}</a>`;
 
     const skeleton = () => `<div role="status" aria-label="Loading"><div class="bone" style="width:62%;height:44px"></div><div class="bone big"></div><div class="bone"></div><div class="bone"></div></div>`;
     const offlineScreen = () => `<div class="empty">${icon('flame')}<p>Altar can’t reach your account right now. Check your connection.</p></div><button type="button" class="btn primary wide" data-action="retry">Try again</button>`;
     const errorNotice = () => data.error ? `<p class="notice" role="alert">Altar couldn’t sync everything with your account. What you see may be out of date. (${esc(data.error)})</p>` : '';
+
+    /* ---------- verses, read from Cedar's files ---------- */
+    const B = window.AltarBible;
+    const CEDAR = 'https://victor-v-lin.github.io/Cedar/';
+    const SUGGESTED = {
+      Health: ['23.41.10', '24.17.14', '19.73.26'], Family: ['51.3.13-14', '19.127.1', '6.24.15'], Guidance: ['20.3.5-6', '59.1.5', '19.119.105'],
+      Work: ['51.3.23', '20.16.3', '19.90.17'], Gratitude: ['52.5.16-18', '19.107.1', '19.100.4-5'], Peace: ['50.4.6-7', '43.14.27', '40.11.28']
+    };
+    const verseLang = () => look.bible === 'cuv' ? 'zh' : 'en';
+    const verseLabel = key => B.keyLabel(key, verseLang());
+    const unread = new Set();
+    function verseText(key) {
+      const r = B.fromKey(key), file = r && `${look.bible}/${r.b}`;
+      if (!r) return '';
+      if (B.ready(look.bible, r.b)) return B.plain(look.bible, r.b, r.c, r.vs).replace(/^So then, this is how you should pray: /, '').replace(/^[‘“]|[’”]$/g, '');
+      if (!unread.has(file)) B.load(look.bible, r.b).then(fillVerses, () => { unread.add(file); fillVerses(); });
+      return unread.has(file) ? 'Open this verse in Cedar.' : '';
+    }
+    function fillVerses() { document.querySelectorAll('[data-verse]').forEach(el => { const text = verseText(el.dataset.verse); if (el.textContent !== text) el.textContent = text; }); refresh(); }
+    const cedarLink = key => { const r = B.fromKey(key); return `${CEDAR}#/bible/${r.b}/${r.c}/${key.split('.')[2]}`; };
+    const verseCard = key => B.fromKey(key) ? `<a class="verse" href="${esc(cedarLink(key))}" target="_blank" rel="noopener"><q data-verse="${esc(key)}"${verseLang() === 'zh' ? ' lang="zh-Hant"' : ''}>${esc(verseText(key))}</q><span>${esc(verseLabel(key))}<i>Read in Cedar ${icon('out')}</i></span></a>` : '';
+
+    // Choosing a verse: type it, tap a suggestion, or browse. Used for prayers and encouragements.
+    let vp = { key: '', topic: 'Peace', typed: '', browse: false, b: 43, c: 3, v: 16, z: 16 };
+    function versePicker() {
+      if (vp.key) return `<div class="vp" id="vp"><div class="chosen">${verseCard(vp.key)}<button type="button" data-action="vpClear" aria-label="Remove verse">${icon('close')}</button></div></div>`;
+      const nums = (n, at, from = 1) => Array.from({ length: n - from + 1 }, (_, i) => `<option${i + from === at ? ' selected' : ''}>${i + from}</option>`).join('');
+      const book = B.BOOKS[vp.b - 1];
+      return `<div class="vp" id="vp">
+        <input id="vpText" autocomplete="off" placeholder="Like Phil 4:6-7" aria-label="Bible verse" value="${esc(vp.typed)}" />
+        <div id="vpFound">${foundVerse()}</div>
+        <div class="picks">${SUGGESTED[vp.topic].map(k => `<button type="button" data-action="vpPick" data-value="${k}">${esc(verseLabel(k))}</button>`).join('')}<button type="button" data-action="vpBrowse" aria-expanded="${vp.browse}">Browse</button></div>
+        ${vp.browse ? `<div class="trio">
+          <label>Book<select id="vpB">${B.BOOKS.map(b => `<option value="${b.n}"${b.n === vp.b ? ' selected' : ''}>${esc(verseLang() === 'zh' ? b.zh : b.en)}</option>`).join('')}</select></label>
+          <label>Chapter<select id="vpC">${nums(book.counts.length, vp.c)}</select></label>
+          <label>From<select id="vpV">${nums(book.counts[vp.c - 1], vp.v)}</select></label>
+          <label>To<select id="vpZ">${nums(Math.min(book.counts[vp.c - 1], vp.v + 9), vp.z, vp.v)}</select></label></div>
+          <button type="button" class="btn wide" style="margin-top:10px" data-action="vpPick" data-value="${vpBrowsed()}">Use ${esc(verseLabel(vpBrowsed()))}</button>` : ''}</div>`;
+    }
+    const vpBrowsed = () => `${vp.b}.${vp.c}.${vp.z > vp.v ? `${vp.v}-${vp.z}` : vp.v}`;
+    function typedVerse() {
+      const r = B.parse(vp.typed)[0];
+      if (!r || !r.v || r.c !== r.c2 || r.v2 < r.v || r.v2 - r.v > 9 || r.v2 > B.BOOKS[r.b - 1].counts[r.c - 1]) return '';
+      return `${r.b}.${r.c}.${r.v2 > r.v ? `${r.v}-${r.v2}` : r.v}`;
+    }
+    const foundVerse = () => { const key = typedVerse(); return key ? `<button type="button" class="btn wide" style="margin-top:10px" data-action="vpPick" data-value="${key}">${icon('plus')} Add ${esc(verseLabel(key))}</button>` : vp.typed.trim().length > 5 ? '<p class="hint">Use a book, chapter and up to 10 verses, like John 14:27.</p>' : ''; };
+    function drawPicker() { const el = $('#vp'); if (el) el.outerHTML = versePicker(); }
+
+    /* ---------- updates ---------- */
+    const updateList = p => { const list = updatesOf(p); return list.length ? `<section class="card">${list.map(u => `
+      <div class="say${u.kind === 'answer' ? ' answer' : ''}"><div class="grow">${u.kind === 'answer' ? '<b>How God answered</b>' : ''}<p>${esc(u.text)}</p><p class="sub">${dotted([ago(u.at), u.editedAt ? 'Edited' : ''])}</p></div>
+      ${isMine(p) ? `<button type="button" data-action="updateSheet" data-value="${esc(u.id)}" aria-label="Options for this update">${icon('dots')}</button>` : ''}</div>`).join('')}</section>` : ''; };
+    const wordsForm = (id, label, text, button, key = '', required = true) => `<form id="${id}" data-key="${esc(key)}"><label class="field">${label}<textarea name="text" maxlength="2000"${required ? ' required' : ''}>${esc(text)}</textarea></label><button type="submit" class="btn primary wide" style="margin-top:14px">${button}</button></form>`;
+
+    /* ---------- guided prayer ---------- */
+    const STILL = { title: 'Be still', teach: 'Prayer starts with remembering who you are talking to.', verse: '19.46.10', say: 'Breathe slowly. Tell God you are here.' };
+    const GUIDES = {
+      lords: { name: 'The Lord’s Prayer', about: 'Learn to pray the way Jesus taught', icon: 'book', color: '', steps: [STILL,
+        { title: 'Our Father', teach: 'Jesus teaches us to come to God as a loving Father who is holy.', verse: '40.6.9', say: 'Thank Him for being your Father. Praise Him for who He is.' },
+        { title: 'Your will be done', teach: 'Before our own plans, we ask for what God wants.', verse: '40.6.10', say: 'Where do you want to see His will done? Offer Him your plans today.' },
+        { title: 'Our daily bread', teach: 'God cares about ordinary needs, one day at a time.', verse: '40.6.11', say: 'Ask for what you need today. Name it simply.' },
+        { title: 'Forgive us', teach: 'We receive forgiveness, and we pass it on.', verse: '40.6.12', say: 'Confess what is weighing on you. Is there someone you need to forgive?' },
+        { title: 'Deliver us', teach: 'We need God’s strength to stay close to Him.', verse: '40.6.13', say: 'Where do you feel tempted or afraid? Ask Him to lead you.' }] },
+      acts: { name: 'ACTS', about: 'Praise, confess, give thanks, ask', icon: 'sun', color: 'gold', steps: [STILL,
+        { title: 'Adoration', teach: 'Praise God for who He is, before asking for anything.', verse: '19.145.3', say: 'Try: “God, I praise You because You are…”' },
+        { title: 'Confession', teach: 'Be honest about where you fell short. He is ready to forgive.', verse: '62.1.9', say: 'Try: “Father, forgive me for…”' },
+        { title: 'Thanksgiving', teach: 'Gratitude helps us notice what God has already done.', verse: '52.5.18', say: 'Name three things from this week you are thankful for.' },
+        { title: 'Supplication', teach: 'Supplication means asking. Bring your needs and the needs of others.', verse: '50.4.6', say: 'Who needs prayer today? What do you need?' }] },
+      friends: { name: 'Pray for friends', about: 'Today’s requests, one at a time', icon: 'group', color: 'blue' }
+    };
+    let minutes = pick(read('altar_minutes'), ['3', '5', '10'], '5');
+    let walk = null; // The session under way: { id, steps, at, spent, paused }
+    const startWalk = id => {
+      const g = GUIDES[id];
+      const steps = g.steps || queue().map(p => ({ prayer: p.id }));
+      walk = { id, steps, at: 0, spent: 0, paused: false };
+    };
+    function guides() {
+      const waiting = queue().length;
+      return `
+        <header class="head">${backButton()}</header>
+        <h1>Guided prayer</h1><p class="sub" style="margin:8px 0 18px">New to prayer or short on words? Take it one step at a time.</p>
+        <div style="margin-bottom:16px">${seg('minutes', minutes, [['3', '3 min'], ['5', '5 min'], ['10', '10 min']], 'Length')}</div>
+        ${Object.entries(GUIDES).map(([id, g]) => { const empty = id === 'friends' && !waiting; return `<button type="button" class="row" data-action="beginGuide" data-value="${id}"${empty ? ' disabled' : ''}><span class="badge ${g.color}">${icon(g.icon)}</span><span class="grow"><b>${g.name}</b><span class="sub">${empty ? 'You’ve prayed for everyone today' : id === 'friends' ? `${plural(waiting, 'request')} waiting` : g.about}</span></span>${icon('next')}</button>`; }).join('')}`;
+    }
+    function guide() {
+      if (!walk) return guides();
+      const { steps, at } = walk, last = at === steps.length;
+      const bars = `<div class="steps" role="img" aria-label="Step ${Math.min(at + 1, steps.length)} of ${steps.length}">${steps.map((_, i) => `<i class="${i < at ? 'past' : ''}"><b${i === at ? ' id="now"' : ''}></b></i>`).join('')}</div>`;
+      const top = `<header class="head">${bars}<button type="button" class="round" data-action="leaveGuide" aria-label="Close">${icon('close')}</button></header>`;
+      if (last) return `<div class="guide">${top}<div class="step"><h1>Amen</h1><p class="teach">Anything you want to remember from this time?</p>
+        <textarea id="afterNote" style="margin-top:18px;background:var(--card);box-shadow:var(--shadow)" placeholder="A thought, a name, a next step…" aria-label="Note" maxlength="8000"></textarea><p class="hint">Saved to your Journal. Only you can see it.</p></div>
+        <button type="button" class="btn primary wide" data-action="finishGuide">Done</button></div>`;
+      const s = steps[at], p = s.prayer && findPrayer(s.prayer);
+      const body = s.prayer ? p ? `<div class="author" style="margin-bottom:16px">${avatar(author(p), photoOf(p.authorUid))}<span><b>${esc(author(p))}</b><span class="sub">${esc(dueLabel(p) || ago(p.createdAt))}</span></span></div><h1>${esc(p.title)}</h1>${p.details ? `<p class="teach">${esc(p.details)}</p>` : ''}${updatesOf(p).length ? `<p class="teach"><span class="fresh">Update:</span> ${esc(updatesOf(p).at(-1).text)}</p>` : ''}${p.verse ? verseCard(p.verse) : ''}` : '<h1>This prayer is no longer shared</h1>'
+        : `<h1>${s.title}</h1><p class="teach">${s.teach}</p>${verseCard(s.verse)}<p class="try">${s.say}</p>`;
+      return `<div class="guide">${top}<div class="step">${body}</div>
+        <div class="pair">${at ? `<button type="button" class="btn round2" data-action="guideBack" aria-label="Previous step">${icon('back')}</button>` : ''}<button type="button" class="btn round2" data-action="guidePause" aria-label="${walk.paused ? 'Resume timer' : 'Pause timer'}">${icon(walk.paused ? 'play' : 'pause')}</button><button type="button" class="btn primary" data-action="guideNext">${s.prayer ? 'Amen' : 'Next'}</button></div></div>`;
+    }
+    // The bar fills quietly. When it is full, nothing moves on until you do.
+    setInterval(() => {
+      const bar = route.name === 'guide' && walk && $('#now');
+      if (!bar) return;
+      const whole = Number(minutes) * 60 / walk.steps.length;
+      if (!walk.paused && !document.hidden) walk.spent = Math.min(whole, walk.spent + .25);
+      bar.style.width = `${walk.spent / whole * 100}%`;
+    }, 250);
+    const turn = to => { Object.assign(walk, { at: to, spent: 0 }); render(false); window.scrollTo(0, 0); };
 
     /* ---------- pray ---------- */
     function pray() {
@@ -758,12 +931,13 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         <a class="hero" href="#/prayer/${encodeURIComponent(next.id)}">
           <small>PRAY NOW · ${done + 1} OF ${active.length}</small>
           <strong>${esc(next.title)}</strong>
-          <span>${esc(dotted([author(next), next.urgent ? 'Urgent' : next.category]))}</span>
+          <span>${esc(dotted([author(next), next.date >= dayKey() ? dueLabel(next) : '', isFresh(next) ? 'Updated' : next.urgent ? 'Urgent' : next.category]))}</span>
           <span class="bar"><i style="width:${Math.round(done / active.length * 100)}%"></i></span>
         </a>` : active.length ? `
         <section class="hero"><small>ALL PRAYED FOR</small><strong>You’ve prayed for everyone today</strong><span>Your list starts fresh tomorrow.</span><span class="bar"><i style="width:100%"></i></span></section>` : friends().length ? `
         <button type="button" class="hero" data-action="newPrayer"><small>NOTHING WAITING</small><strong>Share a prayer request</strong><span>Your friends have nothing open right now. Let them pray for you.</span></button>` : `
         <a class="hero" href="#/friends"><small>START HERE</small><strong>Invite someone to pray with</strong><span>See each other’s requests and pray every day.</span></a>`;
+      const ask = toAsk();
       const habits = habitsList(), days = lastWeek(), today = dayKey();
       return `
         <header class="head">
@@ -774,6 +948,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         ${user ? '' : `<a class="row" href="#/signin" style="margin-bottom:14px"><span class="badge">${icon('user')}</span><span class="grow"><b>This is a preview</b><span class="sub">Sign in to pray with your own friends</span></span>${icon('next')}</a>`}
         ${data.incoming.length ? `<a class="row" href="#/friends" style="margin-bottom:14px"><span class="badge blue">${icon('group')}</span><span class="grow"><b>${esc(data.incoming[0].fromName || data.incoming[0].fromEmail)}${data.incoming.length > 1 ? ` and ${data.incoming.length - 1} more` : ''}</b><span class="sub">Wants to pray with you</span></span>${icon('next')}</a>` : ''}
         ${hero}
+        <a class="row" href="#/guides" style="margin-top:12px"><span class="badge gold">${icon('sun')}</span><span class="grow"><b>Guided prayer</b><span class="sub">Learn to pray, one step at a time</span></span>${icon('next')}</a>
+        ${ask ? `<section class="card stack" style="margin-top:12px"><p><b>How did it go?</b></p><p class="sub">${esc(ask.title)}</p><div class="pair"><button type="button" class="btn small" data-action="dontAsk" data-value="${esc(ask.id)}">Not now</button><button type="button" class="btn small primary" data-action="tellHow" data-value="${esc(ask.id)}">Share an update</button></div></section>` : ''}
         <div class="headline"><h2>Daily habits</h2>${habits.length ? '<button type="button" class="link" data-action="habits">Edit</button>' : ''}</div>
         ${habits.map(x => `
           <button type="button" class="row" data-action="habit" data-value="${esc(x.id)}" aria-pressed="${Boolean(x.history[today])}">
@@ -785,11 +961,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
 
     /* ---------- one prayer ---------- */
-    const drafts = {};
+    const drafts = {}, sayVerses = {};
     const sayList = p => {
       const list = Array.isArray(p.comments) ? p.comments : [];
       return list.length ? `<section class="card">${list.map(c => `
-        <div class="say"><div class="grow"><b>${esc(c.author || 'Friend')}</b><p>${esc(c.text)}</p><p class="sub">${dotted([ago(c.createdAt), c.editedAt ? 'Edited' : ''])}</p></div>
+        <div class="say"><div class="grow"><b>${esc(c.author || 'Friend')}</b>${c.text ? `<p>${esc(c.text)}</p>` : ''}${c.verse ? verseCard(c.verse) : ''}<p class="sub">${dotted([ago(c.createdAt), c.editedAt ? 'Edited' : ''])}</p></div>
         ${saidByMe(c) || isMine(p) ? `<button type="button" data-action="saySheet" data-value="${esc(sayKey(c))}" aria-label="Options for ${esc(c.author || 'this')}’s encouragement">${icon('dots')}</button>` : ''}</div>`).join('')}</section>` : `<p class="hint" style="margin-top:0">${isMine(p) ? 'Notes from friends will show up here.' : 'Be the first to leave a kind word.'}</p>`;
     };
     function prayer() {
@@ -803,12 +979,17 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
             : `<a class="author" href="#/friend/${encodeURIComponent(p.authorUid)}">${avatar(author(p), photoOf(p.authorUid))}<span><b>${esc(author(p))}</b><span class="sub">${ago(p.createdAt)}</span></span></a>`}
           <h1>${esc(p.title)}</h1>
           ${p.details ? `<p class="details">${esc(p.details)}</p>` : ''}
-          <div class="pills">${p.status === 'answered' ? '<span class="pill sage">Answered</span>' : ''}<span class="pill">${esc(p.category || 'Prayer')}</span>${p.urgent && p.status !== 'answered' ? '<span class="pill">Urgent</span>' : ''}${prayedCount(p) ? `<span class="pill plain">${prayedCount(p)}</span>` : ''}</div>
+          ${p.verse ? verseCard(p.verse) : ''}
+          <div class="pills">${p.status === 'answered' ? '<span class="pill sage">Answered</span>' : ''}${p.status !== 'answered' && dueLabel(p) ? `<span class="pill gold">${esc(dueLabel(p))}</span>` : ''}<span class="pill">${esc(p.category || 'Prayer')}</span>${p.urgent && p.status !== 'answered' ? '<span class="pill">Urgent</span>' : ''}${prayedCount(p) ? `<span class="pill plain">${prayedCount(p)}</span>` : ''}</div>
         </article>
         ${about ? `<section class="card private"><p class="label">${icon('lock')} Only you can see this</p><p>${esc(about)}</p></section>` : ''}
+        ${updatesOf(p).length || mine ? `<div class="headline"><h2>Updates</h2>${mine && updatesOf(p).length ? '<button type="button" class="link" data-action="addUpdate">Add</button>' : ''}</div>` : ''}
+        <div id="news" data-live>${updateList(p)}</div>
+        ${mine && !updatesOf(p).length ? `<button type="button" class="btn wide" data-action="addUpdate">${icon('plus')} Add update</button>` : ''}
         <h2>Encouragement</h2>
         <div id="says" data-live>${sayList(p)}</div>
-        <form id="sayForm" class="write"><input id="say" autocomplete="off" enterkeyhint="send" maxlength="1000" placeholder="${mine ? 'Reply…' : 'Write an encouragement…'}" aria-label="Write an encouragement" value="${esc(drafts[p.id] || '')}" /><button type="submit" class="round" aria-label="Send">${icon('up')}</button></form>`;
+        <div id="sayVerse" data-live>${sayVerses[p.id] ? `<div class="chosen">${verseCard(sayVerses[p.id])}<button type="button" data-action="sayVerseClear" aria-label="Remove verse">${icon('close')}</button></div>` : ''}</div>
+        <form id="sayForm" class="write"><button type="button" class="round" style="background:var(--card);color:var(--accent)" data-action="sayVerse" aria-label="Add a verse">${icon('bible')}</button><input id="say" autocomplete="off" enterkeyhint="send" maxlength="1000" placeholder="${mine ? 'Reply…' : 'Write an encouragement…'}" aria-label="Write an encouragement" value="${esc(drafts[p.id] || '')}" /><button type="submit" class="round" aria-label="Send">${icon('up')}</button></form>`;
     }
 
     /* ---------- journal ---------- */
@@ -912,6 +1093,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         <section class="card">
           <div class="setting"><span>Appearance</span>${seg('theme', look.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'Appearance')}</div>
           <div class="setting"><span>Text size</span>${seg('size', look.size, [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')}</div>
+          <div class="setting"><span>Bible</span>${seg('bible', look.bible, [['bsb', 'Berean'], ['cuv', '和合本']], 'Bible version')}</div>
         </section>
         ${iphone ? '<h2>Add to your Home Screen</h2><section class="card"><p class="sub">In Safari, tap Share, then Add to Home Screen. Altar opens full screen like an app.</p></section>' : ''}
         <h2>Help us improve</h2>
@@ -959,12 +1141,16 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     let composer = null;
     function prayerSheet(p, values) {
       composer = { id: p?.id || null };
-      const v = values || (p ? { ...p, about: priv().about[p.id] || '' } : drafts.new) || { title: '', details: '', category: 'Peace', urgent: false, about: '' };
+      const today = dayKey();
+      const v = values || (p ? { ...p, about: priv().about[p.id] || '' } : drafts.new) || { title: '', details: '', category: 'Peace', urgent: false, about: '', verse: '', date: '', time: '' };
+      vp = { ...vp, key: v.verse || '', topic: v.category in SUGGESTED ? v.category : 'Peace', typed: '', browse: false };
       openSheet(p ? 'Edit prayer' : 'New prayer', `
         <form id="prayerForm">
           <label class="field">What can we pray for?<input name="title" required maxlength="140" autocomplete="off" value="${esc(v.title)}" /></label>
           <label class="field">Details (optional)<textarea name="details" maxlength="4000" placeholder="Your friends will see this">${esc(v.details)}</textarea></label>
           <fieldset><legend>Topic</legend><div class="picks">${Object.keys(CATEGORIES).map(c => `<label><input type="radio" name="category" value="${c}"${c === v.category ? ' checked' : ''} /><span>${c}</span></label>`).join('')}</div></fieldset>
+          <div class="when"><label class="field">Date (optional)<input type="date" name="date" value="${esc(v.date)}"${v.date && v.date < today ? '' : ` min="${today}"`} /></label><label class="field">Time<input type="time" name="time" value="${esc(v.time)}" /></label></div>
+          <div class="field" style="margin-top:14px">Bible verse (optional)${versePicker()}</div>
           <label class="toggle"><span><b>Urgent</b><span class="sub">Moves to the top for friends</span></span><input type="checkbox" name="urgent"${v.urgent ? ' checked' : ''} /></label>
           <label class="field">Private note (only you)<textarea name="about" style="min-height:76px" maxlength="4000">${esc(v.about)}</textarea></label>
           <button type="submit" class="btn primary wide" style="margin-top:16px">${p ? 'Save' : 'Share with friends'}</button>
@@ -972,7 +1158,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
     const formValues = el => {
       const f = new FormData(el);
-      return { title: String(f.get('title')).trim(), details: String(f.get('details')).trim(), category: f.get('category') || 'Peace', urgent: f.get('urgent') === 'on', about: String(f.get('about')).trim() };
+      return { title: String(f.get('title')).trim(), details: String(f.get('details')).trim(), category: f.get('category') || 'Peace', urgent: f.get('urgent') === 'on', about: String(f.get('about')).trim(), verse: vp.key, date: f.get('date') || '', time: f.get('date') ? f.get('time') || '' : '' };
     };
 
     function habitsSheet() {
@@ -994,7 +1180,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     /* ---------- router ---------- */
     const TABS = [['pray', 'Pray', 'flame'], ['journal', 'Journal', 'book'], ['friends', 'Friends', 'group'], ['me', 'Me', 'user']];
-    const SCREENS = { pray, journal, friends: friendsScreen, me, signin, prayer, note, friend };
+    const SCREENS = { pray, journal, friends: friendsScreen, me, signin, prayer, note, friend, guides, guide };
     let route = { name: 'pray', arg: '' };
     let depth = 0, replacing = false;
     const scrollMemory = {};
@@ -1019,7 +1205,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <button type="button" class="main" data-action="amen" aria-pressed="${done}">${icon(done ? 'check' : 'flame')} ${done ? 'Prayed today' : 'Amen'}</button>
           <button type="button" class="side" data-action="encourage">${icon('chat')}<span>Encourage</span></button>`;
       }
-      const current = { note: 'journal', signin: 'me', friend: 'friends', prayer: p && isMine(p) ? 'journal' : 'pray' }[route.name] || route.name;
+      const current = { note: 'journal', signin: 'me', friend: 'friends', guides: 'pray', prayer: p && isMine(p) ? 'journal' : 'pray' }[route.name] || route.name;
       return TABS.map(([id, label, i]) => `<a href="#/${id}"${id === current ? ' aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'friends' && data.incoming.length ? `<span class="count" aria-label="${plural(data.incoming.length, 'request')}">${data.incoming.length}</span>` : ''}</a>`).join('');
     }
     const screenHtml = () => stranded() && !['me', 'signin'].includes(route.name) ? offlineScreen() : booting() && route.name !== 'signin' ? skeleton() : SCREENS[route.name]();
@@ -1029,6 +1215,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       const y = window.scrollY, open = keepScroll && $('details', app)?.open;
       painted = screenHtml();
       app.innerHTML = painted;
+      dock.hidden = route.name === 'guide';
+      app.classList.toggle('still', route.name === 'guide');
       if (open && $('details', app)) $('details', app).open = true;
       paintedDock = dockHtml();
       dock.innerHTML = paintedDock;
@@ -1058,6 +1246,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       closeSheet();
       if (route.name === 'note') { saveNote(); editing = null; }
       route = parse();
+      if (route.name === 'guide' && !walk) { if (Object.hasOwn(GUIDES, route.arg) && (route.arg !== 'friends' || queue().length)) startWalk(route.arg); else route = { name: 'guides', arg: '' }; }
+      if (route.name !== 'guide') walk = null;
       if (route.name === 'note' && newNote === route.arg) editing = { id: newNote, title: '', body: '', dirty: false };
       newNote = '';
       if (route.name !== 'signin') form.mode = 'in';
@@ -1084,13 +1274,78 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       location.replace('#/prayer/' + encodeURIComponent(next.id));
     }
 
+    function markPrayed(p) {
+      if (!p || prayedToday(p.id)) return;
+      const before = priv().prayed[dayKey()]?.[p.id];
+      savePriv({ prayed: { [dayKey()]: { [p.id]: Date.now() } } });
+      if (before) return; // Already counted today.
+      if (user) fb.updateDoc(prayerRef(p.id), { amenCount: fb.increment(1) }).catch(() => {});
+      else p.amenCount = (p.amenCount || 0) + 1;
+    }
+    const keepDraft = () => { const f = $('#prayerForm'); if (f && !composer.id) drafts.new = formValues(f); };
+    // Asks inside the app, in the same style as everything else.
+    function sure(question, yes = 'Delete') {
+      return new Promise(done => {
+        const d = document.createElement('dialog');
+        d.setAttribute('aria-label', question);
+        d.innerHTML = `<div class="sheetbody" style="padding-top:22px"><p style="font-size:1.1rem;font-weight:600;margin-bottom:18px">${esc(question)}</p><div class="pair"><button type="button" class="btn" value="">Cancel</button><button type="button" class="btn danger" value="1">${yes}</button></div></div>`;
+        d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) d.close(b.value); else if (e.target === d) d.close(''); });
+        d.addEventListener('close', () => { d.remove(); done(d.returnValue === '1'); });
+        document.body.append(d);
+        d.showModal();
+      });
+    }
+
     const actions = {
-      back: () => { if (depth > 0) history.back(); else go({ note: '#/journal', friend: '#/friends', signin: '#/me' }[route.name] || '#/pray'); },
+      back: () => { if (depth > 0) history.back(); else go({ note: '#/journal', friend: '#/friends', signin: '#/me', guide: '#/guides' }[route.name] || '#/pray'); },
       closeSheet,
       theme: v => { look.theme = v; write('altar_theme', v === 'auto' ? null : v); applyLook(); render(); },
       size: v => { look.size = v; write('altar_size', v); applyLook(); render(); },
       shelf: v => { shelf = v; render(); },
       retry: () => { authStatus = 'loading'; render(); loadFirebase(); },
+
+      bible: v => { look.bible = v; write('altar_bible', v); render(); },
+      minutes: v => { minutes = v; write('altar_minutes', v); render(); },
+
+      // Guided prayer
+      beginGuide: id => { walk = null; go('#/guide/' + id); },
+      guidePause: () => { walk.paused = !walk.paused; render(); },
+      guideBack: () => turn(walk.at - 1),
+      guideNext: () => { const s = walk.steps[walk.at]; if (s.prayer) markPrayed(findPrayer(s.prayer)); turn(walk.at + 1); },
+      leaveGuide: () => actions.back(),
+      finishGuide: () => {
+        const body = $('#afterNote')?.value.trim();
+        if (body && (PREVIEW || !needsAccount('Sign in to keep notes'))) { savePriv({ notes: { ['n' + uid6()]: { title: GUIDES[walk.id].name, body, at: Date.now() } } }); toast('Saved to your Journal'); }
+        else if (body) return;
+        go('#/pray');
+      },
+
+      // Verses
+      vpPick: key => { vp.key = key; drawPicker(); keepDraft(); },
+      vpClear: () => { vp.key = ''; vp.typed = ''; drawPicker(); keepDraft(); },
+      vpBrowse: () => { vp.browse = !vp.browse; drawPicker(); },
+      sayVerse: () => {
+        const p = findPrayer(route.arg);
+        vp = { ...vp, key: sayVerses[p.id] || '', topic: p.category in SUGGESTED ? p.category : 'Peace', typed: '', browse: false };
+        openSheet('Add a verse', `<form id="sayVerseForm"><div class="field">${versePicker()}</div><button type="submit" class="btn primary wide" style="margin-top:16px">Done</button></form>`);
+      },
+      sayVerseClear: () => { delete sayVerses[route.arg]; $('#sayVerse').innerHTML = ''; },
+
+      // Updates
+      addUpdate: () => openSheet('Add an update', wordsForm('updateForm', 'What’s new?', '', 'Share update', route.arg)),
+      tellHow: id => openSheet('How did it go?', wordsForm('updateForm', esc(findPrayer(id)?.title), '', 'Share update', id) + `<button type="button" class="btn wide" style="margin-top:10px" data-action="answerSheet" data-value="${esc(id)}">${icon('check')} God answered this</button>`),
+      dontAsk: id => savePriv({ asked: { [id]: true } }),
+      updateSheet: id => {
+        const u = updatesOf(findPrayer(route.arg)).find(x => x.id === id);
+        if (u) openSheet('Update', wordsForm('updateEdit', 'Your words', u.text, 'Save', id) + `<button type="button" class="btn danger wide" style="margin-top:10px" data-action="deleteUpdate" data-value="${esc(id)}">Delete</button>`);
+      },
+      deleteUpdate: async id => {
+        if (!await sure('Delete this update?')) return;
+        const p = findPrayer(route.arg);
+        updatePrayer(p.id, { updates: updatesOf(p).filter(u => u.id !== id) });
+        closeSheet(); toast('Deleted');
+      },
+      answerSheet: id => openSheet('Answered', wordsForm('answerForm', 'What happened? (optional)', '', 'Mark answered', id, false)),
 
       // Praying
       amen: () => {
@@ -1098,7 +1353,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         if (!p) return;
         const undo = prayedToday(p.id), day = dayKey();
         const last = queue().length === 1;
-        savePriv({ prayed: { [day]: { [p.id]: undo ? DELETE : true } } });
+        savePriv({ prayed: { [day]: { [p.id]: undo ? DELETE : Date.now() } } });
         if (!user) { p.amenCount = Math.max(0, (p.amenCount || 0) + (undo ? -1 : 1)); }
         else {
           const count = fb.updateDoc(prayerRef(p.id), { amenCount: fb.increment(undo ? -1 : 1) });
@@ -1120,24 +1375,25 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <button type="button" class="btn danger wide" style="margin-top:10px" data-action="deleteSay" data-value="${esc(key)}">Delete</button>`);
       },
       deleteSay: async key => {
-        if (!confirm('Delete this encouragement?')) return;
+        if (!await sure('Delete this encouragement?')) return;
         try { await changeSay(route.arg, list => list.filter(c => sayKey(c) !== key)); closeSheet(); refresh(); toast('Deleted'); }
         catch (e) { toast(problem(e)); }
       },
 
       // My prayers
-      newPrayer: () => { if (!needsAccount('Sign in to share a prayer')) prayerSheet(); },
+      newPrayer: () => { if (PREVIEW || !needsAccount('Sign in to share a prayer')) prayerSheet(); },
       editPrayer: () => { const p = findPrayer(route.arg); if (p) prayerSheet(p); },
       answered: () => {
         const p = findPrayer(route.arg);
         if (!p) return;
         const done = p.status !== 'answered';
-        updatePrayer(p.id, { status: done ? 'answered' : 'active' });
-        toast(done ? 'Marked answered. Thank God!' : 'Open again');
+        if (done) { actions.answerSheet(p.id); return; }
+        updatePrayer(p.id, { status: 'active' });
+        toast('Open again');
       },
-      deletePrayer: () => {
+      deletePrayer: async () => {
         const id = route.arg;
-        if (!confirm('Delete this prayer and its encouragements?')) return;
+        if (!await sure('Delete this prayer and its encouragements?')) return;
         if (user) {
           send(fb.deleteDoc(prayerRef(id)));
           if (priv().about[id]) savePriv({ about: { [id]: DELETE } });
@@ -1147,10 +1403,10 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       },
 
       // Notes
-      newNote: () => { if (needsAccount('Sign in to keep notes')) return; newNote = 'n' + uid6(); go('#/note/' + newNote); },
-      deleteNote: () => {
+      newNote: () => { if (!PREVIEW && needsAccount('Sign in to keep notes')) return; newNote = 'n' + uid6(); go('#/note/' + newNote); },
+      deleteNote: async () => {
         const id = route.arg, n = editing || priv().notes[id];
-        if ((n?.title.trim() || n?.body.trim()) && !confirm('Delete this note?')) return;
+        if ((n?.title.trim() || n?.body.trim()) && !await sure('Delete this note?')) return;
         clearTimeout(noteTimer);
         editing = null;
         if (priv().notes[id]) savePriv({ notes: { [id]: DELETE } });
@@ -1159,9 +1415,9 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
       // Habits
       habit: id => { const on = priv().habits[id]?.history?.[dayKey()]; savePriv({ habits: { [id]: { history: { [dayKey()]: on ? DELETE : true } } } }); },
-      habits: () => { if (!needsAccount('Sign in to set up habits')) habitsSheet(); },
-      deleteHabit: id => {
-        if (!confirm(`Delete “${priv().habits[id]?.name}” and its history?`)) return;
+      habits: () => { if (PREVIEW || !needsAccount('Sign in to set up habits')) habitsSheet(); },
+      deleteHabit: async id => {
+        if (!await sure(`Delete “${priv().habits[id]?.name}” and its history?`)) return;
         savePriv({ habits: { [id]: DELETE } });
         sheet.querySelector(`[data-action="deleteHabit"][data-value="${CSS.escape(id)}"]`)?.closest('.row').remove();
       },
@@ -1181,9 +1437,9 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       accept: id => { const r = data.incoming.find(x => x.id === id); if (r) accept(r).catch(e => toast(problem(e))); },
       decline: id => send(fb.deleteDoc(fb.doc(db, 'friend_requests', id))),
       cancelRequest: id => send(fb.deleteDoc(fb.doc(db, 'friend_requests', id))),
-      removeFriend: () => {
+      removeFriend: async () => {
         const id = route.arg;
-        if (!confirm('Remove this friend? You won’t see each other’s prayers anymore.')) return;
+        if (!await sure('Remove this friend? You won’t see each other’s prayers anymore.', 'Remove')) return;
         send(fb.deleteDoc(fb.doc(db, 'friendships', pairId(user.uid, id))));
         actions.back();
       },
@@ -1198,7 +1454,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       signOut,
       export: () => {
         const { notes, habits, about } = data.priv;
-        const mine = data.mine.map(({ title, details, category, status, urgent, createdAt, comments }) => ({ title, details, category, status, urgent, createdAt, encouragements: comments || [] }));
+        const mine = data.mine.map(({ title, details, category, status, urgent, createdAt, comments, verse, date, time, updates }) => ({ title, details, category, status, urgent, createdAt, verse: verse || '', date: date || '', time: time || '', updates: updates || [], encouragements: comments || [] }));
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'altar', prayers: mine, notes, habits, privateNotes: about }, null, 2)], { type: 'application/json' }));
         a.download = 'altar-backup.json';
@@ -1226,15 +1482,48 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         editing = { id: route.arg, title: $('#noteTitle').value, body: $('#noteBody').value, dirty: true };
         clearTimeout(noteTimer);
         noteTimer = setTimeout(saveNote, 700);
-      } else if (el.form?.id === 'prayerForm' && !composer.id) drafts.new = formValues(el.form);
+      } else if (el.id === 'vpText') { vp.typed = el.value; $('#vpFound').innerHTML = foundVerse(); }
+      else if (['vpB', 'vpC', 'vpV', 'vpZ'].includes(el.id)) {
+        const n = Number(el.value);
+        Object.assign(vp, { vpB: { b: n, c: 1, v: 1, z: 1 }, vpC: { c: n, v: 1, z: 1 }, vpV: { v: n, z: n }, vpZ: { z: n } }[el.id]);
+        const id = el.id; drawPicker(); $('#' + id)?.focus();
+      } else if (el.form?.id === 'prayerForm') {
+        if (el.name === 'category') { vp.topic = el.value; if (!vp.key) drawPicker(); }
+        keepDraft();
+      }
     });
 
     const submits = {
+      updateForm: el => {
+        const p = findPrayer(el.dataset.key), text = el.elements.text.value.trim();
+        if (!p || !text) return;
+        updatePrayer(p.id, { updates: [...updatesOf(p), { id: 'u' + uid6(), text, at: Date.now() }] });
+        closeSheet(); toast('Update shared');
+      },
+      updateEdit: el => {
+        const p = findPrayer(route.arg), text = el.elements.text.value.trim();
+        if (!p || !text) return;
+        updatePrayer(p.id, { updates: updatesOf(p).map(u => u.id === el.dataset.key ? { ...u, text, editedAt: Date.now() } : u) });
+        closeSheet(); toast('Saved');
+      },
+      answerForm: el => {
+        const p = findPrayer(el.dataset.key), text = el.elements.text.value.trim();
+        if (!p) return;
+        updatePrayer(p.id, { status: 'answered', ...(text ? { updates: [...updatesOf(p), { id: 'u' + uid6(), kind: 'answer', text, at: Date.now() }] } : {}) });
+        closeSheet(); toast('Marked answered. Thank God!');
+      },
+      sayVerseForm: () => {
+        const key = vp.key || typedVerse();
+        if (key) sayVerses[route.arg] = key; else delete sayVerses[route.arg];
+        closeSheet(); render(); $('#say')?.scrollIntoView({ block: 'center' });
+      },
       prayerForm: el => {
         const { about, ...v } = formValues(el);
         if (!v.title) return;
         const editId = composer.id;
         const p = editId && findPrayer(editId);
+        // Leave out what was never filled in, so a simple prayer is saved just as before.
+        for (const k of ['verse', 'date', 'time']) if (!v[k] && !p?.[k]) delete v[k];
         // If saving is refused, bring the words back instead of losing them.
         const retry = () => setTimeout(() => {
           if (!editId) drafts.new = { ...v, about };
@@ -1244,8 +1533,9 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           if (user) send(fb.updateDoc(prayerRef(editId), v), retry); else updatePrayer(editId, v);
           if (about !== (priv().about[editId] || '')) savePriv({ about: { [editId]: about || DELETE } });
         } else {
-          const ref = fb.doc(fb.collection(db, 'prayers'));
-          send(fb.setDoc(ref, { ...v, authorUid: user.uid, authorEmail: myEmail(), authorName: myName(), status: 'active', amenCount: 0, comments: [], createdAt: Date.now() }), () => { if (about && user) savePriv({ about: { [ref.id]: DELETE } }); retry(); });
+          const ref = user ? fb.doc(fb.collection(db, 'prayers')) : { id: 'mine' + uid6() };
+          if (!user) demoPrayers.push({ ...v, id: ref.id, authorUid: 'demo_me', authorName: 'You', status: 'active', amenCount: 0, comments: [], createdAt: Date.now() });
+          else send(fb.setDoc(ref, { ...v, authorUid: user.uid, authorEmail: myEmail(), authorName: myName(), status: 'active', amenCount: 0, comments: [], createdAt: Date.now() }), () => { if (about && user) savePriv({ about: { [ref.id]: DELETE } }); retry(); });
           if (about) savePriv({ about: { [ref.id]: about } });
           delete drafts.new;
           shelf = 'prayers';
@@ -1256,15 +1546,17 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         toast(editId ? 'Saved' : friends().length ? 'Shared with your friends' : 'Saved. Friends will see it once you connect.');
       },
       sayForm: () => {
-        const input = $('#say'), text = input.value.trim(), pid = route.arg;
-        if (!text) return;
-        const entry = { id: 'c' + uid6(), author: myName(), text, createdAt: Date.now() };
+        const input = $('#say'), text = input.value.trim(), pid = route.arg, verse = sayVerses[pid];
+        if (!text && !verse) return;
+        const entry = { id: 'c' + uid6(), author: myName(), text, ...(verse ? { verse } : {}), createdAt: Date.now() };
+        delete sayVerses[pid];
+        $('#sayVerse').innerHTML = '';
         input.value = '';
         delete drafts[pid];
         if (user) {
           entry.authorUid = user.uid;
-          send(fb.updateDoc(prayerRef(pid), { comments: fb.arrayUnion(entry) }), () => { drafts[pid] = text; const el = $('#say'); if (el && route.arg === pid && !el.value) el.value = text; });
-        } else { const p = findPrayer(pid); p.comments = [...p.comments, entry]; refresh(); }
+          send(fb.updateDoc(prayerRef(pid), { comments: fb.arrayUnion(entry) }), () => { drafts[pid] = text; if (verse) sayVerses[pid] = verse; const el = $('#say'); if (el && route.arg === pid && !el.value) el.value = text; });
+        } else { const p = findPrayer(pid); p.comments = [...(p.comments || []), entry]; refresh(); }
         toast('Encouragement sent');
       },
       sayEdit: async el => {
@@ -1339,6 +1631,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     });
     if (inviteBy && !location.hash) location.replace('#/friends');
     route = parse();
+    if (route.name === 'guide') route = { name: 'guides', arg: '' };
     render(false);
     loadFirebase();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
